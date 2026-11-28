@@ -1,0 +1,482 @@
+import { useEffect, useRef, useState } from 'react'
+import type { RefObject } from 'react'
+import {
+  AlertCircle, ArrowDown, ArrowLeft, ArrowUp, BriefcaseBusiness, Check,
+  ChevronDown, ChevronRight, CircleHelp, FileSearch, FileText, ListChecks, MapPin, Plus, Search, X,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import { adminApi } from './adminApi'
+import { applicationStatuses, errorText, searchKey } from '../../shared/model'
+import type { Account, ApplicationStatus, Criterion, Job, MatchStatus, PrivateApplication } from '../../shared/model'
+import { TopBar } from '../../shared/TopBar'
+import { PostJobForm } from './PostJobForm'
+
+type Candidate = Omit<PrivateApplication, 'status'> & { name: string; initials: string; title: string; experience: string; color: string }
+
+type Filter = 'all' | 'qualified' | 'missing' | 'manual'
+type CandidateStatus = Exclude<Filter, 'all'>
+
+const filters: { id: Filter; label: string }[] = [
+  { id: 'all', label: 'Tất cả' },
+  { id: 'qualified', label: 'Đủ tiêu chí bắt buộc' },
+  { id: 'missing', label: 'Thiếu bằng chứng' },
+  { id: 'manual', label: 'Xem thủ công' },
+]
+
+const statuses: Record<CandidateStatus, { label: string; icon: LucideIcon }> = {
+  qualified: { label: 'Đủ tiêu chí bắt buộc', icon: Check },
+  missing: { label: 'Thiếu bằng chứng', icon: AlertCircle },
+  manual: { label: 'Cần xem thủ công', icon: CircleHelp },
+}
+
+const evidenceStatuses: Record<MatchStatus, { label: string; legend: string; icon: LucideIcon }> = {
+  matched: { label: 'Đã tìm thấy bằng chứng', legend: 'Có bằng chứng', icon: Check },
+  review: { label: 'Cần HR xác nhận', legend: 'Cần xác nhận', icon: CircleHelp },
+  missing: { label: 'Chưa tìm thấy bằng chứng', legend: 'Chưa tìm thấy', icon: AlertCircle },
+}
+
+function evaluate(job: Job, candidate: Candidate) {
+  const required = job.criteria.filter((criterion) => criterion.required)
+  const requiredMatched = required.filter((criterion) => candidate.evidence[criterion.id]?.status === 'matched').length
+  const totalWeight = job.criteria.reduce((total, criterion) => total + criterion.weight, 0)
+  const matchedWeight = job.criteria.reduce((total, criterion) =>
+    candidate.evidence[criterion.id]?.status === 'matched' ? total + criterion.weight : total, 0)
+  const score = candidate.manualReview ? null : Math.round(100 * matchedWeight / totalWeight)
+  const status: CandidateStatus = candidate.manualReview ? 'manual' :
+    requiredMatched === required.length ? 'qualified' : 'missing'
+
+  return { ...candidate, score, status, requiredMatched, requiredCount: required.length }
+}
+
+type EvaluatedCandidate = ReturnType<typeof evaluate>
+
+function StatusPill({ status }: { status: CandidateStatus }) {
+  const { label, icon: Icon } = statuses[status]
+  return <span className={`status-pill ${status}`}><Icon aria-hidden="true" size={14} />{label}</span>
+}
+
+function Avatar({ candidate }: { candidate: Candidate }) {
+  return <span aria-hidden="true" className={`avatar ${candidate.color}`}>{candidate.initials}</span>
+}
+
+function CriteriaDialog({ job, dialogRef }: { job: Job; dialogRef: RefObject<HTMLDialogElement | null> }) {
+  return (
+    <dialog ref={dialogRef} className="criteria-dialog" aria-labelledby="criteria-title">
+      <div className="dialog-heading">
+        <div>
+          <p className="dialog-job">{job.title}</p>
+          <h2 id="criteria-title">Tiêu chí tuyển dụng</h2>
+        </div>
+        <form method="dialog"><button className="icon-button" aria-label="Đóng tiêu chí"><X size={20} /></button></form>
+      </div>
+      <p>Điểm phù hợp là tỷ lệ trọng số của các tiêu chí có bằng chứng trong CV.</p>
+      <ul className="criteria-list">
+        {job.criteria.map((criterion) => (
+          <li key={criterion.id}>
+            <span>{criterion.label}</span>
+            <span className="criteria-type">{criterion.required ? 'Bắt buộc' : 'Ưu tiên'}</span>
+            <strong>{criterion.weight} điểm</strong>
+          </li>
+        ))}
+      </ul>
+    </dialog>
+  )
+}
+
+function EvidenceItem({ criterion, candidate, expanded, onToggle }: {
+  criterion: Criterion
+  candidate: EvaluatedCandidate
+  expanded: boolean
+  onToggle: () => void
+}) {
+  const evidence = candidate.evidence[criterion.id]
+  const status = evidence?.status ?? 'missing'
+  const { icon: Icon, label: statusLabel } = evidenceStatuses[status]
+  const points = status === 'matched' ? criterion.weight : 0
+
+  return (
+    <div className={`evidence-item ${expanded ? 'expanded' : ''}`}>
+      <button type="button" className="evidence-toggle" onClick={onToggle}
+        aria-expanded={expanded} aria-controls={`evidence-${criterion.id}`}>
+        <span className={`evidence-icon ${status}`} title={statusLabel}>
+          <Icon size={16} aria-hidden="true" /><span className="visually-hidden">{statusLabel}</span>
+        </span>
+        <span className="criterion-name">{criterion.label}<small>{criterion.required ? 'Bắt buộc' : 'Ưu tiên'}</small></span>
+        <span className="criterion-points">{points}/{criterion.weight}</span>
+        <ChevronDown size={15} className="evidence-chevron" aria-hidden="true" />
+      </button>
+      <div id={`evidence-${criterion.id}`} className="evidence-body" hidden={!expanded}>
+        {evidence?.quote && <blockquote>“{evidence.quote}”</blockquote>}
+        {evidence?.source && <cite>{evidence.source}</cite>}
+        {status !== 'matched' && <p>{statusLabel}</p>}
+      </div>
+    </div>
+  )
+}
+
+function CandidateDetails({ job, candidate }: { job: Job; candidate: EvaluatedCandidate }) {
+  const firstEvidence = job.criteria.find((criterion) => candidate.evidence[criterion.id]?.quote)
+  const [openEvidence, setOpenEvidence] = useState(firstEvidence?.id ?? '')
+
+  function toggleEvidence(criterionId: string) {
+    setOpenEvidence((current) => current === criterionId ? '' : criterionId)
+  }
+
+  function openScoreEvidence(criterionId: string) {
+    toggleEvidence(criterionId)
+    if (openEvidence === criterionId || !window.matchMedia('(max-width: 1080px)').matches) return
+    requestAnimationFrame(() => {
+      const item = document.getElementById(`evidence-${criterionId}`)?.closest('.evidence-item')
+      item?.scrollIntoView({ block: 'start' })
+      item?.querySelector('button')?.focus({ preventScroll: true })
+    })
+  }
+
+  return (
+    <>
+      <div className="detail-profile">
+        <Avatar candidate={candidate} />
+        <div>
+          <h3>{candidate.name}</h3>
+          <p>{candidate.title}<span>{candidate.experience}</span></p>
+        </div>
+      </div>
+      {candidate.score === null ? (
+        <div className="manual-summary">
+          <span className="manual-symbol"><FileSearch size={22} aria-hidden="true" /></span>
+          <div>
+            <h4>Chưa có điểm</h4>
+            <p>Máy chủ chưa trích xuất được nội dung đủ rõ. Xem PDF gốc để đối chiếu hồ sơ.</p>
+          </div>
+        </div>
+      ) : (
+        <>
+          <section className="score-summary" aria-labelledby="score-title">
+            <div className="score-heading">
+              <div>
+                <h4 id="score-title">Điểm phù hợp</h4>
+                <div className="score-total"><strong>{candidate.score}</strong><span> / 100</span></div>
+              </div>
+              <StatusPill status={candidate.status} />
+            </div>
+            <div className="score-segments" role="group" aria-label="Điểm theo từng tiêu chí">
+              {job.criteria.map((criterion) => {
+                const status = candidate.evidence[criterion.id]?.status ?? 'missing'
+                const points = status === 'matched' ? criterion.weight : 0
+                const label = `${criterion.label}, ${points} trên ${criterion.weight} điểm. ${evidenceStatuses[status].label}`
+                return (
+                  <button type="button" key={criterion.id} style={{ flexGrow: criterion.weight }}
+                    className={`score-segment ${status}`} title={label} aria-label={label}
+                    aria-expanded={openEvidence === criterion.id} aria-controls={`evidence-${criterion.id}`}
+                    onClick={() => openScoreEvidence(criterion.id)}>
+                    <span className="score-segment-caption" aria-hidden="true">
+                      <span>{criterion.label}</span><strong>{points}/{criterion.weight}</strong>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+            <p className="score-hint">Chọn tiêu chí để xem bằng chứng.</p>
+            <ul className="score-legend" aria-label="Chú giải màu">
+              {Object.entries(evidenceStatuses).map(([status, { legend }]) => (
+                <li key={status}><span className={status} aria-hidden="true" />{legend}</li>
+              ))}
+            </ul>
+          </section>
+          <section className="evidence-section" aria-labelledby="evidence-title">
+            <div className="evidence-heading">
+              <h4 id="evidence-title">Bằng chứng theo tiêu chí</h4>
+              <span>{candidate.requiredMatched}/{candidate.requiredCount} bắt buộc</span>
+            </div>
+            {job.criteria.map((criterion) => (
+              <EvidenceItem key={criterion.id} criterion={criterion} candidate={candidate}
+                expanded={openEvidence === criterion.id} onToggle={() => toggleEvidence(criterion.id)} />
+            ))}
+          </section>
+        </>
+      )}
+      <div className="file-note"><FileText size={16} aria-hidden="true" /><span title={candidate.fileName}>{candidate.fileName}</span></div>
+    </>
+  )
+}
+
+function incomingCandidate(application: PrivateApplication): Candidate {
+  const { status, ...profile } = application
+  return {
+    ...profile, name: application.candidateName,
+    initials: application.candidateName.split(/\s+/).slice(-2).map((part) => part[0]).join('').toUpperCase(),
+    title: 'Hồ sơ ứng tuyển', experience: status, color: 'blue',
+  }
+}
+
+export default function RecruitingDashboard({ account, onPublished, onSignOut }: {
+  account: Account
+  onPublished: (job: Job) => void
+  onSignOut: () => void
+}) {
+  const [availableJobs, setAvailableJobs] = useState<Job[]>([])
+  const [jobId, setJobId] = useState('')
+  const [posting, setPosting] = useState(false)
+  const [loadingJobs, setLoadingJobs] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [loaded, setLoaded] = useState<{ id: string; items: PrivateApplication[] }>()
+  const [applicationsError, setApplicationsError] = useState('')
+  const [savingStatus, setSavingStatus] = useState(false)
+  const [filter, setFilter] = useState<Filter>('all')
+  const [query, setQuery] = useState('')
+  const [ascending, setAscending] = useState(false)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [statusError, setStatusError] = useState('')
+  const criteriaDialog = useRef<HTMLDialogElement>(null)
+  const detailPanel = useRef<HTMLElement>(null)
+  const searchInput = useRef<HTMLInputElement>(null)
+  const job = availableJobs.find((entry) => entry.id === jobId) ?? availableJobs[0]
+  const currentId = job?.id
+  const applications = loaded && loaded.id === currentId ? loaded.items : []
+  const allCandidates = job ? applications.map((application) => evaluate(job, incomingCandidate(application))) : []
+  const normalizedQuery = searchKey(query.trim())
+  const candidates = allCandidates.filter((candidate) =>
+    (filter === 'all' || candidate.status === filter) &&
+    searchKey(`${candidate.name} ${candidate.title}`).includes(normalizedQuery))
+  candidates.sort((a, b) => {
+    if (a.score === null) return b.score === null ? 0 : 1
+    if (b.score === null) return -1
+    return ascending ? a.score - b.score : b.score - a.score
+  })
+  const selected = candidates.find((candidate) => candidate.id === selectedId) ?? candidates[0]
+  const selectedApplication = applications.find((entry) => entry.id === selected?.id)
+  const counts = {
+    all: allCandidates.length,
+    qualified: allCandidates.filter((candidate) => candidate.status === 'qualified').length,
+    missing: allCandidates.filter((candidate) => candidate.status === 'missing').length,
+    manual: allCandidates.filter((candidate) => candidate.status === 'manual').length,
+  }
+
+  const sortedScores = allCandidates.flatMap(({ score }) => score === null ? [] : [score]).sort((a, b) => b - a)
+
+  useEffect(() => {
+    const abort = new AbortController()
+    adminApi.jobs(abort.signal).then((jobs) => {
+      if (!abort.signal.aborted) setAvailableJobs(jobs)
+    }).catch((error) => { if (!abort.signal.aborted) setLoadError(errorText(error)) })
+      .finally(() => { if (!abort.signal.aborted) setLoadingJobs(false) })
+    return () => abort.abort()
+  }, [])
+
+  useEffect(() => {
+    if (!currentId) return
+    const abort = new AbortController()
+    setApplicationsError('')
+    adminApi.applications(currentId, abort.signal).then((items) => {
+      if (!abort.signal.aborted) setLoaded({ id: currentId, items })
+    }).catch((error) => { if (!abort.signal.aborted) setApplicationsError(errorText(error)) })
+    return () => abort.abort()
+  }, [currentId])
+
+  async function updateStatus(id: string, status: ApplicationStatus) {
+    setStatusError('')
+    setSavingStatus(true)
+    try {
+      const next = await adminApi.updateStatus(id, status)
+      setLoaded((current) => current ? { ...current, items: current.items.map((item) => item.id === id ? next : item) } : current)
+    } catch (error) {
+      setStatusError(errorText(error))
+    } finally {
+      setSavingStatus(false)
+    }
+  }
+
+  function showCandidate(candidateId: string) {
+    setStatusError('')
+    setSelectedId(candidateId)
+    if (window.matchMedia('(max-width: 1080px)').matches) {
+      requestAnimationFrame(() => {
+        detailPanel.current?.focus({ preventScroll: true })
+        detailPanel.current?.scrollIntoView({ block: 'start' })
+      })
+    }
+  }
+
+  function returnToRanking() {
+    const candidateButton = selected && document.getElementById(`open-${selected.id}`)
+    if (candidateButton) {
+      candidateButton.focus()
+    } else {
+      searchInput.current?.focus()
+    }
+  }
+
+  function changeJob(nextId: string) {
+    setJobId(nextId)
+    setFilter('all')
+    setQuery('')
+    setAscending(false)
+    setSelectedId(null)
+  }
+
+  function changeFilter(nextFilter: Filter) {
+    setFilter(nextFilter)
+    setSelectedId(null)
+  }
+
+  if (posting || !job) return (
+    <div className="app">
+      <TopBar account={account} onSignOut={onSignOut} />
+      <main className="public-content admin-publishing">
+        <header className="job-header"><h1>{posting ? 'Đăng tin tuyển dụng' : 'Quản lý tuyển dụng'}</h1></header>
+        {posting ? (
+          <PostJobForm onCancel={() => setPosting(false)} onPublished={(entry) => {
+            setAvailableJobs((current) => [entry, ...current])
+            changeJob(entry.id)
+            setPosting(false)
+            onPublished(entry)
+          }} />
+        ) : loadingJobs ? <p role="status">Đang tải vị trí…</p> : loadError ?
+          <><p className="form-error" role="alert">{loadError}</p><button className="outline-button" onClick={() => window.location.reload()}>Tải lại trang</button></> :
+          <div className="panel empty-state"><p>Bạn chưa đăng tin tuyển dụng.</p>
+            <button type="button" className="primary-button" onClick={() => setPosting(true)}>Đăng tin đầu tiên</button>
+          </div>}
+      </main>
+    </div>
+  )
+
+  return (
+    <div className="app">
+      <a className="skip-link" href="#main" onClick={(event) => {
+        event.preventDefault()
+        document.getElementById('main')?.focus()
+      }}>Đến bảng xếp hạng</a>
+      <TopBar account={account} onSignOut={onSignOut} />
+
+      <div className="app-body">
+        <nav className="role-nav" aria-labelledby="positions-heading">
+          <h2 id="positions-heading">Vị trí tuyển dụng</h2>
+          {availableJobs.map((entry) => (
+            <button key={entry.id} type="button" className="role-button"
+              aria-pressed={entry.id === job.id} onClick={() => changeJob(entry.id)}>
+              <BriefcaseBusiness size={17} aria-hidden="true" /><span>{entry.title}</span><small>{loaded?.id === entry.id ? loaded.items.length : ''}</small>
+            </button>
+          ))}
+        </nav>
+
+        <main className="main-content" id="main" tabIndex={-1}>
+          <header className="job-header">
+            <div>
+              <h1>{job.title}</h1>
+              <div className="job-meta">
+                <span><BriefcaseBusiness size={16} aria-hidden="true" />{job.department}</span>
+                <span><MapPin size={16} aria-hidden="true" />{job.location}</span>
+              </div>
+            </div>
+            <div className="admin-job-actions">
+              <button type="button" className="outline-button criteria-button" onClick={() => criteriaDialog.current?.showModal()}>
+                <ListChecks size={18} aria-hidden="true" />Tiêu chí JD
+              </button>
+              <button className="primary-button" type="button" onClick={() => setPosting(true)}>
+                <Plus size={17} aria-hidden="true" />Đăng tin
+              </button>
+            </div>
+          </header>
+
+          <div className="ranking-layout">
+            <section className="panel ranking-panel" aria-labelledby="ranking-title">
+              <div className="panel-heading">
+                <h2 id="ranking-title">Bảng xếp hạng</h2>
+                <span className="results-count" aria-live="polite">
+                  {candidates.length === counts.all ? `${counts.all} hồ sơ` : `${candidates.length} / ${counts.all} hồ sơ`}
+                </span>
+              </div>
+              <label className="search-box">
+                <Search size={18} aria-hidden="true" />
+                <input ref={searchInput} type="search" aria-label="Tìm ứng viên" placeholder="Tìm theo tên hoặc chức danh…" value={query}
+                  onChange={(event) => setQuery(event.target.value)} />
+              </label>
+              <div className="filters" role="group" aria-label="Lọc theo trạng thái">
+                {filters.map(({ id, label }) => (
+                  <button type="button" key={id} aria-pressed={filter === id} onClick={() => changeFilter(id)}>
+                    <span>{label}</span><small>{counts[id]}</small>
+                  </button>
+                ))}
+              </div>
+              <table className="ranking-table">
+                <colgroup><col className="rank-col" /><col /><col className="score-col" /><col className="status-col" /><col className="action-col" /></colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col" className="rank-cell">Hạng</th>
+                    <th scope="col">Ứng viên</th>
+                    <th scope="col" aria-sort={ascending ? 'ascending' : 'descending'} className="score-cell">
+                      <button type="button" onClick={() => setAscending(!ascending)}>
+                        <span className="score-label">Điểm phù hợp</span><span className="short-score-label">Điểm</span>
+                        {ascending ? <ArrowUp size={14} aria-hidden="true" /> : <ArrowDown size={14} aria-hidden="true" />}
+                      </button>
+                    </th>
+                    <th scope="col" className="status-cell">Trạng thái</th>
+                    <th scope="col"><span className="visually-hidden">Chi tiết</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {candidates.map((candidate) => (
+                    <tr key={candidate.id} className={selected?.id === candidate.id ? 'selected' : ''}
+                      onClick={() => showCandidate(candidate.id)}>
+                      <td className="rank-cell">{candidate.score === null ? '—' : sortedScores.indexOf(candidate.score) + 1}</td>
+                      <td className="applicant-cell">
+                        <button className="candidate-button" type="button" aria-controls="candidate-details"
+                          id={`open-${candidate.id}`} aria-pressed={selected?.id === candidate.id}>
+                          <Avatar candidate={candidate} />
+                          <span className="candidate-text">
+                            <strong>{candidate.name}</strong><small>{candidate.title}</small>
+                          </span>
+                        </button>
+                        <div className="mobile-status"><StatusPill status={candidate.status} /></div>
+                      </td>
+                      <td className="score-cell">
+                        {candidate.score === null ? <span className="no-score" aria-label="Chưa có điểm">—</span> : (
+                          <span className="row-score"><strong>{candidate.score}</strong><small>/100</small></span>
+                        )}
+                      </td>
+                      <td className="status-cell"><StatusPill status={candidate.status} /></td>
+                      <td><ChevronRight className="row-chevron" size={16} aria-hidden="true" /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {applicationsError ? <p className="form-error" role="alert">{applicationsError}</p> : loaded?.id !== job.id ?
+                <div className="empty-state"><p role="status">Đang tải hồ sơ…</p></div> : candidates.length === 0 && (
+                <div className="empty-state">
+                  <Search size={27} /><h3>{counts.all ? 'Không tìm thấy hồ sơ' : 'Chưa có hồ sơ ứng tuyển'}</h3>
+                  {counts.all > 0 && <button className="outline-button" type="button" onClick={() => { setQuery(''); changeFilter('all') }}>Xóa bộ lọc</button>}
+                </div>
+              )}
+            </section>
+
+            <aside className="panel detail-panel" id="candidate-details" aria-labelledby="details-title" ref={detailPanel} tabIndex={-1}>
+              <div className="panel-heading">
+                <h2 id="details-title">Chi tiết hồ sơ</h2>
+                <button type="button" className="back-to-results" onClick={returnToRanking}>
+                  <ArrowLeft size={15} aria-hidden="true" />Về danh sách
+                </button>
+              </div>
+              {selected ? <CandidateDetails key={`${job.id}-${selected.id}`} job={job} candidate={selected} /> :
+                <div className="empty-state"><FileSearch size={28} /><p>Chi tiết hồ sơ sẽ hiển thị ở đây khi có kết quả.</p></div>}
+              {selectedApplication && (
+                <div className="application-control">
+                  {selectedApplication.hasCv && <a className="outline-button" href={adminApi.cvPath(selectedApplication.id)}>Tải CV gốc</a>}
+                  <label className="form-field">Trạng thái tuyển dụng
+                    <select value={selectedApplication.status} disabled={savingStatus} onChange={(event) =>
+                      updateStatus(selectedApplication.id, event.currentTarget.value as ApplicationStatus)}>
+                      {applicationStatuses.map((status) => <option key={status}>{status}</option>)}
+                    </select>
+                  </label>
+                  <p className="application-feedback" aria-live="polite">
+                    {statusError || `Ứng viên thấy trạng thái: ${selectedApplication.status}.`}
+                  </p>
+                </div>
+              )}
+            </aside>
+          </div>
+        </main>
+      </div>
+      <CriteriaDialog job={job} dialogRef={criteriaDialog} />
+    </div>
+  )
+}

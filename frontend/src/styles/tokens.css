@@ -1,0 +1,31 @@
+:root {
+  --type-body: 'Source Sans 3', 'Segoe UI', sans-serif;
+  --type-heading: 'Bricolage Grotesque', var(--type-body);
+  --canvas: #eef1ed;
+  --rail: #e7ede8;
+  --paper: #fff;
+  --surface: #f7f9f6;
+  --ink: #192a23;
+  --quiet: #4a6255;
+  --line: #d5dfd8;
+  --field-edge: #738679;
+  --accent: #176448;
+  --accent-hover: #104f39;
+  --focus: #176448;
+  --accent-surface: #e5f1e8;
+  --accent-edge: #a3c4ad;
+  --brand-ink: #17392c;
+  --brand-on: #f7fbf7;
+  --brand-muted: #c7dece;
+  --brand-mark: #badcc5;
+  --brand-line: #557b66;
+  --matched: #278061;
+  --review: #d49a39;
+  --missing: #dce4df;
+  --missing-stripe: #bfcfc4;
+  --review-ink: #754a14;
+  --review-surface: #f7edda;
+  --manual-ink: #3e5b63;
+  --manual-surface: #e9eff0;
+  --interactive-time: 140ms;
+}
