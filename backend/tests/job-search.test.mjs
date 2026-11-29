@@ -54,9 +54,24 @@ test('indexed cursor uses bounded keyset ordering, ties, filters and sparse page
     assert.equal(rows.length, 126); assert.equal(new Set(rows.map((r) => r.id)).size, 126); assert.equal(requests, 13)
     assert.equal(rows[0].id, 'synthetic-123')
     assert.equal(rows.at(-1).id, 'synthetic-126'); assert.equal(rows.at(-2).id, 'synthetic-127')
+    const numbered = await searchJobs(store, new URLSearchParams('page=1&take=10'))
+    assert.equal(numbered.total, 126); assert.equal(numbered.totalPages, 13)
+    assert.deepEqual(numbered.items.map((row) => row.id), rows.slice(0, 10).map((row) => row.id))
+    const last = await searchJobs(store, new URLSearchParams('page=13&take=10'))
+    assert.equal(last.page, 13); assert.equal(last.items.length, 6)
+    assert.deepEqual(last.items.map((row) => row.id), rows.slice(120).map((row) => row.id))
+    assert.equal(JSON.stringify(last).includes('Private'), false)
+    assert.equal((await searchJobs(store, new URLSearchParams('page=999999&take=10'))).page, 13)
+    assert.equal((await searchJobs(store, new URLSearchParams('page=1&take=5'))).totalPages, 26)
+    const filtered = await searchJobs(store, new URLSearchParams('page=1&q=tong+hop&experience=Không+yêu+cầu+kinh+nghiệm'))
+    assert.equal(filtered.total, 1); assert.equal(filtered.totalPages, 1)
+    assert.deepEqual(filtered.items.map((row) => row.id), ['synthetic-000'])
+    const empty = await searchJobs(store, new URLSearchParams('page=2&q=not-present'))
+    assert.deepEqual({ total: empty.total, page: empty.page, totalPages: empty.totalPages, items: empty.items }, { total: 0, page: 1, totalPages: 1, items: [] })
     const first = await searchJobs(store, new URLSearchParams('take=5'))
     await assert.rejects(() => searchJobs(store, new URLSearchParams({ cursor: first.nextCursor, location: 'Hà Nội' })), { status: 400 })
-    for (const text of ['take=0', 'take=11', 'take=5&take=10', 'cursor=%%%%', 'cursor=bnVsbA', 'q=' + 'x'.repeat(161)]) {
+    for (const text of ['take=0', 'take=11', 'take=5&take=10', 'cursor=%%%%', 'cursor=bnVsbA', 'q=' + 'x'.repeat(161),
+      'page=0', 'page=-1', 'page=1.5', 'page=1000000', 'page=1&page=2', 'page=1&cursor=', 'page=1&q=a&q=b']) {
       await assert.rejects(() => searchJobs(store, new URLSearchParams(text)), { status: 400 })
     }
     let sparse = await searchJobs(store, new URLSearchParams('q=tong+hop&experience=Không+yêu+cầu+kinh+nghiệm'))
@@ -75,6 +90,13 @@ test('indexed cursor uses bounded keyset ordering, ties, filters and sparse page
     await store.update('job:synthetic-123', { ...job, state: 'Closed' }, job)
     assert.equal((await searchJobs(store, new URLSearchParams())).items.some((r) => r.id === job.id), false)
     assert.equal((await store.get('job:synthetic-123')).publishedAt, job.publishedAt)
+    assert.equal((await searchJobs(store, new URLSearchParams('page=1'))).total, 125)
+    await store.create('job:expired-record', { ...job, id: 'expired-record' }, { scope: 'jobs', expires: Math.floor(Date.now() / 1000) + 100 })
+    const originalNow = Date.now
+    try {
+      Date.now = () => originalNow() + 200_000
+      assert.equal((await searchJobs(store, new URLSearchParams('page=1'))).total, 125, 'TTL-expired rows cannot enter page totals')
+    } finally { Date.now = originalNow }
   } finally { store.close(); await rm(dir, { recursive: true, force: true }) }
 })
 
@@ -87,7 +109,9 @@ test('public API keeps legacy array and primary detail, projects privacy and gat
     await store.create('job:' + job.id, job, { scope: 'jobs' })
     store.close(); store = await openLocalStore(dir)
     const api = createApi(store), request = (path, handler = api) => handler(new Request('http://127.0.0.1:4174/api' + path))
-    assert.equal((await (await request('/jobs/mode')).json()).mode, 'cursor')
+    assert.deepEqual(await (await request('/jobs/mode')).json(), { mode: 'cursor', numberedPages: true })
+    const numbered = await (await request('/jobs/search?page=1&take=5')).json()
+    assert.equal(numbered.total, 1); assert.equal(numbered.totalPages, 1)
     const response = await request('/jobs/search')
     assert.equal(response.headers.get('cache-control'), 'no-store')
     const page = await response.json()
@@ -96,7 +120,11 @@ test('public API keeps legacy array and primary detail, projects privacy and gat
     assert.deepEqual(page.items[0], detail)
     assert.ok(Array.isArray(await (await request('/jobs')).json()))
     assert.equal((await request('/jobs/not-found')).status, 404)
-    const cloud = createApi({ ...store, jobWindow: undefined, jobFacets: undefined, list() { throw new Error('Unbounded fallback forbidden for cursor') } })
+    const cursorOnly = createApi({ ...store, jobPage: undefined })
+    assert.deepEqual(await (await request('/jobs/mode', cursorOnly)).json(), { mode: 'cursor', numberedPages: false })
+    assert.equal((await request('/jobs/search?page=1', cursorOnly)).status, 503)
+    assert.equal((await request('/jobs/search', cursorOnly)).status, 200)
+    const cloud = createApi({ ...store, jobPage: undefined, jobWindow: undefined, jobFacets: undefined, list() { throw new Error('Unbounded fallback forbidden for cursor') } })
     assert.equal((await (await request('/jobs/mode', cloud)).json()).mode, 'legacy')
     assert.equal((await request('/jobs/search', cloud)).status, 503)
     assert.equal((await request('/jobs/facets', cloud)).status, 503)

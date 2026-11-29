@@ -1,5 +1,5 @@
 import { call, send } from '../../shared/api'
-import type { ApplicationStatus, CompanyInfo, CompanyMember, CompanyProfile, CompanyInvite, Criterion, Job, JobDraft, NewJob, PrivateApplication } from '../../shared/model'
+import type { ApplicantProfile, ApplicationStatus, CompanyInfo, CompanyMember, CompanyProfile, CompanyInvite, Criterion, Job, JobDraft, NewJob, PrivateApplication } from '../../shared/model'
 
 export const adminApi = {
   companies: (signal?: AbortSignal) => call<CompanyProfile[]>('/admin/companies', { signal }),
@@ -36,4 +36,6 @@ export const adminApi = {
     send<PrivateApplication>(`/admin/applications/${encodeURIComponent(applicationId)}`,
       { status, note, requestId: crypto.randomUUID() }, 'PATCH'),
   cvPath: (applicationId: string) => `/api/admin/applications/${encodeURIComponent(applicationId)}/cv`,
+  applicantProfile: (applicationId: string, signal?: AbortSignal) =>
+    call<ApplicantProfile>(`/admin/applications/${encodeURIComponent(applicationId)}/profile`, { signal }),
 }

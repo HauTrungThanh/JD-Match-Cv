@@ -10,7 +10,7 @@ import { reviewPdf } from './matching/score.mjs'
 import { evaluateApplication } from './matching/rubric.mjs'
 import { appendStatusTransition, applicationHistoryVersion, initialApplicationHistory, publicStatusHistory, validStatusRequestId } from './applications/history.mjs'
 import { acceptCompanyInvite, claimCompany, CompanyError, companyIdForName, getCompanyInvite, hasCompanyAccess, inviteCompanyHr, listCompanyMembers, listCompanies, readCompanyLogo, saveCompanyLogo, saveCompanyProfile, seedCompanyProfiles } from './companies.mjs'
-import { getPersonalProfile, getProfessionalProfile, ProfileError, readCandidateCv, recommendJobs, saveCandidateCv, saveProfessionalProfile, updatePersonalProfile } from './profile.mjs'
+import { getApplicantProfile, getPersonalProfile, getProfessionalProfile, ProfileError, readCandidateCv, recommendJobs, saveCandidateCv, saveProfessionalProfile, updatePersonalProfile } from './profile.mjs'
 import { changeCv, documentFile, DocumentError, listCvs, listCvVersions, readCvFile, readParsedCv, resolveCvVersion, uploadCv } from './documents/cvs.mjs'
 import { mimeForName, privateDocumentResponse } from './documents/formats.mjs'
 import { createJobDraft, getJobDraft, listJobDrafts, publishJobDraft, saveJobDraft } from './documents/job-drafts.mjs'
@@ -447,7 +447,7 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
       if (method !== 'GET' && request.headers.get('origin') !== url.origin) fail(403, 'Yêu cầu phải đến từ trang JD Match CV.')
 
       if (method === 'GET' && path === '/api/jobs') return json(newest((await store.list('jobs')).filter((job) => job.state === undefined || job.state === 'Published'), 'publishedAt').map(publicJob))
-      if (method === 'GET' && path === '/api/jobs/mode') return json({ mode: store.jobWindow && store.jobFacets ? 'cursor' : 'legacy' })
+      if (method === 'GET' && path === '/api/jobs/mode') return json({ mode: store.jobWindow && store.jobFacets ? 'cursor' : 'legacy', numberedPages: Boolean(store.jobPage) })
       if (method === 'GET' && path === '/api/jobs/search') return json(await searchJobs(store, url.searchParams))
       if (method === 'GET' && path === '/api/jobs/facets') {
         if (!store.jobFacets) fail(503, 'Bộ lọc mới chưa được bật trên môi trường này.')
@@ -748,6 +748,11 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
               return json({ job: privateJob(latest, Boolean(latest.criteriaLocked || items.length)), items })
             }
             return json(items)
+          }
+          const applicantProfile = /^\/api\/admin\/applications\/([a-f0-9]{64})\/profile$/.exec(path)
+          if (applicantProfile && method === 'GET') {
+            const { application } = await ownedApplication(store, applicantProfile[1], account)
+            return json(await getApplicantProfile(store, application))
           }
           const detail = /^\/api\/admin\/applications\/([a-f0-9]{64})(\/cv)?$/.exec(path)
           if (detail && method === 'PATCH' && !detail[2]) {

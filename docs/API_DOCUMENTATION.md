@@ -126,9 +126,18 @@ Notification items chỉ id/sequence/applicationId/jobId/title/status/createdAt/
 ## Phase9 — public jobs cursor local
 
 - GET `/api/jobs` vẫn array, không được gọi từ cursor API để giả lập bound.
-- GET `/api/jobs/mode`: `{mode:'cursor'|'legacy'}`; local cursor, AWS hiện legacy. Client legacy tải array như trước.
+- GET `/api/jobs/mode`: `{mode:'cursor'|'legacy',numberedPages:boolean}`; local cursor kèm capability phân trang số, AWS hiện legacy. Client legacy tải array như trước; adapter cursor không hỗ trợ số trang giữ luồng cursor.
 - GET `/api/jobs/search`: query `q<=160,position<=180,location<=180,experience<=100,take=1..10,cursor<=1400`. Duplicated filters/take hoặc malformed/mismatched cursor400. `{items,nextCursor,evaluated,evaluationLimit:50,order:'publishedAt-desc,id-desc',snapshot:false}`. Read window51rows, đánh giá tối đa50; sparse page có thể0items và cursor, không có exact total. Case-insensitive/không dấu search, exact filters như cũ; invalid/missing date cuối. Cursor public, không chữ ký và không dùng authorization.
 - GET `/api/jobs/facets`: `{options:{position,location,experience},truncated:{...},optionLimit:200}` qua3local expression indexes; không fetch toàn JD. Chưa exhaustive khi truncated, UI hướng dùng search.
 - GET `/api/jobs/:id`: primary read public projection/no-store, Published/legacy only; Closed/Archived/missing404. Expired vẫn xem được, apply bị eligibility chặn. Application snapshot là nguồn lịch sử khi từ đơn đã nộp.
 
 Search/facets503 trên adapter AWS chưa hỗ trợ, mode gate giữ legacy. Không hứa date ordering với GSI hash-only hiện tại. CompanyProvider/directory/detail vẫn legacy unbounded; task này chưa giải quyết tổng thể chi phí mọi request. [ADR0017](adr/0017-bounded-local-job-cursors.md).
+
+## R53 — tổng trang local và hồ sơ ứng viên cho HR
+
+- GET `/api/jobs/search?page=N&take=5|10`: cùng filter/public projection/order với cursor; `page` từ1 đến999999, không được trộn hoặc lặp cursor/page/filter. Trả `{items,total,page,totalPages,order,snapshot:false}`. SQLite COUNT và LIMIT/OFFSET trong cùng read transaction, clamp trang vượt giới hạn về trang cuối; rỗng trả total0/page1/totalPages1. Bỏ TTL-expired/Closed/Archived, Expired vẫn xem JD như trước. Filter mới trở về trang1. Request này có thể đánh giá nhiều rows để đếm/tới deep offset; **không thuộc cam kết evaluationLimit50 của cursor**. Adapter không có jobPage trả503. Không thêm DynamoDB Scan/index/count giả.
+- GET `/api/admin/applications/:id/profile`: recruiter session và `ownedApplication` hiện tại; guest401, candidate/administrator403, HR khác hoặc đơn không tồn tại404. Trả `{candidateName,profile,application:{id,jobId,fileName,submittedAt}}`, no-store. `profile` chỉ skills/experience/education/certifications/projects/languages/preferences đã allowlist, bản hiện tại do ứng viên tự khai; thiếu profile trả các mảng rỗng. `candidateName` giữ tên trong đơn lúc nộp. Không account email/phone/settings, thư viện/default CV, revision nội bộ, fileKey, rubric/note. Không endpoint ghi cho HR; GET owner `/api/profile/professional` và PATCH CAS giữ nguyên.
+- HR tải CV qua GET `/api/admin/applications/:id/cv` hiện có, authorize lại; file đã nộp được pin bất biến, không dùng CV mặc định hiện tại. Thu hồi membership chặn lần GET sau; không thể thu hồi bản tải xuống trước đó.
+- UI `#ho-so-ca-nhan` mặc định xem, nút Chỉnh sửa thông tin mở quản lý riêng; `#hr/ho-so/:applicationId` chỉ xem. Các mục lưu độc lập; quay lại xem bỏ phần chưa lưu, không rollback các thao tác đã lưu.
+
+Không thay stored schema, migration, IAM, dependency hoặc hạ tầng. [ADR0020](adr/0020-numbered-pages-and-profile-views.md), [bằng chứng R53](verification/2026-11-30-r53-ui.md).

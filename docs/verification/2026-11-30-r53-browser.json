@@ -1,0 +1,123 @@
+[
+  {
+    "case": "candidate-default-view",
+    "inputs": 0,
+    "library": false,
+    "overflow": false,
+    "professional": "Kỹ năngTypeScriptReactPythonPostgreSQLAWS LambdaKinh nghiệm làm việcKỹ sư phần mềmCông ty tổng hợp phục vụ kiểm thử giao diện01/2024 – 10/2026Phát triển API và giao diện tuyển dụng có khả năng truy cập.\nPhối hợp kiểm tra chất lượng và bảo vệ dữ liệu người dùng.Học vấnTrường đại học tổng hợpCử nhân · Công nghệ thông tinNăm tốt nghiệp: 2024Chứng chỉAWS Certified Cloud Practitioner (dữ liệu giả lập)Dự ánNền tảng tuyển dụng minh họaDự án tổng hợp để kiểm tra trình bày hồ sơ trên màn hình lớn và điện thoại.Ngoại ngữTiếng Việt · Thành thạoTiếng Anh · Giao tiếpƯu tiên tìm việcVị tríBackend DeveloperĐịa điểmTP. Hồ Chí Minh, Làm từ xaHình thức làm việcHybrid",
+    "width": 1280
+  },
+  {
+    "case": "cancel-unsaved",
+    "inputs": 0,
+    "skills": "TypeScriptReactPythonPostgreSQLAWS Lambda",
+    "unwantedText": false
+  },
+  {
+    "case": "save-reload",
+    "inputs": 0,
+    "name": "Ứng viên tổng hợp R53",
+    "skills": "TypeScriptReactPythonPostgreSQLAWS LambdaCSS"
+  },
+  {
+    "case": "candidate-mobile-view",
+    "columns": "300.4px",
+    "inputs": 0,
+    "overflow": false,
+    "width": 375
+  },
+  {
+    "case": "candidate-mobile-edit",
+    "inputs": 34,
+    "library": true,
+    "overflow": false,
+    "width": 375
+  },
+  {
+    "case": "mobile-last-page",
+    "cards": 4,
+    "current": "Việc làm",
+    "overflow": false,
+    "summary": "Hiển thị 51–54 / 54 việc làm · Trang 11/11"
+  },
+  {
+    "case": "filtered-resets-first",
+    "cards": 4,
+    "summary": "Hiển thị 1–4 / 4 việc làm · Trang 1/1"
+  },
+  {
+    "case": "desktop-last-page",
+    "cards": 4,
+    "columns": "601.4px 601.4px",
+    "overflow": false,
+    "summary": "Hiển thị 51–54 / 54 việc làm · Trang 6/6"
+  },
+  {
+    "case": "hr-readonly-desktop",
+    "cv": "/api/admin/applications/058a08016e14603000af11af98a030af9143af86fd4c67a1f65f176260c1d433/cv",
+    "editButtons": [],
+    "hasLibrary": false,
+    "inputs": 0,
+    "overflow": false,
+    "skills": "TypeScriptReactPythonPostgreSQLAWS LambdaCSS"
+  },
+  {
+    "case": "hr-readonly-mobile",
+    "columns": "300.4px",
+    "overflow": false,
+    "width": 375
+  },
+  {
+    "case": "hr-login-return",
+    "url": "http://127.0.0.1:4184/#hr/ho-so/058a08016e14603000af11af98a030af9143af86fd4c67a1f65f176260c1d433"
+  },
+  {
+    "case": "candidate-hr-route-denied",
+    "alert": "Bạn không có quyền xem hồ sơ ứng viên này."
+  },
+  {
+    "case": "main-demo-4175-last",
+    "last": "6",
+    "summary": "Hiển thị 51–53 / 53 việc làm · Trang 6/6"
+  },
+  {
+    "case": "main-demo-4175-profile",
+    "hasEdit": true,
+    "inputs": 0
+  },
+  {
+    "case": "table-name-opens-profile",
+    "url": "http://127.0.0.1:4184/#hr/ho-so/058a08016e14603000af11af98a030af9143af86fd4c67a1f65f176260c1d433"
+  },
+  {
+    "case": "hr-profile-tablet",
+    "inputs": 0,
+    "overflow": false,
+    "width": 768
+  },
+  {
+    "case": "hr-table-mobile-after-link",
+    "actionWidth": 44,
+    "overflow": false,
+    "tableWidth": 338.3999938964844,
+    "width": 375
+  },
+  {
+    "case": "keyboard-review-return",
+    "focus": {
+      "id": "open-058a08016e14603000af11af98a030af9143af86fd4c67a1f65f176260c1d433",
+      "label": "Xem đánh giá Ứng viên Demo"
+    },
+    "overflow": false,
+    "tableWidth": 338.3999938964844
+  },
+  {
+    "case": "tablet-header-final",
+    "nameOverflow": "hidden",
+    "nameRight": 616.025016784668,
+    "overflow": false,
+    "signOutLeft": 630.0250244140625,
+    "textOverflow": "ellipsis",
+    "width": 768
+  }
+]

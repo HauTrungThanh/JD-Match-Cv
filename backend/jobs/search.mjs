@@ -24,6 +24,12 @@ export async function searchJobs(store, params) {
     location: queryText(params, 'location', 180), experience: queryText(params, 'experience', 100) }
   const takeText = params.get('take') ?? '10', take = Number(takeText)
   if (!/^(?:[1-9]|10)$/.test(takeText) || params.getAll('take').length > 1) fail(400, 'Số việc làm mỗi trang cần từ 1 đến 10.')
+  if (params.has('page')) {
+    if (!/^[1-9]\d{0,5}$/.test(params.get('page')) || params.getAll('page').length !== 1 || params.has('cursor')) fail(400, 'Số trang việc làm không hợp lệ.')
+    if (!store.jobPage) fail(503, 'Phân trang số chưa được bật trên môi trường này.')
+    const result = await store.jobPage({ filters, page: Number(params.get('page')), take })
+    return { ...result, items: result.items.map(publicJob), order: 'publishedAt-desc,id-desc', snapshot: false }
+  }
   const fingerprint = createHash('sha256').update(JSON.stringify(filters)).digest('hex')
   const cursor = params.get('cursor') ?? ''
   let after = null

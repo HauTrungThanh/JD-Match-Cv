@@ -1,4 +1,4 @@
-import { jobSortTime } from '../jobs/search.mjs'
+import { jobMatches, jobSortTime } from '../jobs/search.mjs'
 
 const publicPredicate = "scope = 'jobs' AND (json_extract(value, '$.state') IS NULL OR json_extract(value, '$.state') = 'Published')"
 const expressions = { position: "json_extract(value, '$.title')", location: "json_extract(value, '$.location')",
@@ -31,7 +31,25 @@ export function localJobSearch(db) {
   const base = `SELECT key, value, expires, job_sort AS time FROM records INDEXED BY records_jobs_seek WHERE ${publicPredicate}`
   const first = db.prepare(`${base} ORDER BY job_sort DESC, key DESC LIMIT ?`)
   const next = db.prepare(`${base} AND (job_sort, key) < (?, ?) ORDER BY job_sort DESC, key DESC LIMIT ?`)
+  db.function('jd_job_matches', { deterministic: true }, (value, q, position, location, experience) =>
+    Number(jobMatches(JSON.parse(value), { q, position, location, experience })))
+  const matching = `${publicPredicate} AND (expires IS NULL OR expires > ?) AND jd_job_matches(value, ?, ?, ?, ?) = 1`
+  const count = db.prepare(`SELECT COUNT(*) AS total FROM records WHERE ${matching}`)
+  const numbered = db.prepare(`SELECT value FROM records WHERE ${matching} ORDER BY job_sort DESC, key DESC LIMIT ? OFFSET ?`)
   return {
+    async jobPage({ filters, page, take }) {
+      if (!Number.isSafeInteger(page) || page < 1 || !Number.isInteger(take) || take < 1 || take > 10) throw new TypeError('Invalid job page')
+      const args = [Math.floor(Date.now() / 1000), filters.q, filters.position, filters.location, filters.experience]
+      // ponytail: exact totals/deep offsets scan local SQLite rows; use indexed/materialized counts before cloud rollout.
+      db.exec('BEGIN')
+      try {
+        const total = count.get(...args).total
+        const totalPages = Math.max(1, Math.ceil(total / take)), current = Math.min(page, totalPages)
+        const items = numbered.all(...args, take, (current - 1) * take).map((row) => JSON.parse(row.value))
+        db.exec('COMMIT')
+        return { items, total, page: current, totalPages }
+      } catch (error) { db.exec('ROLLBACK'); throw error }
+    },
     async jobWindow({ after = null, limit = 50 } = {}) {
       if (!Number.isInteger(limit) || limit < 1 || limit > 50) throw new TypeError('Invalid job window')
       const rows = after ? next.all(after.time, after.key, limit + 1) : first.all(limit + 1)

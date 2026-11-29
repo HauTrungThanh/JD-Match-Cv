@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-30 — R53 / khôi phục trang cuối và hồ sơ mặc định xem
+
+- Local job search thêm capability tổng trang, bộ đếm theo filter/TTL và nhảy trực tiếp trang cuối; dùng chung JobPagination cho legacy/local, giữ cursor fallback. COUNT/deep OFFSET là đánh đổi local được ghi ADR0020; không mở DynamoDB Scan hoặc nhận mọi request vẫn bound50rows.
+- Trang cá nhân mặc định xem thông tin nghề nghiệp; nút sửa mở form, CV library/cài đặt riêng. Hủy chưa lưu không ghi API; mỗi mục vẫn lưu độc lập. HR mở hồ sơ theo application ID từ phần chi tiết ứng viên, chỉ xem hồ sơ nghề nghiệp hiện tại và đúng CV đã nộp.
+- Endpoint HR dùng guard recruiter/ownedApplication và projection allowlist; không lộ library/default CV/liên hệ tài khoản/settings/note/keys. Quyền bị thu hồi áp dụng lần đọc sau, file ứng tuyển giữ pin khi đổi CV mặc định. API owner/CAS cũ giữ nguyên, không stored schema/migration/dependency mới.
+- Final Node22.23.5:76 tests đạt, lint/types/build; browser synthetic desktop1280/tablet768/mobile375 và smoke demo chính4175. Bấm tên ngay trong bảng mở hồ sơ, nút đánh giá dùng được bàn phím; sửa clipping tên tài khoản tránh đè sign-out trên tablet, lint/types/build tái kiểm tra đạt. [Báo cáo R53](verification/2026-11-30-r53-ui.md). Chỉ local, không push/deploy/main/AWS calls; không nghiệm thu toàn bộ Phase5.
+
 ## 2026-11-30 — R52 / bố cục đơn, thư viện CV và bộ lọc vị trí HR
 
 - Thẻ đơn tách khoảng cách; trao đổi thu gọn bên phải, giới hạn chiều rộng và giãn tin nhắn. Không đổi luồng gửi/đọc hay phân quyền hội thoại.

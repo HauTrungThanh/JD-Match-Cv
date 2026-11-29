@@ -17,6 +17,8 @@ export type ProfessionalProfile = {
   preferences: { titles: string[]; locations: string[]; workModes: string[] }
 }
 export type ProfessionalProfileResponse = { revision: number; profile: ProfessionalProfile }
+export type ApplicantProfile = { candidateName: string; profile: ProfessionalProfile;
+  application: Pick<Application, 'id' | 'jobId' | 'fileName' | 'submittedAt'> }
 export type JobRecommendation = { job: PublicJob; score: number; matchedTerms: string[] }
 export type CvVersion = { id: string; cvId: string; number: number; fileName: string; uploadedAt: string | null;
   processingState: 'Unprocessed' | 'Pending' | 'Processing' | 'Completed' | 'Failed'; parserVersion: string | null;

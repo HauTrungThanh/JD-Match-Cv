@@ -18,6 +18,21 @@ export function useJobsPerPage() {
   return singleColumn ? 5 : 10
 }
 
+export function JobPagination({ page, totalPages, disabled = false, onChange }: {
+  page: number; totalPages: number; disabled?: boolean; onChange: (page: number) => void
+}) {
+  const pages = [...new Set([1, page - 1, page, page + 1, totalPages])].filter((value) => value >= 1 && value <= totalPages).sort((a, b) => a - b)
+  return totalPages > 1 && <nav className="job-pagination" aria-label="Phân trang việc làm">
+    <button className="pagination-step" type="button" aria-label="Trang trước" disabled={disabled || page === 1} onClick={() => onChange(page - 1)}><ChevronLeft size={17} aria-hidden="true" /></button>
+    {pages.map((value, index) => <span className="pagination-slot" key={value}>
+      {index > 0 && value - pages[index - 1] > 1 && <span className="pagination-gap" aria-hidden="true">…</span>}
+      <button type="button" aria-label={`Trang ${value}`} title={value === totalPages ? 'Trang cuối' : undefined}
+        aria-current={value === page ? 'page' : undefined} disabled={disabled} onClick={() => onChange(value)}>{value}</button>
+    </span>)}
+    <button className="pagination-step" type="button" aria-label="Trang sau" disabled={disabled || page === totalPages} onClick={() => onChange(page + 1)}><ChevronRight size={17} aria-hidden="true" /></button>
+  </nav>
+}
+
 export function JobResults({ jobs, resetKey, showCompany = true, getHref, label = 'Danh sách việc làm' }: {
   jobs: PublicJob[]
   resetKey: string
@@ -35,8 +50,6 @@ export function JobResults({ jobs, resetKey, showCompany = true, getHref, label 
   const currentPage = Math.min(totalPages, selection.key === key ? selection.page : 1)
   const start = (currentPage - 1) * pageSize
   const pageJobs = jobs.slice(start, start + pageSize)
-  const pages = Array.from({ length: totalPages }, (_, index) => index + 1)
-    .filter((page) => page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1)
 
   function changePage(page: number) {
     setSelection({ key, page })
@@ -50,14 +63,7 @@ export function JobResults({ jobs, resetKey, showCompany = true, getHref, label 
     </ul>
     <div className="job-pagination-footer">
       <p className="job-page-summary" aria-live="polite">Hiển thị {jobs.length ? start + 1 : 0}–{Math.min(start + pageSize, jobs.length)} / {jobs.length} việc làm</p>
-      {totalPages > 1 && <nav className="job-pagination" aria-label="Phân trang việc làm">
-        <button className="pagination-step" type="button" aria-label="Trang trước" disabled={currentPage === 1} onClick={() => changePage(currentPage - 1)}><ChevronLeft size={17} aria-hidden="true" /></button>
-        {pages.map((page, index) => <span className="pagination-slot" key={page}>
-          {index > 0 && page - pages[index - 1] > 1 && <span className="pagination-gap" aria-hidden="true">…</span>}
-          <button type="button" aria-label={`Trang ${page}`} aria-current={page === currentPage ? 'page' : undefined} onClick={() => changePage(page)}>{page}</button>
-        </span>)}
-        <button className="pagination-step" type="button" aria-label="Trang sau" disabled={currentPage === totalPages} onClick={() => changePage(currentPage + 1)}><ChevronRight size={17} aria-hidden="true" /></button>
-      </nav>}
+      <JobPagination page={currentPage} totalPages={totalPages} onChange={changePage} />
     </div>
   </div>
 }

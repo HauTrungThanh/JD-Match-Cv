@@ -1,0 +1,1 @@
+{"scope":"offline package import/hash and local docs links; no AWS calls","runtimeModules":36,"hashesMatch":true,"frontendIndexMatches":true,"apiImport":true,"applicantProjectionImport":true,"localLinksVerified":93}

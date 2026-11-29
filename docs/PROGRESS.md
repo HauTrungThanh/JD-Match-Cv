@@ -1,5 +1,13 @@
 # Tiến độ — nguồn chủ
 
+## Task R53 — tổng trang và chế độ xem hồ sơ, 30/11/2026
+
+Nhánh `intermediate/phase-5-recruitment-ui`, base checkpoint R52 `0dde24b`. [ADR0020](adr/0020-numbered-pages-and-profile-views.md). Chỉ local, không push/deploy/main.
+
+- R53a (VERIFIED local API/build): 3 targeted tests đạt, lint và TypeScript/build đạt Node22.23.5; tổng/filter/trang cuối/invalid/TTL kiểm tra. Giữ API cursor/cloud legacy; browser nghiệm thu ở R53c.
+- R53b (VERIFIED local): candidate/HR dùng chung ProfessionalProfileView; ứng viên mặc định xem, nút sửa/hủy/lưu, thư viện/cài đặt riêng. HR chỉ application-scoped read-only và CV đã nộp; test owner/member/other HR/revocation/guest/candidate/operator, allowlist và CV pin đạt.
+- R53c (VERIFIED local UI/regression):76tests/0fail, lint/types/build Node22.23.5; browser synthetic1280/768/375 xem/sửa/hủy/lưu/reload, HR view/name link/keyboard return, denied candidate route, last page/filter và smoke4175. Sửa clipping tên tài khoản ở tablet; lint/types/build chạy lại sau CSS đạt. [Report](verification/2026-11-30-r53-ui.md), [log](verification/2026-11-30-r53-check.txt), [DOM observations](verification/2026-11-30-r53-browser.json). Package/source guard ghi trong report. Không full automated browser E2E/WCAG/cloud benchmark; không coi toàn bộ Phase5 hoàn tất.
+
 ## Task giao diện R52 — 30/11/2026
 
 Nhánh `intermediate/phase-5-recruitment-ui`, base audit `236f6f5`. Người dùng ưu tiên task giao diện nhỏ thuộc Phase5; không coi các Phase1–4 hoặc toàn bộ Phase5 đã hoàn thành. Local-only, main và AWS giữ nguyên; chưa push.

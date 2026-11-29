@@ -109,7 +109,8 @@ function CandidateDetails({ job, candidate }: { job: Job; candidate: EvaluatedCa
       <div className="detail-profile">
         <Avatar candidate={candidate} />
         <div>
-          <h3>{candidate.name}</h3>
+          <h3><a className="candidate-profile-link" href={`#hr/ho-so/${candidate.id}`}>{candidate.name}</a></h3>
+          <a className="text-button" href={`#hr/ho-so/${candidate.id}`}>Xem hồ sơ ứng viên</a>
           <p>{candidate.title}<span>{candidate.experience}</span></p>
         </div>
       </div>
@@ -459,13 +460,13 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
                       onClick={() => showCandidate(candidate.id)}>
                       <td className="rank-cell">{candidate.score === null ? '—' : sortedScores.indexOf(candidate.score) + 1}</td>
                       <td className="applicant-cell">
-                        <button className="candidate-button" type="button" aria-controls="candidate-details"
-                          id={`open-${candidate.id}`} aria-pressed={selected?.id === candidate.id}>
+                        <a className="candidate-button candidate-profile-link" href={`#hr/ho-so/${candidate.id}`}
+                          onClick={(event) => event.stopPropagation()}>
                           <Avatar candidate={candidate} />
                           <span className="candidate-text">
                             <strong>{candidate.name}</strong><small>{candidate.title}</small>
                           </span>
-                        </button>
+                        </a>
                         <div className="mobile-status"><StatusPill status={candidate.status} /></div>
                       </td>
                       <td className="score-cell">
@@ -474,7 +475,10 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
                         )}
                       </td>
                       <td className="status-cell"><StatusPill status={candidate.status} /></td>
-                      <td><ChevronRight className="row-chevron" size={16} aria-hidden="true" /></td>
+                      <td><button className="icon-button" type="button" aria-label={`Xem đánh giá ${candidate.name}`}
+                        aria-controls="candidate-details" id={`open-${candidate.id}`} aria-pressed={selected?.id === candidate.id}
+                        onClick={(event) => { event.stopPropagation(); showCandidate(candidate.id) }}>
+                        <ChevronRight className="row-chevron" size={16} aria-hidden="true" /></button></td>
                     </tr>
                   ))}
                 </tbody>

@@ -8,6 +8,7 @@ import { CompanyDirectory } from './features/candidate/CompanyDirectory'
 import { CompanyDetail } from './features/candidate/CompanyDetail'
 import { HomePage } from './features/home/HomePage'
 import { ProfilePage } from './features/profile/ProfilePage'
+import { ApplicantProfilePage } from './features/recruiter/ApplicantProfilePage'
 import { api, ApiError } from './shared/api'
 import { companyHref, decodeRouteSegment, errorText, jobHref } from './shared/model'
 import type { Account, Application, PublicJob } from './shared/model'
@@ -39,13 +40,14 @@ function App() {
   const loginJobId = parameters.get('job') ?? ''
   const jobRoute = /^viec-lam\/(.*)$/.exec(page)
   const companyRoute = /^cong-ty\/(.+)$/.exec(page)
+  const applicantRoute = /^hr\/ho-so\/([a-f0-9]{64})$/.exec(page)
   const hrInviteToken = page === 'hr-dang-ky' ? parameters.get('token') ?? '' : ''
   const detailId = jobRoute ? decodeRouteSegment(jobRoute[1]) : page === 'ung-vien' ? loginJobId : ''
   const showJobDetail = Boolean(jobRoute || detailId)
   const showJobList = page === 'viec-lam' || page === 'ung-vien'
   const showApplications = page === 'ung-vien/don-da-nop' && account?.role === 'candidate'
   const needsCatalog = page === 'cong-ty' || Boolean(companyRoute)
-  const protectedPage = page === 'hr' || page === 'quan-tri' || page === 'ung-vien/don-da-nop' || page === 'ho-so-ca-nhan'
+  const protectedPage = Boolean(applicantRoute) || page === 'hr' || page === 'quan-tri' || page === 'ung-vien/don-da-nop' || page === 'ho-so-ca-nhan'
   const showAuth = page === 'dang-nhap' || page === 'dang-ky' || (!account && protectedPage)
   const sourceCompany = parameters.get('company')
   const detailBackLink = parameters.get('from') === 'applications' && account?.role === 'candidate'
@@ -150,7 +152,7 @@ function App() {
       onAuthenticated={(session) => {
         setAccount(session)
         const destination = loginJobId ? jobHref(loginJobId).slice(1) : 'viec-lam'
-        navigate(session.role === 'administrator' ? 'quan-tri' : page === 'ho-so-ca-nhan' ? page : session.role === 'recruiter' ? 'hr' : page === 'ung-vien/don-da-nop' ? page : destination)
+        navigate(session.role === 'administrator' ? 'quan-tri' : page === 'ho-so-ca-nhan' ? page : session.role === 'recruiter' ? applicantRoute ? page : 'hr' : page === 'ung-vien/don-da-nop' ? page : destination)
       }} />
   }
 
@@ -163,6 +165,11 @@ function App() {
   if (page === 'ho-so-ca-nhan' && account) {
     return <ProfilePage account={account} onSignOut={signOut}
       onAccountUpdated={(updated) => setAccount((current) => current?.id === updated.id ? { ...current, ...updated } : current)} />
+  }
+
+  if (applicantRoute && account) {
+    if (account.role !== 'recruiter') return <><TopBar account={account} onSignOut={signOut} /><main className="public-content"><p role="alert">Bạn không có quyền xem hồ sơ ứng viên này.</p></main></>
+    return <ApplicantProfilePage key={`${account.id}-${applicantRoute[1]}`} applicationId={applicantRoute[1]} account={account} onSignOut={signOut} />
   }
 
   if (page === 'quan-tri') {

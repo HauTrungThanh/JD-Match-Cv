@@ -128,6 +128,17 @@ export async function getProfessionalProfile(store, account) {
     profile: current?.professionalProfile ?? emptyProfessionalProfile }
 }
 
+// Caller must authorize the application with ownedApplication before reading this projection.
+export async function getApplicantProfile(store, application) {
+  const current = await store.get(profileKey(application.candidateId))
+  return {
+    candidateName: application.candidateName,
+    profile: professionalProfileValue(current?.professionalProfile ?? emptyProfessionalProfile),
+    application: { id: application.id, jobId: application.jobId, fileName: application.fileName,
+      submittedAt: application.submittedAt },
+  }
+}
+
 export async function saveProfessionalProfile(store, data, account) {
   if (account.role !== 'candidate') fail(403, 'Hồ sơ nghề nghiệp chỉ dành cho ứng viên.')
   if (!Number.isInteger(data.revision) || data.revision < 0) fail(400, 'Phiên bản hồ sơ không hợp lệ.')

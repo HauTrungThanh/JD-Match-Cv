@@ -4,6 +4,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { api } from '../../shared/api'
 import { errorText } from '../../shared/model'
 import type { ProfessionalProfile, ProfessionalProfileResponse } from '../../shared/model'
+import { ProfessionalProfileView } from './ProfessionalProfileView'
 
 const emptyProfile: ProfessionalProfile = {
   skills: [], experience: [], education: [], certifications: [], projects: [], languages: [],
@@ -14,7 +15,9 @@ type RowKey = 'experience' | 'education' | 'projects' | 'languages'
 type ProfileRow = ProfessionalProfile['experience'][number] | ProfessionalProfile['education'][number] |
   ProfessionalProfile['projects'][number] | ProfessionalProfile['languages'][number]
 
-export function ProfessionalProfileEditor() {
+export function ProfessionalProfileEditor({ editing = false, onSavingChange }: {
+  editing?: boolean; onSavingChange?: (saving: boolean) => void
+}) {
   const [profile, setProfile] = useState<ProfessionalProfile>(emptyProfile)
   const [revision, setRevision] = useState(0)
   const [skillsText, setSkillsText] = useState('')
@@ -68,7 +71,7 @@ export function ProfessionalProfileEditor() {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setError(''); setSuccess(''); setSaving(true)
+    setError(''); setSuccess(''); setSaving(true); onSavingChange?.(true)
     const next: ProfessionalProfile = {
       ...profile, skills: lines(skillsText), certifications: lines(certificationsText),
       preferences: { titles: lines(titlesText), locations: lines(locationsText), workModes: lines(workModesText) },
@@ -77,12 +80,19 @@ export function ProfessionalProfileEditor() {
       const saved = await api.saveProfessionalProfile(revision, next)
       receive(saved); setSuccess('Đã lưu hồ sơ nghề nghiệp. CV gốc không thay đổi.')
     } catch (failure) { setError(errorText(failure)) }
-    finally { setSaving(false) }
+    finally { setSaving(false); onSavingChange?.(false) }
   }
+
+  if (!editing) return <section className="panel profile-card professional-profile-editor" aria-busy={loading}>
+    <header className="profile-card-heading"><div><h2>Hồ sơ nghề nghiệp</h2>
+      <p>Thông tin tự khai hiện tại. HR phụ trách đơn ứng tuyển của bạn được xem phần này.</p></div></header>
+    {error && <p className="form-error" role="alert">{error}</p>}
+    {loading ? <p role="status">Đang tải hồ sơ nghề nghiệp…</p> : loaded && <ProfessionalProfileView profile={profile} />}
+  </section>
 
   return <form className="panel profile-card professional-profile-editor" onSubmit={(event) => void save(event)} aria-busy={loading || saving}>
     <header className="profile-card-heading"><div><h2>Hồ sơ nghề nghiệp</h2>
-      <p>Thông tin do bạn nhập, chỉ bạn xem trong phiên bản hiện tại. Không sửa CV gốc.</p></div></header>
+      <p>Thông tin tự khai được HR phụ trách đơn xem. Lưu phần này không sửa CV gốc.</p></div></header>
     {error && <p className="form-error" role="alert">{error}</p>}
     {loading ? <p role="status">Đang tải hồ sơ nghề nghiệp…</p> : !loaded ? <p>Tải lại trang để đọc hồ sơ trước khi chỉnh sửa.</p> : <fieldset className="professional-profile-fields" disabled={saving}>
       <label className="form-field">Kỹ năng

@@ -200,7 +200,7 @@ svg { flex-shrink: 0; }
 .rank-col { width: 56px; }
 .score-col { width: 118px; }
 .status-col { width: 31%; }
-.action-col { width: 27px; }
+.action-col { width: 54px; }
 .ranking-table th {
   height: 36px;
   padding: 4px 5px;
@@ -299,6 +299,8 @@ td.rank-cell { color: var(--quiet); font-size: .9375rem; font-weight: 630; font-
 .detail-profile { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
 .detail-profile .avatar { width: 42px; height: 42px; flex-basis: 42px; font-size: .9375rem; }
 .detail-profile h3 { font-size: 1.28rem; font-weight: 730; letter-spacing: -.015em; line-height: 1.1; }
+.candidate-profile-link { color: inherit; text-decoration: underline; text-decoration-color: var(--accent-edge); text-underline-offset: 4px; }
+.candidate-profile-link:hover { color: var(--accent); }
 .detail-profile p { display: flex; flex-wrap: wrap; gap: 0 11px; margin-top: 4px; color: var(--quiet); font-size: .875rem; line-height: 1.4; }
 .detail-profile p span { white-space: nowrap; }
 .score-summary {
@@ -502,7 +504,7 @@ td.rank-cell { color: var(--quiet); font-size: .9375rem; font-weight: 630; font-
   .filters button { min-width: 0; min-height: 44px; justify-content: space-between; gap: 3px; padding-inline: 4px; line-height: 1.05; }
   .rank-col, .rank-cell, .status-col, .status-cell { display: none; }
   .score-col { width: 58px; }
-  .action-col { width: 20px; }
+  .action-col { width: 54px; }
   .ranking-table th:nth-child(2) { padding-inline-start: 11px; }
   .ranking-table .applicant-cell { padding: 5px 3px 7px 11px; }
   .ranking-table tr.selected .applicant-cell { box-shadow: inset 3px 0 var(--accent); }

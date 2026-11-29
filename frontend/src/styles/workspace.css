@@ -6,7 +6,7 @@
   min-width: 0;
 }
 .account-identity { display: grid; min-width: 0; text-align: right; line-height: 1.15; }
-.account-identity strong { font-size: .875rem; white-space: nowrap; }
+.account-identity strong { overflow: hidden; text-overflow: ellipsis; font-size: .875rem; white-space: nowrap; }
 .account-identity small {
   overflow: hidden;
   margin-top: 3px;
@@ -17,6 +17,7 @@
 }
 .sign-out {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 6px;
   min-height: 44px;
