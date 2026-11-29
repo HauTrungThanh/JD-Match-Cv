@@ -1,0 +1,29 @@
+Command: npm.cmd test
+Scope: Phase 0 index snapshot exported by git checkout-index; local only
+Date: 2026-11-29 Asia/Ho_Chi_Minh
+Exit code: 0
+
+> jd-match-cv@0.1.0 test
+> node --test backend/tests/*.test.mjs
+
+▶ guest browse, candidate submission, and admin ownership against the actual API
+  ✔ concurrent submissions keep one application and its PDF (18.6216ms)
+  ✔ a rubric edit during the first submission triggers a review with the new version (16.8994ms)
+✔ guest browse, candidate submission, and admin ownership against the actual API (395.6511ms)
+✔ demo login is opt-in and limited to the demo accounts (137.1905ms)
+✔ remembered sessions persist and a reset link is consumed once (295.2353ms)
+✔ absolute dates use DD/MM/YYYY and Vietnam calendar days (0.6964ms)
+✔ relative time counts calendar days, including midnight, month and year boundaries (0.2186ms)
+✔ missing and invalid inputs never become dates or unsafe UI strings (0.2843ms)
+✔ future days have a neutral label; future instants on today still belong to today (0.1128ms)
+✔ deadline includes the full Vietnam calendar day and normalizes ISO offsets (0.1318ms)
+✔ every sample job has independent valid dates with a deadline on or after publication (1.1017ms)
+✔ publication dates persist through API and seeds; deadlines validate on the server (151.9292ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 547.6304

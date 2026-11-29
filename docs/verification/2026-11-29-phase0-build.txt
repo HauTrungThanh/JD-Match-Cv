@@ -1,0 +1,39 @@
+Command: npm.cmd run build
+Scope: Phase 0 index snapshot exported by git checkout-index; local only
+Date: 2026-11-29 Asia/Ho_Chi_Minh
+Exit code: 0
+
+> jd-match-cv@0.1.0 build
+> tsc --noEmit && vite build frontend --base ./ --outDir ../dist --emptyOutDir && node scripts/compress-static.mjs
+
+vite v6.4.6 building for production...
+transforming...
+✓ 1640 modules transformed.
+rendering chunks...
+computing gzip size...
+../dist/index.html                                           0.98 kB │ gzip:  0.54 kB
+../dist/assets/jobs-workplace-960-BtqPetXw.webp             22.04 kB
+../dist/assets/companies-team-960-Bz6VUrlg.webp             47.21 kB
+../dist/assets/jobs-workplace-1920-Die_p7TO.webp            60.80 kB
+../dist/assets/home-interview-mobile-720-3YQzs0yT.webp      61.96 kB
+../dist/assets/home-interview-960-D1mDbxoP.webp             65.55 kB
+../dist/assets/office-team-720-CtoR2iM0.webp                81.98 kB
+../dist/assets/companies-team-1600-B42B6rXT.webp            97.52 kB
+../dist/assets/home-interview-mobile-1080-DHXdLKxK.webp    116.38 kB
+../dist/assets/jobs-workplace-3200-Dx-bMJiM.webp           129.78 kB
+../dist/assets/jobs-workplace-4000-DfDil-uz.webp           187.81 kB
+../dist/assets/home-interview-1920-BRgya5Xx.webp           187.99 kB
+../dist/assets/home-interview-mobile-1440-JSc4jqwh.webp    190.31 kB
+../dist/assets/office-team-1280-C2QqKi9L.webp              194.29 kB
+../dist/assets/companies-team-3200-Bz0lfhhr.webp           264.03 kB
+../dist/assets/office-team-1920-BRwaba_l.webp              353.90 kB
+../dist/assets/home-interview-3200-kFeq0MsO.webp           440.29 kB
+../dist/assets/home-interview-4000-y2LQE4iQ.webp           679.70 kB
+../dist/assets/office-team-3200-lfxRARWi.webp              840.85 kB
+../dist/assets/office-team-4000-ChCU0TT0.webp            1,235.81 kB
+../dist/assets/RecruitingDashboard-CAos9J3V.css              6.63 kB │ gzip:  1.46 kB
+../dist/assets/index-DnBkogk8.css                           63.04 kB │ gzip: 12.45 kB
+../dist/assets/RecruitingDashboard-C7OAf0xj.js              46.47 kB │ gzip: 12.98 kB
+../dist/assets/index-BbKEPU_i.js                           299.23 kB │ gzip: 89.72 kB
+✓ built in 1.36s
+Precompressed static text assets: Brotli and gzip; private API responses excluded.

@@ -1,0 +1,13 @@
+# Architecture Decision Records
+
+Không sửa lịch sử quyết định để che migration. Quyết định thay thế cần ADR mới trỏ ADR cũ. Accepted nghĩa đã thống nhất hướng/giới hạn, không đồng nghĩa mọi chức năng đã code.
+
+| ADR | Trạng thái | Phạm vi |
+|---|---|---|
+| [0001-local-only-and-context.md](0001-local-only-and-context.md) | Accepted | Local-only, tài liệu chủ, evidence |
+| [0002-incremental-modular-monolith.md](0002-incremental-modular-monolith.md) | Accepted | Giữ stack, tách module theo task |
+| [0003-shared-application-workflow.md](0003-shared-application-workflow.md) | Accepted | Bảo toàn ATS bốn bước, shared policy |
+| [0004-versioned-matching-and-ingestion.md](0004-versioned-matching-and-ingestion.md) | Proposed | Structured parsing và baseline có kiểm chứng |
+| [0005-phase-branches-and-publishing.md](0005-phase-branches-and-publishing.md) | Accepted | Một phase một nhánh; hoàn thành/test rồi push; không tự deploy/merge |
+
+ADR mới gồm: bối cảnh, lựa chọn, phương án khác, tác động dữ liệu/API/security/cost, migration/rollback và bằng chứng nghiệm thu.

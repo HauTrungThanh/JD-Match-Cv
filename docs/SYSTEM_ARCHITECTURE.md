@@ -1,0 +1,103 @@
+# Kiến trúc hệ thống
+
+Nguồn quyết định: ADR 0002; data/API chi tiết trong tài liệu cùng tên. Sơ đồ To-Be không phải danh sách dịch vụ đã triển khai.
+
+## System context và use cases — As-Is
+
+```mermaid
+flowchart LR
+  G[Khách] -->|Xem/tìm tin và công ty| W[JD Match CV]
+  C[Ứng viên] -->|Hồ sơ, nộp PDF, theo dõi đơn| W
+  H[HR thành viên công ty] -->|Đăng JD, tiêu chí riêng, duyệt CV| W
+  W -->|Email reset nếu cấu hình| E[Email provider]
+```
+
+```mermaid
+flowchart LR
+  C[Candidate] --> P(Quản lý profile / PDF)
+  C --> A(Ứng tuyển và xem trạng thái)
+  C --> R(Gợi ý opt-in)
+  H[Recruiter] --> J(Quản lý tin / rubric)
+  H --> T(Quản lý công ty / HR)
+  H --> S(Duyệt đơn / tải CV có quyền)
+  X[Administrator - Planned] -.-> M(Moderation / audit / processing)
+```
+
+## Container diagram — As-Is
+
+```mermaid
+flowchart TB
+  B[Browser React/TS + CSS] -->|Cùng origin HTTP| API[Node API + static handler]
+  API --> ST[Storage operations]
+  ST --> L[Local SQLite + private files]
+  ST --> D[AWS DynamoDB + S3 adapter]
+  D -->|Application INSERT khi bật async| SW[Lambda review worker]
+  SW --> D
+```
+
+Local và AWS là hai môi trường lưu riêng, không tự đồng bộ. `backend/index.mjs` bind localhost; `backend/lambda.mjs` phục vụ UI+API qua Function URL. Local review mặc định nằm trong request; cloud async trả pending rồi stream worker persist review. Worker không phụ thuộc thời gian sống HTTP.
+
+## Component diagram — To-Be, refactor dần
+
+```mermaid
+flowchart TD
+  UI[Feature UI + API client] --> HTTP[Route / request validation / auth]
+  HTTP --> APP[Application services]
+  APP --> DOM[Domain: workflow / eligibility / score policies]
+  APP --> STORE[Store adapters đang có]
+  APP --> TASK[Processing tasks - Planned]
+  TASK --> WORK[Worker adapters - Planned extensions]
+  WORK --> PARSE[Parser / taxonomy / matching modules]
+  PARSE --> DOM
+  WORK --> STORE
+```
+
+Thiết kế F01: tách workflow hiện tại vào shared domain. Auth/company/profile/store vẫn ở module đang có; không giả vờ đã tách hết api.mjs. Không tạo interface rỗng cho từng hộp trong sơ đồ.
+
+## Trình tự nộp đơn — As-Is
+
+```mermaid
+sequenceDiagram
+  participant C as Candidate browser
+  participant A as API
+  participant S as Store
+  participant W as Async worker (nếu bật)
+  C->>A: POST /api/applications (jobId + PDF)
+  A->>A: Session, role, limits, PDF validation
+  A->>S: Read job / existing application
+  A->>S: Put private file
+  alt Local synchronous review
+    A->>A: Extract text + evidence
+  else Async
+    A->>A: pending + rubric snapshot
+  end
+  A->>S: Atomic create application + lock rubric (CAS)
+  S-->>A: Saved hoặc conflict
+  A-->>C: 201 public application / 409 conflict
+  opt Async stream INSERT
+    S-->>W: Application key
+    W->>S: Read pending + CV
+    W->>W: reviewPdf
+    W->>S: CAS review state + reviewedAt
+  end
+```
+
+Khi thất bại, code cố xóa file vừa upload. Sự cố process chết giữa file/DB vẫn cần orphan reconciliation (planned). GSI eventual consistency không dùng làm bảo đảm unique; primary deterministic key + transaction mới là invariant.
+
+## Ranh giới dữ liệu
+
+PublicJob allowlist khác private job. Candidate application projection không chứa evidence/rubric. Public matching tương lai chỉ dựa JD công khai, không phải lọc vài trường của private report. Auth luôn ở server; ẩn URL/button không cung cấp bảo mật.
+
+## CI/CD — Target, chưa tạo workflow
+
+```mermaid
+flowchart LR
+  D[Local diff] --> C[Lint + types + unit/integration - Planned gate]
+  C --> B[Build + package validation]
+  B --> R[Review / merge khi được yêu cầu]
+  B --> P[Cloud diff + regional cost + rollback]
+  P --> U[Người dùng duyệt mới]
+  U --> A[Deploy staging / bounded verify - Planned]
+```
+
+Hiện có `npm test` và `npm run build`; chưa có lint hay CI. Pipeline deploy tham chiếu không được copy sang app.

@@ -1,0 +1,48 @@
+# JD Match CV — tổng quan và audit Phase 0
+
+Ngày audit: 29/11/2026. Code gốc `46b4cdc`; reference `e0884cb`. Đây là rà soát mã nguồn và kiểm thử local, không phải chứng nhận production hay kiểm thử bảo mật độc lập.
+
+## As-Is
+
+Nền tảng tuyển dụng tiếng Việt: khách xem tin/công ty; ứng viên đăng ký, tải PDF và nộp đơn; HR cùng công ty quản lý tin, tiêu chí riêng và trạng thái ứng tuyển. PDF có văn bản được đối chiếu từ khóa có trích dẫn; scan/chất lượng kém cần HR xem thủ công. Quyết định tuyển dụng thuộc HR.
+
+| Lớp | Mã nguồn / công nghệ |
+|---|---|
+| UI | React 19, TypeScript 5.7, Vite 6, lucide-react, CSS tokens xanh lá; `frontend/src/features/*` |
+| Navigation | Hash routes trong `frontend/src/main.tsx`, HR lazy import; chưa dùng React Router |
+| API | Node.js >=22.13 ESM, native Request/Response, `backend/api.mjs` cùng companies/profile/public-job |
+| Local | `node:sqlite`, records JSON + scope/secondary indexes, private files; `backend/storage/local-store.mjs` |
+| AWS adapter | AWS SDK v3, DynamoDB single table, S3; `backend/storage/aws-store.mjs` |
+| Intelligence | `unpdf`, heuristic evidence trong `backend/matching/score.mjs`; chưa có trained model |
+| Async | `backend/review-worker.mjs`, template Streams → worker, SQS failure destination |
+| Tests/build | Node test runner, TypeScript check qua build, Vite + compression; chưa có lint/CI của repo này |
+
+## Chức năng đang có cần giữ
+
+- Cookie session opaque, scrypt, reset password, rate limits và quyền company membership.
+- Hai vai trò thực tế `candidate` / `recruiter`; nhiều HR một công ty qua lời mời. Từ `admin` trong URL không phải Administrator toàn hệ thống.
+- Job public projection không trả tiêu chí nội bộ. Ứng viên chỉ xem đơn của mình; HR chỉ tin và CV thuộc công ty có quyền.
+- `publishedAt` do server tạo, giữ khi sửa tiêu chí; deadline ISO theo ngày Việt Nam; card/detail dùng chung dữ liệu và date utility.
+- Khóa rubric bằng transaction khi nhận đơn đầu tiên; application ID xác định chống nộp trùng và lưu criteria version/snapshot khi async.
+- ATS một chiều bốn trạng thái; cùng bước idempotent, cho phép nhảy bước tiến. Chưa có lịch sử thay đổi.
+- Recommendation opt-in mặc định tắt; dùng CV và JD công khai. Một CV profile hiện được thay thế khi upload mới.
+- Demo 54 tin, 8 công ty giả; không phải dữ liệu thị trường hoặc ground truth ML.
+
+## Giới hạn và nợ kỹ thuật đã thấy trong source
+
+1. `api.mjs` gom auth/jobs/applications; policy workflow trùng backend/UI ở baseline. Task F01 xử lý riêng workflow.
+2. HR score/ranking tính trong `RecruitingDashboard.tsx::evaluate`; chưa có backend matching result/version chuẩn.
+3. Recommendation GET tải/parse lại CV, đọc toàn bộ jobs, chưa lọc hết hạn và chưa cache. CreateApplication chưa chặn deadline đã qua.
+4. Jobs API trả tất cả; pagination/filter phía client, GSI adapter tự đọc hết pages. Chưa đủ bằng chứng phục vụ hàng nghìn người đồng thời.
+5. PDF-only tối đa 3 MiB; chưa DOCX/OCR, CV version, parsed data hay task lifecycle tổng quát. Signature check không thay malware scanning.
+6. Chưa JD upload/Draft lifecycle, taxonomy, Administrator, messaging, notifications hoặc persistent audit trail.
+7. Worker stream có retry và CAS; chưa có test local trực tiếp worker/recovery. Worker usage chưa được instrument đủ trong benchmark AWS.
+8. Local test không xác minh IAM, stream delivery, queue retention hay billing. Alarm trong template chưa có SNS action để gửi thông báo.
+
+## Đích dài hạn
+
+Intelligent Recruitment Platform có ingestion có cấu trúc, matching giải thích được, dataset đánh giá và ATS truy vết. Giữ stack, bổ sung theo [roadmap](REFACTORING_PLAN.md). Không tuyên bố tính năng planned đã hoàn thành. Không tự chuyển sang Azure/MongoDB vì reference dùng chúng.
+
+## Phạm vi bằng chứng
+
+Đã đọc các module runtime chính, UI candidate/recruiter/profile/auth, storage, tests, scripts/IaC và reference files liệt kê trong GAP_ANALYSIS. Không chạy Python reference, deploy reference, browser E2E mới, benchmark mô hình hoặc kiểm tra AWS live trong Phase 0. Các kết quả local có nguồn tại [PROGRESS.md](PROGRESS.md).

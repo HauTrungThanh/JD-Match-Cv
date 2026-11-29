@@ -2,6 +2,12 @@
 
 Ứng dụng tuyển dụng cho khách xem việc làm, ứng viên nộp CV và HR đăng tin, duyệt hồ sơ theo tiêu chí nội bộ.
 
+## Đặc tả và tiến độ phát triển
+
+Đọc [điểm bắt đầu tài liệu](docs/README.md), [Master Prompt và giới hạn local-only](docs/PROJECT_SPEC.md), [roadmap](docs/REFACTORING_PLAN.md), [tiến độ có bằng chứng](docs/PROGRESS.md) và [ADR](docs/adr/README.md) trước khi thay đổi. `AGENTS.md` ghi quy trình tiếp tục giữa các phiên. Spec là mục tiêu dài hạn; tính năng planned chưa được coi đã triển khai.
+
+**Giới hạn hiện tại: chỉ chỉnh và kiểm thử local.** Mọi deploy, seed/backfill hoặc thay đổi AWS tiếp theo cần trình kết quả kiểm thử, chi phí có thể phát sinh và được người dùng duyệt lại. Hướng dẫn AWS dưới đây là tài liệu lịch sử, không phải quyền thực thi.
+
 ## Cấu trúc dự án
 
 ```text
@@ -95,15 +101,13 @@ Phân tích 500 người đồng thời, tối ưu ảnh/cache/Brotli và kết 
 
 Xem [kịch bản, script, dự toán và hướng dẫn kết nối AWS](docs/measurement/README.md), [bản thảo bài tổng quan](docs/blog/du-an-jd-match-cv.md) và [đề cương ba bài chuyên sâu](docs/blog/ke-hoach-ba-bai.md). Dự án đã kết nối AWS ngày 29/11/2026; chưa chạy load test hoặc đối chiếu hóa đơn. Benchmark đồng bộ chặn stack bất đồng bộ vì chưa thu đủ mức dùng worker/stream/queue. Bảng giá và dự toán không thay thế dữ liệu sử dụng hoặc Billing.
 
-## Các nhánh chức năng dự kiến
+## Quy trình nhánh theo phase
 
-Nhánh `main` là bản tích hợp dùng chung. Khi bắt đầu một chức năng, tạo nhánh từ `main` mới nhất. Mỗi nhánh gồm phần giao diện, API và kiểm thử liên quan. Mở pull request về `main` sau khi chạy `npm run build` và `npm test`.
+Mỗi phase dùng một nhánh riêng, không có `codex` trong tên. Hoàn thành các task/acceptance criteria, kiểm thử, cập nhật tài liệu rồi commit/push nhánh đó. Không tự merge main hoặc deploy AWS. Nếu main chưa tích hợp phase trước, phase sau kế thừa nhánh trước và ghi base rõ trong PROGRESS. Xem ADR0005.
 
 | Nhánh | Phạm vi |
 | --- | --- |
-| `feature/auth-rbac` | Đăng ký, đăng nhập, phiên và phân quyền ứng viên/HR |
-| `feature/job-management` | HR đăng tin, khách xem và tìm việc, tiêu chí nội bộ |
-| `feature/cv-application` | Ứng viên nộp PDF và xem trạng thái đơn |
-| `feature/cv-matching` | Trích văn bản PDF, đối chiếu tiêu chí và đưa bằng chứng |
-| `feature/hr-review` | Bảng hồ sơ HR, xem bằng chứng và cập nhật trạng thái |
-| `feature/aws-deploy` | Tích hợp và triển khai Lambda, DynamoDB, S3 |
+| `phase-0-system-audit` | Audit, đặc tả, gap analysis, kiến trúc, roadmap và ADR |
+| `phase-1-business-rules` | Workflow, deadline eligibility, backend rubric scoring |
+
+Tên nhánh các phase còn lại được chốt theo phạm vi trong roadmap khi bắt đầu phase đó.

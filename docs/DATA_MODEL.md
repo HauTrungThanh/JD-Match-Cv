@@ -1,0 +1,56 @@
+# Data model và access patterns
+
+## Persistence As-Is
+
+SQLite: `records(key PRIMARY KEY, scope, secondary, value JSON string, expires)` + indexes; rate_limits riêng. DynamoDB: `key:S`, `value:S` serialized JSON, optional `scope:S`, `secondary:S`, `expires:N` TTL; hai GSI projection ALL. `get` AWS consistent read; GSI query eventual. Adapter query hết pages nội bộ, API chưa trả cursor.
+
+| Entity / key | Quan hệ, fields chính | Truy cập / unique / lifecycle |
+|---|---|---|
+| `user:<normalized email>` | id, role, name, salt/verifier, credentialVersion, profile settings | Get theo email; conditional create unique email; chưa có hard delete account |
+| `session:<token hash>` | account reference, credentialVersion, expires | Get token hash; 24h hoặc 30ngày; server kiểm tra hạn, TTL chỉ dọn sau |
+| `reset:<token hash>` | account reference, expires | One-time/reset 30phút; không lưu token raw |
+| `rate:<hash>` | limit/counter/expiry (AWS) | Throttle; local dùng bảng rate_limits |
+| `company:<hash normalized name>` | ownerId, memberIds/memberEmails, logo, profileVersion, industry/description/size/address/website | scope companies; company membership ở server; tên là định danh hiện tại, rename cần thiết kế migration |
+| `company-invite:<token hash>` | companyId, inviterId, email, expiresAt | TTL 7ngày, email phải khớp, nhận xong xóa |
+| `job:<id>` | ownerId, company, public fields, criteria, criteriaVersion/Locked, dates | scope jobs; unique generated id; chưa lifecycle Draft/Closed |
+| `application:<hash(candidateId/jobId)>` | candidateId/jobId, fileKey/name, submittedAt, status, review, criteriaVersion; snapshot/pending khi async | scope `job:<id>`; secondary `candidate:<id>`; unique candidate+job; CAS khi đổi status |
+| `candidate-profile:<id>` | accountId, resume{fileKey,fileName,uploadedAt}, updatedAt | scope candidate-profiles; một CV; upload thay thế metadata rồi cố xóa file cũ |
+
+Files local ở uploads; AWS `cv/` và `logos/`, private. Dates public ISO 8601 hoặc null, formatter VN. Deadline nhập YYYY-MM-DD được chuẩn hóa cuối ngày Asia/Ho_Chi_Minh. Không đổi publishedAt khi chỉnh rubric. F01 không thay field/key/index/schema nào.
+
+## Logical ERD — As-Is
+
+```mermaid
+erDiagram
+  USER ||--o{ SESSION : owns
+  USER }o--o{ COMPANY : member
+  COMPANY ||--o{ JOB : publishes
+  USER ||--o| CANDIDATE_PROFILE : owns
+  USER ||--o{ APPLICATION : submits
+  JOB ||--o{ APPLICATION : receives
+  APPLICATION ||--|| PRIVATE_PDF : references
+```
+
+Quan hệ là logical references, không có foreign keys DynamoDB; backend kiểm tra quyền và tồn tại. `company` hiện lưu tên trong job, không giả định có companyId chuẩn ở mọi job legacy.
+
+## Target contracts — Proposed, P10 chưa implement
+
+| Logical entity | Định danh và ownership dự kiến | Access pattern / lưu ý |
+|---|---|---|
+| CV / CVVersion | cvId + immutable versionId, candidateId | List theo candidate; defaultCV pointer; application pin version; version deletion cần retention policy |
+| ParsedDocument | versionId + parserVersion; owner/tenant inherited | Status, normalized fields, unknown reasons, warnings/evidence; raw text lớn ở private object store |
+| Job + ParsedJD | jobId + jdVersion, companyId, state, confirmedBy/At | Draft riêng private; public list chỉ Published và eligible; version không tự đổi ngày đăng |
+| ProcessingTask | taskId; idempotency key inputHash+version+taskType | State/attempts/lease/nextAttempt/errorCode; lookup owner+type, backlog; raw lỗi không lộ PII |
+| MatchingResult / Run | cvVersionId+jdVersion+algorithmVersion+configHash | HR job rank hoặc candidate-owned public results; consent và source snapshot; stable tie breaker |
+| SkillTaxonomy | catalogVersion + canonicalSkillId | Alias/category/ngôn ngữ; engine không hardcode catalog |
+| StatusHistory / Audit | eventId, resourceId, actorId, occurredAt | Append-only per application/resource; atomic with status update; note private, access scoped |
+| Conversation / Message | conversationId, participants, tenant/application | Chỉ participants; cursor theo thời gian, dedupe send |
+| Notification | recipientId + eventId | In-app unread cursor, idempotent event delivery |
+
+Không mặc định một entity là một table. Khóa vật lý và GSI mới chỉ chốt sau workload/access patterns, không transplant Mongo schemas. Tránh JSON item vượt giới hạn DynamoDB 400KB và GSI ALL nhân chi phí; đo kích thước trước chọn inline/object reference. Không lưu raw CV dài vào mọi matching row.
+
+## Migration gate
+
+P10 cần `schemaVersion`, tolerant legacy reader, fixtures dữ liệu cũ, dry-run count/hash, conditional writes và checkpoint. Additive fields trước, dual-read trước dual-write/backfill. Không suy ra Hired/Rejected từ `Đã kết thúc`; giữ legacy/needs-review. Không xóa CV/application versions đang được tham chiếu. Retention cho CV/task/audit phải được thống nhất trước tự xóa; chưa có policy cleanup PII hoàn chỉnh hiện tại.
+
+Mọi migration AWS cần test local, impact/cost và duyệt mới. Phase này không chạy backfill hay sửa database đang dùng.
