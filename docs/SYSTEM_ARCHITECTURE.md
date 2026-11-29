@@ -93,11 +93,11 @@ Khi thất bại, code cố xóa file vừa upload. Sự cố process chết gi�
 
 PublicJob allowlist khác private job. Candidate application projection không chứa evidence/rubric. Public matching tương lai chỉ dựa JD công khai, không phải lọc vài trường của private report. Auth luôn ở server; ẩn URL/button không cung cấp bảo mật.
 
-## CI/CD — Target, chưa tạo workflow
+## CI/CD — local quality gate đã có, deploy vẫn Proposed
 
 ```mermaid
 flowchart LR
-  D[Local diff] --> C[Lint + types + unit/integration - Planned gate]
+  D[Local diff] --> C[Lint + types + unit/integration]
   C --> B[Build + package validation]
   B --> R[Review / merge khi được yêu cầu]
   B --> P[Cloud diff + regional cost + rollback]
@@ -105,8 +105,24 @@ flowchart LR
   U --> A[Deploy staging / bounded verify - Planned]
 ```
 
-Hiện có `npm test` và `npm run build`; chưa có lint hay CI. Pipeline deploy tham chiếu không được copy sang app.
+Phase6 thêm lint/types/check/security và GitHub Actions non-deploy Node22.23.5/lockfile, contents:read, không AWS credential/OIDC/deploy. Local gates đã chạy; remote CI chưa xác minh. Cloud rollout vẫn chờ approval mới, không tự deploy khi push.
 
 ## Phase5 privacy boundary
 
 Candidate structured profile được lưu additive/CAS, chỉ owner đọc/ghi và không sửa CV PDF. HR history/note tenant-scoped; candidate chỉ xem status và snapshot JD công khai lúc nộp. Job Closed/Archived giữ ứng tuyển cũ nhưng không nhận đơn mới. Administrator local riêng đọc metadata đã redacted; CV read mặc định tắt và cần audit durable trước lấy bytes. Audit scope records có TTL90 ngày/page adapter, không thêm table/GSI. Chi tiết ADR0011–0013 và PHASE_5_REPORT.
+
+## Phase8 — in-app communication local
+
+```mermaid
+flowchart LR
+  HR[HR status request] --> ATS[Validate ownership + forward transition]
+  ATS --> TX[Conditional transaction]
+  S[Candidate notification settings] --> TX
+  TX --> H[Application and private ATS history]
+  TX --> N[Candidate inbox ring100]
+  C[Candidate or company HR] --> A[Application participant authorization]
+  A --> M[Message dedupe + thread/chunk transaction]
+  A --> R[Private read receipt]
+```
+
+No external delivery service. Inbox/threads/chunks/receipts primary-key records, bounded state/page reads. Không đưa HR note vào notification. Không email/WebSocket hoặc performance claim cloud. Xem ADR0016 và PHASE_8_REPORT.

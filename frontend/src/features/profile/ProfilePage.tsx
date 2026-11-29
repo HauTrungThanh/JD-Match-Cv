@@ -8,6 +8,7 @@ import { CompanyLogo } from '../../shared/CompanyLogo'
 import { TopBar } from '../../shared/TopBar'
 import { CvLibrary } from './CvLibrary'
 import { ProfessionalProfileEditor } from './ProfessionalProfileEditor'
+import { NotificationPreferences } from '../communication/NotificationInbox'
 import '../../styles/profile.css'
 
 export function ProfilePage({ account, onSignOut, onAccountUpdated }: {
@@ -126,7 +127,7 @@ export function ProfilePage({ account, onSignOut, onAccountUpdated }: {
           </section>}
         </aside>}
       </div>}
-      {!loading && isCandidate && profile && <ProfessionalProfileEditor />}
+      {!loading && isCandidate && profile && <><NotificationPreferences /><ProfessionalProfileEditor /></>}
     </main>
   </div>
 }

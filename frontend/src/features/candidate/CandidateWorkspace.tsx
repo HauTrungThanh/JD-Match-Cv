@@ -12,6 +12,8 @@ import { TopBar } from '../../shared/TopBar'
 import { ResponsivePhoto } from '../../shared/ResponsivePhoto'
 import { ApplicationStatusStepper } from '../../shared/ApplicationStatusStepper'
 import { JobResults } from './JobResults'
+import { ApplicationConversation } from '../communication/ApplicationConversation'
+import { NotificationInbox } from '../communication/NotificationInbox'
 import { CompanyLogo, useCompanyProfile } from '../../shared/CompanyLogo'
 import { emptyJobFilters, hasJobFilters, JobFilters, matchesJobFilters, readJobFilters } from './JobFilters'
 import '../../styles/candidate.css'
@@ -269,6 +271,7 @@ export function CandidateWorkspace({ account, page, jobs, jobId, applications, a
       </>}
       {page === 'applications' && <>
         <div className="catalogue-heading"><h1>Đơn đã nộp</h1></div>
+        {account?.role === 'candidate' && <NotificationInbox key={account.id} />}
         <section className="panel applied-panel" aria-label="Hồ sơ của bạn">
           {applicationError ? <p className="form-error" role="alert">{applicationError}</p> : applications.length ? (
             <ul className="application-list">
@@ -285,6 +288,7 @@ export function CandidateWorkspace({ account, page, jobs, jobId, applications, a
                   <span className="application-open">Xem JD<ChevronRight size={17} aria-hidden="true" /></span>
                   </a>
                   <div className="application-progress-view"><ApplicationStatusStepper value={entry.status} /></div>
+                  {account?.role === 'candidate' && <ApplicationConversation applicationId={entry.id} accountId={account.id} />}
                 </li>
               })}
             </ul>

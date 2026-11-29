@@ -92,7 +92,7 @@ Local pending Draft không sửa/publish được (409). Worker Completed tăng 
 
 ## Planned contracts
 
-Matching score/ranking mới không triển khai (ADR0010). Messages/notifications, DOCX/OCR và cursor jobs chưa có endpoint hoàn chỉnh. Cloud processing API/worker mới chưa bật; không trả mock để lấp khoảng trống.
+Matching score/ranking mới không triển khai (ADR0010). OCR và cursor jobs chưa có endpoint hoàn chỉnh. DOCX có ở Phase7, messages/notifications ở Phase8 bên dưới. Cloud processing API/worker mới chưa bật; không trả mock để lấp khoảng trống.
 
 ## Phase5 — profile, lifecycle và Administrator (local)
 
@@ -104,3 +104,19 @@ Matching score/ranking mới không triển khai (ADR0010). Messages/notificatio
 - POST `/api/administrator/cv-versions/:id/file`: cần administrator permission `cv:read`, JSON `{reason:'support-request'|'security-investigation'}`; ghi audit access-intent trước đọc bytes. Audit không ghi được thì lỗi và không đọc file. PDF/DOCX attachment với MIME/extension đúng, no-store/nosniff/sandbox. Không có endpoint sửa/xóa audit/cấp role. Session/origin/throttle vẫn bắt buộc.
 
 Bootstrap Administrator chỉ local qua JD_OPERATOR_EMAIL/PASSWORD, optional JD_OPERATOR_CV_READ=true khi tạo mới. Không nâng role/quyền account cũ. Không dùng credentials HR/AWS cho operator; không có demo admin login.
+
+## Phase8 — thông báo và trao đổi local
+
+Tất cả cần session/no-store, writes same-origin và rate limit. Không gửi email thật hoặc polling nền.
+
+| Method/path | Contract | Quyền/giới hạn |
+|---|---|---|
+| GET `/api/notification-settings` | `{revision,statusNotifications}` | Candidate-only; default true, không recommendation |
+| PATCH cùng path | cùng shape, revision hiện tại | CAS409; tắt chỉ ngừng thông báo mới |
+| GET `/api/notifications?cursor=...` | `{items,nextCursor,unreadCount,retainedLimit:100}` | Chính candidate; page20, sequence giảm dần, cursor gắn account; ring100 gần nhất |
+| POST `/api/notifications/:id/read` | `{}` → `{readAt}` | Idempotent/read chỉ của chính account, không xóa thông báo |
+| GET `/api/applications/:id/messages?cursor=...` | `{items,messageCount,lastReadSequence,nextCursor}` | Candidate sở hữu đơn/HR có quyền job/company hiện tại; administrator403, chéo tenant404 |
+| POST cùng path | `{body,requestId:UUIDv4}` →201 message/200 replay | Text1–2000 ký tự/8000bytes, max1000/đơn,30 writes/account/15phút; duplicate khác body409 |
+| POST `/api/applications/:id/read` | `{throughSequence}` → `{lastReadSequence}` | Mốc0..messageCount, chỉ tăng, riêng từng account; GET không mark read |
+
+Notification items chỉ id/sequence/applicationId/jobId/title/status/createdAt/readAt. ATS transition+inbox+settings guard atomic; no-op/replay không tạo thêm. Notification ring không phải lịch sử ATS vĩnh viễn. Messages giữ authorId/name/role/body/time/sequence; plain text, không HTML/attachment/địa chỉ email/CV key tự thêm. Chunk20: newest chunk trước, trong chunk thứ tự sequence tăng; cursor previous boundary scoped và max600chars. UI mở details mới load, “Làm mới” tải chunk mới nhất; không websocket/live push hoặc delivery/read-by-other receipt. HR write guard company/job snapshot bảo vệ race thu hồi quyền. Chi tiết [ADR0016](adr/0016-private-application-communication.md).

@@ -1,0 +1,507 @@
+
+> jd-match-cv@0.1.0 check
+> npm run lint && npm run check:types && npm test && npm run build
+
+
+> jd-match-cv@0.1.0 lint
+> eslint backend shared scripts frontend/src eslint.config.mjs --max-warnings=0
+
+
+> jd-match-cv@0.1.0 check:types
+> tsc --noEmit
+
+
+> jd-match-cv@0.1.0 test
+> node --test backend/tests/*.test.mjs
+
+TAP version 13
+# (node:6304) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Administrator is separate from HR, operations are paged/redacted, and CV access requires permission plus durable audit
+ok 1 - Administrator is separate from HR, operations are paged/redacted, and CV access requires permission plus durable audit
+  ---
+  duration_ms: 716.5028
+  type: 'test'
+  ...
+# Subtest: DynamoDB paging query has a fixed scope, bounded page and validated opaque LastEvaluatedKey without AWS calls
+ok 2 - DynamoDB paging query has a fixed scope, bounded page and validated opaque LastEvaluatedKey without AWS calls
+  ---
+  duration_ms: 1.1145
+  type: 'test'
+  ...
+# (node:18832) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: guest browse, candidate submission, and admin ownership against the actual API
+    # Subtest: workflow policy enforces ownership, forward-only updates and idempotency
+    ok 1 - workflow policy enforces ownership, forward-only updates and idempotency
+      ---
+      duration_ms: 18.6876
+      type: 'test'
+      ...
+    # Subtest: simultaneous status changes reject a stale write instead of overwriting the winner
+    ok 2 - simultaneous status changes reject a stale write instead of overwriting the winner
+      ---
+      duration_ms: 11.7581
+      type: 'test'
+      ...
+    # Subtest: private assessments keep pending/manual states unscored and never leak through candidate APIs
+    ok 3 - private assessments keep pending/manual states unscored and never leak through candidate APIs
+      ---
+      duration_ms: 45.1447
+      type: 'test'
+      ...
+    # Subtest: concurrent submissions keep one application and its PDF
+    ok 4 - concurrent submissions keep one application and its PDF
+      ---
+      duration_ms: 32.0537
+      type: 'test'
+      ...
+    # Subtest: a rubric edit during the first submission triggers a review with the new version
+    ok 5 - a rubric edit during the first submission triggers a review with the new version
+      ---
+      duration_ms: 30.4826
+      type: 'test'
+      ...
+    1..5
+ok 3 - guest browse, candidate submission, and admin ownership against the actual API
+  ---
+  duration_ms: 837.0737
+  type: 'test'
+  ...
+# (node:4268) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: ATS history is private to authorized HR, append-only, one-way, and retry-idempotent
+ok 4 - ATS history is private to authorized HR, append-only, one-way, and retry-idempotent
+  ---
+  duration_ms: 646.7521
+  type: 'test'
+  ...
+# (node:19096) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: history migration is dry-run, idempotent, and has compare-and-set rollback
+ok 5 - history migration is dry-run, idempotent, and has compare-and-set rollback
+  ---
+  duration_ms: 48.6222
+  type: 'test'
+  ...
+# Subtest: legacy advanced status keeps unknown history as a snapshot; ambiguous terminal and unknown statuses stay unchanged
+ok 6 - legacy advanced status keeps unknown history as a snapshot; ambiguous terminal and unknown statuses stay unchanged
+  ---
+  duration_ms: 0.354
+  type: 'test'
+  ...
+# Subtest: transitions append actor, time, note once and reject reusing a request ID with different data
+ok 7 - transitions append actor, time, note once and reject reusing a request ID with different data
+  ---
+  duration_ms: 1.0854
+  type: 'test'
+  ...
+# Subtest: persisted workflow labels remain ordered and immutable
+ok 8 - persisted workflow labels remain ordered and immutable
+  ---
+  duration_ms: 2.9597
+  type: 'test'
+  ...
+# Subtest: all 16 transitions preserve forward skips, same-state idempotency and no rollback
+ok 9 - all 16 transitions preserve forward skips, same-state idempotency and no rollback
+  ---
+  duration_ms: 0.6733
+  type: 'test'
+  ...
+# Subtest: unknown or malformed statuses fail closed without coercion
+ok 10 - unknown or malformed statuses fail closed without coercion
+  ---
+  duration_ms: 0.2597
+  type: 'test'
+  ...
+# (node:16624) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: demo login is opt-in and limited to the demo accounts
+ok 11 - demo login is opt-in and limited to the demo accounts
+  ---
+  duration_ms: 268.4857
+  type: 'test'
+  ...
+# Subtest: remembered sessions persist and a reset link is consumed once
+ok 12 - remembered sessions persist and a reset link is consumed once
+  ---
+  duration_ms: 528.4869
+  type: 'test'
+  ...
+# (node:11120) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: in-app notification is atomic with ATS, replay-deduplicated, candidate-private, readable and controlled by CAS settings
+ok 13 - in-app notification is atomic with ATS, replay-deduplicated, candidate-private, readable and controlled by CAS settings
+  ---
+  duration_ms: 889.6651
+  type: 'test'
+  ...
+# JD Match API: Error
+# JD Match API: Error
+# Subtest: notification failure/retry and opt-out race keep ATS/inbox consistent; bounded ring cursor is private and stable
+ok 14 - notification failure/retry and opt-out race keep ATS/inbox consistent; bounded ring cursor is private and stable
+  ---
+  duration_ms: 612.9592
+  type: 'test'
+  ...
+# Subtest: conversation API permits participants only, escapes as plain text, deduplicates and keeps individual monotonic read state
+ok 15 - conversation API permits participants only, escapes as plain text, deduplicates and keeps individual monotonic read state
+  ---
+  duration_ms: 426.762
+  type: 'test'
+  ...
+# Subtest: conversation chunk pagination, concurrent sends, failure/retry, revocation race and bounded capacity use atomic records
+ok 16 - conversation chunk pagination, concurrent sends, failure/retry, revocation race and bounded capacity use atomic records
+  ---
+  duration_ms: 468.6244
+  type: 'test'
+  ...
+# (node:18152) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: CV library API: private CRUD/default/version and immutable application pin
+ok 17 - CV library API: private CRUD/default/version and immutable application pin
+  ---
+  duration_ms: 675.102
+  type: 'test'
+  ...
+# Subtest: legacy reader does not migrate; competing version writes clean loser and retain winner
+ok 18 - legacy reader does not migrate; competing version writes clean loser and retain winner
+  ---
+  duration_ms: 71.0156
+  type: 'test'
+  ...
+# (node:21412) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: additive legacy dry-run, atomic migration, idempotence and exact rollback
+ok 19 - additive legacy dry-run, atomic migration, idempotence and exact rollback
+  ---
+  duration_ms: 41.0874
+  type: 'test'
+  ...
+# Subtest: DynamoDB builder uses same CAS and size/duplicate bounds; no AWS request
+ok 20 - DynamoDB builder uses same CAS and size/duplicate bounds; no AWS request
+  ---
+  duration_ms: 1.5926
+  type: 'test'
+  ...
+# (node:23852) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: CV file failure cleans proven orphan; uncertain transaction retains bytes; committed timeout is recovered
+ok 21 - CV file failure cleans proven orphan; uncertain transaction retains bytes; committed timeout is recovered
+  ---
+  duration_ms: 365.7194
+  type: 'test'
+  ...
+# Subtest: CV/version lifetime limits enforced before file writes and rollback refuses changed records
+ok 22 - CV/version lifetime limits enforced before file writes and rollback refuses changed records
+  ---
+  duration_ms: 90.6209
+  type: 'test'
+  ...
+# (node:1448) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: DOCX CV/JD use actual sync and isolated-worker flows; private files, immutable pin and unscored manual application remain correct
+ok 23 - DOCX CV/JD use actual sync and isolated-worker flows; private files, immutable pin and unscored manual application remain correct
+  ---
+  duration_ms: 1139.5775
+  type: 'test'
+  ...
+# Subtest: synthetic Vietnamese/English DOCX retains body text, Unicode and exact structured evidence with logical-page warnings
+ok 24 - synthetic Vietnamese/English DOCX retains body text, Unicode and exact structured evidence with logical-page warnings
+  ---
+  duration_ms: 31.5836
+  type: 'test'
+  ...
+# Subtest: DOCX rejects traversal, duplicate/macro/encrypted archives, expansion bombs, CRC/truncation and malformed/DTD XML
+ok 25 - DOCX rejects traversal, duplicate/macro/encrypted archives, expansion bombs, CRC/truncation and malformed/DTD XML
+  ---
+  duration_ms: 23.8139
+  type: 'test'
+  ...
+# Subtest: absolute dates use DD/MM/YYYY and Vietnam calendar days
+ok 26 - absolute dates use DD/MM/YYYY and Vietnam calendar days
+  ---
+  duration_ms: 2.4278
+  type: 'test'
+  ...
+# Subtest: relative time counts calendar days, including midnight, month and year boundaries
+ok 27 - relative time counts calendar days, including midnight, month and year boundaries
+  ---
+  duration_ms: 0.6296
+  type: 'test'
+  ...
+# Subtest: missing and invalid inputs never become dates or unsafe UI strings
+ok 28 - missing and invalid inputs never become dates or unsafe UI strings
+  ---
+  duration_ms: 0.6115
+  type: 'test'
+  ...
+# Subtest: future days have a neutral label; future instants on today still belong to today
+ok 29 - future days have a neutral label; future instants on today still belong to today
+  ---
+  duration_ms: 0.3811
+  type: 'test'
+  ...
+# Subtest: deadline includes the full Vietnam calendar day and normalizes ISO offsets
+ok 30 - deadline includes the full Vietnam calendar day and normalizes ISO offsets
+  ---
+  duration_ms: 0.2993
+  type: 'test'
+  ...
+# Subtest: every sample job has independent valid dates with a deadline on or after publication
+ok 31 - every sample job has independent valid dates with a deadline on or after publication
+  ---
+  duration_ms: 5.2195
+  type: 'test'
+  ...
+# (node:18284) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: JD draft stays private; ownership, review, CAS, publish replay and date stability
+ok 32 - JD draft stays private; ownership, review, CAS, publish replay and date stability
+  ---
+  duration_ms: 728.4851
+  type: 'test'
+  ...
+# Subtest: concurrent draft edits and publish/create transaction never publish a stale edit or duplicate job
+ok 33 - concurrent draft edits and publish/create transaction never publish a stale edit or duplicate job
+  ---
+  duration_ms: 188.1215
+  type: 'test'
+  ...
+# (node:13512) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:13512) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# Subtest: application and recommendation endpoints enforce the same Vietnam deadline policy
+ok 34 - application and recommendation endpoints enforce the same Vietnam deadline policy
+  ---
+  duration_ms: 570.509
+  type: 'test'
+  ...
+# Subtest: deadline includes the final millisecond of the Vietnam day for dates and ISO offsets
+ok 35 - deadline includes the final millisecond of the Vietnam day for dates and ISO offsets
+  ---
+  duration_ms: 5.6448
+  type: 'test'
+  ...
+# Subtest: legacy missing deadlines stay open; malformed dates and clocks fail closed
+ok 36 - legacy missing deadlines stay open; malformed dates and clocks fail closed
+  ---
+  duration_ms: 1.1448
+  type: 'test'
+  ...
+# (node:7708) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: job lifecycle is versioned, tenant scoped, terminal, and application keeps public JD snapshot
+ok 37 - job lifecycle is versioned, tenant scoped, terminal, and application keeps public JD snapshot
+  ---
+  duration_ms: 757.4907
+  type: 'test'
+  ...
+# Subtest: closing a previously locked job races safely with submission and cleans uncommitted upload
+ok 38 - closing a previously locked job races safely with submission and cleans uncommitted upload
+  ---
+  duration_ms: 388.5228
+  type: 'test'
+  ...
+# (node:24336) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: publication dates persist through API and seeds; deadlines validate on the server
+ok 39 - publication dates persist through API and seeds; deadlines validate on the server
+  ---
+  duration_ms: 255.8659
+  type: 'test'
+  ...
+# (node:22636) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: cloud experiment payload rehearses against local API with synthetic PDF, private projection and one-way status
+ok 40 - cloud experiment payload rehearses against local API with synthetic PDF, private projection and one-way status
+  ---
+  duration_ms: 529.8001
+  type: 'test'
+  ...
+# (node:17728) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: default local server starts a separate worker and completes an uploaded synthetic CV
+ok 41 - default local server starts a separate worker and completes an uploaded synthetic CV
+  ---
+  duration_ms: 1856.5343
+  type: 'test'
+  ...
+# Subtest: upload atomically queues real Pending task; status is private and file usable before processing
+ok 42 - upload atomically queues real Pending task; status is private and file usable before processing
+  ---
+  duration_ms: 229.6695
+  type: 'test'
+  ...
+# Subtest: producer database conflict rolls back CV and task together and removes proven unused files
+ok 43 - producer database conflict rolls back CV and task together and removes proven unused files
+  ---
+  duration_ms: 74.8008
+  type: 'test'
+  ...
+# (node:10184) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: durable task dedupe, concurrent claim, stale fencing, backoff and bounded dead letter
+ok 44 - durable task dedupe, concurrent claim, stale fencing, backoff and bounded dead letter
+  ---
+  duration_ms: 61.6195
+  type: 'test'
+  ...
+# Subtest: completion is atomic with domain changes and duplicate delivery cannot rewrite result
+ok 45 - completion is atomic with domain changes and duplicate delivery cannot rewrite result
+  ---
+  duration_ms: 39.2334
+  type: 'test'
+  ...
+# (node:9576) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: actual isolated CV/JD parser completes API tasks; pending draft cannot edit/publish; immutable source retained
+ok 46 - actual isolated CV/JD parser completes API tasks; pending draft cannot edit/publish; immutable source retained
+  ---
+  duration_ms: 652.2195
+  type: 'test'
+  ...
+# Subtest: persisted queue survives worker crash and DB reopen; stale output cannot replace recovered result
+ok 47 - persisted queue survives worker crash and DB reopen; stale output cannot replace recovered result
+  ---
+  duration_ms: 302.5064
+  type: 'test'
+  ...
+# Subtest: worker timeout, transient output failure, missing source and exhausted leases recover with bounds
+ok 48 - worker timeout, transient output failure, missing source and exhausted leases recover with bounds
+  ---
+  duration_ms: 338.0058
+  type: 'test'
+  ...
+# Subtest: completion response lost after commit is recovered, and paged reconciliation advances without loading full queue
+ok 49 - completion response lost after commit is recovered, and paged reconciliation advances without loading full queue
+  ---
+  duration_ms: 459.9556
+  type: 'test'
+  ...
+# (node:15688) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: professional profile API is candidate-only, bounded, revision-safe, and preserves CV data
+ok 50 - professional profile API is candidate-only, bounded, revision-safe, and preserves CV data
+  ---
+  duration_ms: 359.3674
+  type: 'test'
+  ...
+# Subtest: professional profile competing first writes use conditional create
+ok 51 - professional profile competing first writes use conditional create
+  ---
+  duration_ms: 88.8463
+  type: 'test'
+  ...
+# Subtest: planning formula uses explicit assumptions, includes fixed alarms and never claims measured billing
+ok 52 - planning formula uses explicit assumptions, includes fixed alarms and never claims measured billing
+  ---
+  duration_ms: 22.5327
+  type: 'test'
+  ...
+# Subtest: backend rubric scores and counts match the former UI formula across all evidence states
+ok 53 - backend rubric scores and counts match the former UI formula across all evidence states
+  ---
+  duration_ms: 2.5036
+  type: 'test'
+  ...
+# Subtest: pending and manual extraction never become numerical screening scores
+ok 54 - pending and manual extraction never become numerical screening scores
+  ---
+  duration_ms: 2.5283
+  type: 'test'
+  ...
+# Subtest: invalid criteria, evidence and version drift require manual review instead of NaN or invented zero
+ok 55 - invalid criteria, evidence and version drift require manual review instead of NaN or invented zero
+  ---
+  duration_ms: 18.4135
+  type: 'test'
+  ...
+# Subtest: versioned catalog resolves aliases, boundaries and ambiguity without engine edits
+ok 56 - versioned catalog resolves aliases, boundaries and ambiguity without engine edits
+  ---
+  duration_ms: 5.8962
+  type: 'test'
+  ...
+# Subtest: structured documents preserve separate required/preferred skills and exact evidence
+ok 57 - structured documents preserve separate required/preferred skills and exact evidence
+  ---
+  duration_ms: 5.4427
+  type: 'test'
+  ...
+# Subtest: source guard detects synthetic signatures and private paths without returning secret values
+ok 58 - source guard detects synthetic signatures and private paths without returning secret values
+  ---
+  duration_ms: 2.6035
+  type: 'test'
+  ...
+# Subtest: Vietnamese and English structured text retain exact evidence and unknown != zero
+ok 59 - Vietnamese and English structured text retain exact evidence and unknown != zero
+  ---
+  duration_ms: 17.1625
+  type: 'test'
+  ...
+# Subtest: PDF pipeline really extracts synthetic text; unreadable/low text preserves manual state
+ok 60 - PDF pipeline really extracts synthetic text; unreadable/low text preserves manual state
+  ---
+  duration_ms: 119.1099
+  type: 'test'
+  ...
+# Subtest: JD fields are suggestions with evidence, never a publication decision or internal rubric
+ok 61 - JD fields are suggestions with evidence, never a publication decision or internal rubric
+  ---
+  duration_ms: 1.2435
+  type: 'test'
+  ...
+# Subtest: real Vietnamese PDF Unicode extraction and page bound before extraction
+ok 62 - real Vietnamese PDF Unicode extraction and page bound before extraction
+  ---
+  duration_ms: 14.1421
+  type: 'test'
+  ...
+1..62
+# tests 67
+# suites 0
+# pass 67
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5452.4561
+
+> jd-match-cv@0.1.0 build
+> tsc --noEmit && vite build frontend --base ./ --outDir ../dist --emptyOutDir && node scripts/compress-static.mjs
+
+vite v6.4.6 building for production...
+transforming...
+✓ 1654 modules transformed.
+rendering chunks...
+computing gzip size...
+../dist/index.html                                           0.98 kB │ gzip:  0.53 kB
+../dist/assets/jobs-workplace-960-BtqPetXw.webp             22.04 kB
+../dist/assets/companies-team-960-Bz6VUrlg.webp             47.21 kB
+../dist/assets/jobs-workplace-1920-Die_p7TO.webp            60.80 kB
+../dist/assets/home-interview-mobile-720-3YQzs0yT.webp      61.96 kB
+../dist/assets/home-interview-960-D1mDbxoP.webp             65.55 kB
+../dist/assets/office-team-720-CtoR2iM0.webp                81.98 kB
+../dist/assets/companies-team-1600-B42B6rXT.webp            97.52 kB
+../dist/assets/home-interview-mobile-1080-DHXdLKxK.webp    116.38 kB
+../dist/assets/jobs-workplace-3200-Dx-bMJiM.webp           129.78 kB
+../dist/assets/jobs-workplace-4000-DfDil-uz.webp           187.81 kB
+../dist/assets/home-interview-1920-BRgya5Xx.webp           187.99 kB
+../dist/assets/home-interview-mobile-1440-JSc4jqwh.webp    190.31 kB
+../dist/assets/office-team-1280-C2QqKi9L.webp              194.29 kB
+../dist/assets/companies-team-3200-Bz0lfhhr.webp           264.03 kB
+../dist/assets/office-team-1920-BRwaba_l.webp              353.90 kB
+../dist/assets/home-interview-3200-kFeq0MsO.webp           440.29 kB
+../dist/assets/home-interview-4000-y2LQE4iQ.webp           679.70 kB
+../dist/assets/office-team-3200-lfxRARWi.webp              840.85 kB
+../dist/assets/office-team-4000-ChCU0TT0.webp            1,235.81 kB
+../dist/assets/AdministratorDashboard-CQoLS7uS.css           2.00 kB │ gzip:  0.75 kB
+../dist/assets/RecruitingDashboard-CAos9J3V.css              6.63 kB │ gzip:  1.46 kB
+../dist/assets/index-DhDl1t3M.css                           73.24 kB │ gzip: 14.15 kB
+../dist/assets/AdministratorDashboard-ZU005Y39.js            7.08 kB │ gzip:  2.69 kB
+../dist/assets/RecruitingDashboard-xGDzFcLX.js              57.67 kB │ gzip: 16.27 kB
+../dist/assets/index-Clcf4cFX.js                           333.74 kB │ gzip: 97.95 kB
+✓ built in 1.83s
+Precompressed static text assets: Brotli and gzip; private API responses excluded.

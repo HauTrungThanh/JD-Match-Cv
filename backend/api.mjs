@@ -17,6 +17,7 @@ import { createJobDraft, getJobDraft, listJobDrafts, publishJobDraft, saveJobDra
 import { taskKey, taskProjection } from './processing/tasks.mjs'
 import { jobLifecycle, transitionJob } from './jobs/lifecycle.mjs'
 import { administratorAccess, administratorCv, administratorPage } from './administrator.mjs'
+import { CommunicationError, commitStatusNotification, markConversationRead, messagesPage, notificationSettings, notificationsPage, readNotification, saveNotificationSettings, sendMessage } from './applications/communication.mjs'
 
 export const maxPdfBytes = 3 * 1024 * 1024
 export const maxBodyBytes = maxPdfBytes + 32 * 1024
@@ -487,6 +488,38 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
         const account = await sessionAccount(store, request, url)
         return json(account ? publicAccount(account) : null)
       }
+      if (path === '/api/notifications' || path === '/api/notification-settings' || path.startsWith('/api/notifications/') ||
+          /^\/api\/applications\/[a-f0-9]{64}\/(messages|read)$/.test(path)) {
+        const account = await sessionAccount(store, request, url)
+        if (!account) fail(401, 'Vui lòng đăng nhập để tiếp tục.')
+        if (path === '/api/notifications' && method === 'GET') return json(await notificationsPage(store, account, url.searchParams.get('cursor') ?? ''))
+        if (path === '/api/notification-settings') {
+          if (method === 'GET') return json(await notificationSettings(store, account))
+          if (method === 'PATCH') {
+            await throttle(store, 'notification-settings', account.id, 30)
+            return json(await saveNotificationSettings(store, account, await jsonBody(request)))
+          }
+        }
+        const notification = /^\/api\/notifications\/([a-f0-9]{64}\.[a-fA-F0-9-]{36})\/read$/.exec(path)
+        if (notification && method === 'POST') {
+          await throttle(store, 'notification-read', account.id, 120)
+          return json(await readNotification(store, account, notification[1]))
+        }
+        const conversation = /^\/api\/applications\/([a-f0-9]{64})\/(messages|read)$/.exec(path)
+        if (conversation?.[2] === 'messages') {
+          if (method === 'GET') return json(await messagesPage(store, account, conversation[1], url.searchParams.get('cursor') ?? ''))
+          if (method === 'POST') {
+            await throttle(store, 'conversation-send', account.id, 30)
+            const result = await sendMessage(store, account, conversation[1], await jsonBody(request))
+            return json(result.item, result.created ? 201 : 200)
+          }
+        }
+        if (conversation?.[2] === 'read' && method === 'POST') {
+          await throttle(store, 'conversation-read', account.id, 120)
+          return json(await markConversationRead(store, account, conversation[1], await jsonBody(request)))
+        }
+        fail(405, 'Phương thức không được hỗ trợ.')
+      }
       if (method === 'GET' && path === '/api/auth/options') {
         return json({ demo: Boolean(demoAccounts) })
       }
@@ -736,7 +769,7 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
             const next = { ...application, status, statusHistoryVersion: applicationHistoryVersion,
               statusHistoryComplete: history.complete, statusHistoryNeedsReview: history.needsReview,
               statusHistory: history.history }
-            if (!await store.update('application:' + application.id, next, application)) {
+            if (!await commitStatusNotification(store, application, next, job)) {
               const latest = await store.get('application:' + application.id)
               const last = latest?.statusHistory?.at(-1)
               if (latest?.status === status && (last?.requestId === requestId ||
@@ -756,7 +789,7 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
       }
       return json({ error: 'Không tìm thấy chức năng này.' }, 404)
     } catch (error) {
-      if (error instanceof ApiError || error instanceof CompanyError || error instanceof ProfileError || error instanceof DocumentError) return json({ error: error.message }, error.status)
+      if (error instanceof ApiError || error instanceof CompanyError || error instanceof ProfileError || error instanceof DocumentError || error instanceof CommunicationError) return json({ error: error.message }, error.status)
       console.error('JD Match API:', error?.name ?? 'InternalError')
       return json({ error: 'Có lỗi xảy ra. Vui lòng thử lại.' }, 500)
     }

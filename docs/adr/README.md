@@ -19,5 +19,6 @@ Không sửa lịch sử quyết định để che migration. Quyết định th
 | [0013-administrator-operations-audit.md](0013-administrator-operations-audit.md) | Accepted (local) | Separate operator role, bounded/redacted pages, explicit CV permission and audit gate |
 | [0014-local-quality-and-cloud-readiness.md](0014-local-quality-and-cloud-readiness.md) | Accepted (local) | Lint/types/security/CI non-deploy; cloud proposal và rollout gate |
 | [0015-bounded-docx-ingestion.md](0015-bounded-docx-ingestion.md) | Accepted (local) | Bounded ZIP/XML, CV/JD DOCX, private files và manual-only DOCX submission |
+| [0016-private-application-communication.md](0016-private-application-communication.md) | Accepted (local) | Atomic in-app status inbox/settings; scoped bounded message chunks, dedupe và receipts |
 
 ADR mới gồm: bối cảnh, lựa chọn, phương án khác, tác động dữ liệu/API/security/cost, migration/rollback và bằng chứng nghiệm thu.

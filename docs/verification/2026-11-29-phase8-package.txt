@@ -1,0 +1,8 @@
+
+> jd-match-cv@0.1.0 package:aws
+> node scripts/package-aws.mjs
+
+
+removed 110 packages in 609ms
+AWS artifact ready: C:\Users\ADMIN\Documents\ChatGPT\Jd match cv\JD-Match-Cv\.aws-build
+Top-level entries: backend, dist, node_modules, package-lock.json, package.json, shared

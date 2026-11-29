@@ -10,6 +10,7 @@ import { errorText, searchKey } from '../../shared/model'
 import type { Account, ApplicationStatus, Criterion, Job, MatchStatus, PrivateApplication } from '../../shared/model'
 import { TopBar } from '../../shared/TopBar'
 import { ApplicationStatusStepper } from '../../shared/ApplicationStatusStepper'
+import { ApplicationConversation } from '../communication/ApplicationConversation'
 import { PostJobForm } from './PostJobForm'
 import { CriteriaDialog } from './CriteriaDialog'
 import { CompanyLogoManager } from './CompanyLogoManager'
@@ -490,6 +491,7 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
                     <small>{statusNote.length}/500 ký tự</small>
                   </label>
                   <ApplicationHistory application={selectedApplication} />
+                  <ApplicationConversation key={selectedApplication.id} applicationId={selectedApplication.id} accountId={account.id} />
                   <p className="application-feedback" aria-live="polite">
                     {statusError || `Ứng viên thấy trạng thái: ${selectedApplication.status}.`}
                   </p>

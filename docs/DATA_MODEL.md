@@ -81,3 +81,18 @@ Phase3 thêm `processing-task:<sha256 identity>` scope `processing-tasks`, secon
 P10 cần `schemaVersion`, tolerant legacy reader, fixtures dữ liệu cũ, dry-run count/hash, conditional writes và checkpoint. Additive fields trước, dual-read trước dual-write/backfill. Không suy ra Hired/Rejected từ `Đã kết thúc`; giữ legacy/needs-review. Không xóa CV/application versions đang được tham chiếu. Retention cho CV/task/audit phải được thống nhất trước tự xóa; chưa có policy cleanup PII hoàn chỉnh hiện tại.
 
 Mọi migration AWS cần test local, impact/cost và duyệt mới. Phase này không chạy backfill hay sửa database đang dùng.
+
+## Phase8 additive communication records — local
+
+Các records mới chỉ truy cập primary key, không scope/secondary nên không nhân bản vào GSI ALL. Dùng conditional transaction adapter hiện có, max240KiB mỗi JSON record; không tạo table/index/IAM mới.
+
+| Key | Value / bound |
+|---|---|
+| `notification-settings:<accountId>` | schemaVersion2/accountId/revision/statusNotifications; tạo mặc định true; candidate-only |
+| `notification-inbox:<accountId>` | sequence tăng dần +100 items gần nhất; seq pagination trước mốc, readAt CAS cùng inbox |
+| `conversation:<applicationId>` | schemaVersion2/applicationId/messageCount; CAS cấp sequence1..1000 |
+| `conversation-chunk:<applicationId>:<page>` | page0-based,20 messages text tối đa2000ký tự/8000bytes mỗi tin; không raw CV/JD/rubric |
+| `message-request:<sha256(applicationId:actorId:requestId)>` | Exact message dedupe; cùng transaction chunk/thread; tối đa1000/đơn |
+| `conversation-read:<applicationId>:<actorId>` | lastReadSequence chỉ tăng, candidate và từng HR độc lập |
+
+Application+notification atomic, settings guard và inbox CAS bảo vệ opt-out/read races. Message create+request ledger+chunk+thread và HR membership guard atomic. Không backfill thông báo cũ/receipt; không TTL tự xóa messages. Ring100 là retention riêng thông báo, không sửa ATS history. PII retention/export/delete cho messages cần thống nhất trước production; rollback giữ dữ liệu/readers, không purge.

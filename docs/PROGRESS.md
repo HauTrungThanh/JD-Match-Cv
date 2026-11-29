@@ -1,6 +1,8 @@
 # Tiến độ — nguồn chủ
 
-Cập nhật 29/11/2026, Asia/Ho_Chi_Minh. Phát triển/kiểm thử local, push từng phase sau nghiệm thu theo ADR0005. Chưa gọi AWS account hoặc deploy. Nhánh đang làm: `phase-7-docx-ingestion`, base `phase-6-local-quality-and-readiness@f123258352818b2a92794e93a35736e3b9bdfaea`.
+Cập nhật 29/11/2026, Asia/Ho_Chi_Minh. Phát triển/kiểm thử local, push từng phase sau nghiệm thu theo ADR0005. Chưa gọi AWS account hoặc deploy. Nhánh đang làm: `phase-8-application-communication`, base `phase-7-docx-ingestion@4429c42cc656bec83c74b48885aa8dd17cf23cc1`.
+
+Phase7 đã push, remote ref xác minh `4429c42cc656bec83c74b48885aa8dd17cf23cc1`. Không merge main.
 
 Phase 0 đã push và xác minh remote ref trùng `f4aa64c029def8251abdafee01ec60c7d3411a89`. Phase 1 đã push và xác minh remote ref trùng `9cb5ba6da4983c4e9ed3cac714a10e050d9f6239`. Phase2 đã push và xác minh remote ref `ac300408cf7c19a7c62ebfbcde38945914a27085`. Phase3 đã push và xác minh remote ref `b5744c8bebb451f940341920730f7ce15de86554`. Main vẫn `46b4cdc364d4c6ca5a45c35833592233874ee34b`, chưa merge.
 
@@ -29,9 +31,11 @@ Phase 0 đã push và xác minh remote ref trùng `f4aa64c029def8251abdafee01ec6
 | P70a | VERIFIED proposal/rehearsal local | Payload shared local API test, IAM diff và rollout/rollback/cost assumptions; SAM/IAM/cloud runtime chưa kiểm chứng; ADR0014 |
 | P70b | AWAITING NEW APPROVAL | Không deploy; cloud worker/operator integration và SAM validation còn gap |
 | P22a | VERIFIED local | DOCX bounded ZIP/XML, CV/JD sync+worker, exact evidence, private MIME, manual application pin;63 tests + browser, Phase7 report |
-| P22b/P51/P60/P62/P80 | TODO / phụ thuộc task | Acceptance criteria tại REFACTORING_PLAN; không coi thiết kế là chức năng |
+| P51a/P51b | VERIFIED local | In-app atomic status delivery/settings/CAS/ring100; private application messaging chunks20/max1000/dedupe/receipt;67 tests + browser, Phase8 report |
+| P22b/P60/P62 | TODO / phụ thuộc task | Acceptance criteria tại REFACTORING_PLAN; không coi thiết kế là chức năng |
+| P80 | DEFERRED | Theo ADR0010; không triển khai fit recommendation/ranking |
 
-Structured PDF/DOCX parser/CV versions/JD drafts/taxonomy/durable document queue, ATS history, candidate fields, job lifecycle và Administrator API/UI đã có local. Matching score/ranking hoãn theo ADR0010. Lint/CI non-deploy và cloud proposal đã có Phase6. OCR, notifications/messages, cursor jobs/CDN chưa hoàn thành; cloud rollout chưa được duyệt mới.
+Structured PDF/DOCX parser/CV versions/JD drafts/taxonomy/durable document queue, ATS history, candidate fields, job lifecycle, Administrator, thông báo và trao đổi theo đơn đã có local. Matching score/ranking hoãn theo ADR0010. Lint/CI non-deploy và cloud proposal đã có Phase6. OCR và cursor jobs/CDN chưa hoàn thành; cloud rollout chưa được duyệt mới.
 
 ## Nghiệm thu Phase2
 

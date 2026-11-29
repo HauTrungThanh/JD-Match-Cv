@@ -1,0 +1,49 @@
+TAP version 13
+# (node:16224) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: guest browse, candidate submission, and admin ownership against the actual API
+    # Subtest: workflow policy enforces ownership, forward-only updates and idempotency
+    ok 1 - workflow policy enforces ownership, forward-only updates and idempotency
+      ---
+      duration_ms: 10.5535
+      type: 'test'
+      ...
+    # Subtest: simultaneous status changes reject a stale write instead of overwriting the winner
+    ok 2 - simultaneous status changes reject a stale write instead of overwriting the winner
+      ---
+      duration_ms: 8.8025
+      type: 'test'
+      ...
+    # Subtest: private assessments keep pending/manual states unscored and never leak through candidate APIs
+    ok 3 - private assessments keep pending/manual states unscored and never leak through candidate APIs
+      ---
+      duration_ms: 31.7021
+      type: 'test'
+      ...
+    # Subtest: concurrent submissions keep one application and its PDF
+    ok 4 - concurrent submissions keep one application and its PDF
+      ---
+      duration_ms: 18.4343
+      type: 'test'
+      ...
+    # Subtest: a rubric edit during the first submission triggers a review with the new version
+    ok 5 - a rubric edit during the first submission triggers a review with the new version
+      ---
+      duration_ms: 18.4554
+      type: 'test'
+      ...
+    1..5
+ok 1 - guest browse, candidate submission, and admin ownership against the actual API
+  ---
+  duration_ms: 518.3126
+  type: 'test'
+  ...
+1..1
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 663.5292

@@ -202,6 +202,10 @@ test('guest browse, candidate submission, and admin ownership against the actual
           if (recordKey === key) applicationWrites += 1
           return store.update(recordKey, ...args)
         },
+        async transact(operations) {
+          applicationWrites += operations.filter((operation) => operation.key === key && operation.type !== 'check').length
+          return store.transact(operations)
+        },
       })
       const unchanged = await change('Đã kết thúc', administrator, observeWrites)
       assert.equal(unchanged.status, 200)

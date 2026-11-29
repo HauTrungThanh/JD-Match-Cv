@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-29 — Phase8 / phase-8-application-communication
+
+- Base Phase7 `4429c42`, push/ref verified; main/cloud giữ nguyên.
+- Notification trạng thái trong cùng transaction ATS; ring100/cursor20, private projection, settings candidate-only/CAS, mark read idempotent.
+- Application messaging chỉ participants; chunk20/max1000, text bounds, request dedupe, independent monotonic read receipt; HR membership guard chặn race thu hồi quyền.
+- UI thông báo tại Đơn đã nộp, settings tại Hồ sơ cá nhân, lazy conversation ở mỗi đơn và HR detail; giữ màu xanh/tokens/navigation. Sửa link profile và mobile padding sau browser QA.
+- Local67 tests/lint/types/build ở checkpoint; final/package/security evidence tại Phase8 report. Không email/WebSocket/dependency/service/index/IAM mới. ADR0016.
+
 ## 2026-11-29 — Phase 7 / phase-7-docx-ingestion
 
 - Base Phase6 `f123258`, đã push/ref verified. Không merge main/deploy.
