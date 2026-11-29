@@ -16,10 +16,13 @@ export function handler(event, context) {
 }
 
 async function handle(event) {
-  // The deployment seed creates this account; no bootstrap password is stored in Lambda.
-  boot ??= bootstrapAdmin(store, { email: process.env.JD_ADMIN_EMAIL })
-    .catch((error) => { boot = undefined; throw error })
-  await boot
+  if (event.rawPath.startsWith('/api/')) {
+    // Static assets do not need a database read when an environment starts.
+    // The deployment seed creates this account; no password is stored in Lambda.
+    boot ??= bootstrapAdmin(store, { email: process.env.JD_ADMIN_EMAIL })
+      .catch((error) => { boot = undefined; throw error })
+    await boot
+  }
   const context = event.requestContext
   const body = event.body ? Buffer.from(event.body, event.isBase64Encoded ? 'base64' : 'utf8') : undefined
   if (body?.length > maxBodyBytes) return {
@@ -33,7 +36,7 @@ async function handle(event) {
   const response = await app(new Request(url, { method: context.http.method, headers, body }), context.http.sourceIp)
   const responseHeaders = Object.fromEntries(response.headers)
   delete responseHeaders['set-cookie']
-  const text = /^(text\/|application\/json)/.test(response.headers.get('content-type') ?? '')
+  const text = !response.headers.has('content-encoding') && /^(text\/|application\/json)/.test(response.headers.get('content-type') ?? '')
   const bytes = Buffer.from(await response.arrayBuffer())
   return {
     statusCode: response.status, headers: responseHeaders, cookies: response.headers.getSetCookie(),

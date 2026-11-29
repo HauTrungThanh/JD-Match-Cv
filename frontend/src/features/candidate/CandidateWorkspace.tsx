@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, ChevronRight, Clock3, FileText, MapPin, Search
 import { companyHref, errorText, jobHref, searchKey } from '../../shared/model'
 import type { Account, Application, PublicJob } from '../../shared/model'
 import { TopBar } from '../../shared/TopBar'
+import { ResponsivePhoto } from '../../shared/ResponsivePhoto'
 import { ApplicationStatusStepper } from '../../shared/ApplicationStatusStepper'
 import { JobResults } from './JobResults'
 import { CompanyLogo, useCompanyProfile } from '../../shared/CompanyLogo'
@@ -193,8 +194,8 @@ export function CandidateWorkspace({ account, page, jobs, jobId, applications, a
           </label>
         </div>
         <div className="hero-media">
-          <img className="hero-photo" src="/images/jobs-workplace.jpg" width="4000" height="2667"
-            alt="Một người ngồi trước laptop tại bàn làm việc" fetchPriority="high" />
+          <ResponsivePhoto photo="jobs" className="hero-photo" sizes="(max-width: 730px) 100vw, 45vw"
+            alt="Một người ngồi trước laptop tại bàn làm việc" />
         </div>
       </section>
     )}

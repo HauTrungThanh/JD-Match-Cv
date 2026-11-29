@@ -3,6 +3,7 @@ import type { MouseEvent } from 'react'
 import { ArrowDown, ArrowRight, CheckCircle2, FileSearch, ListChecks, Users } from 'lucide-react'
 import type { Account } from '../../shared/model'
 import { TopBar } from '../../shared/TopBar'
+import { ResponsivePhoto } from '../../shared/ResponsivePhoto'
 import '../../styles/home.css'
 
 export function HomePage({ account, onSignOut }: { account: Account | null; onSignOut: () => void }) {
@@ -23,13 +24,7 @@ export function HomePage({ account, onSignOut }: { account: Account | null; onSi
   return <div className="app home-page">
     <div className="photo-screen home-screen">
       <div className="home-backdrop" aria-hidden="true">
-        <picture>
-          <source type="image/webp" media="(max-width: 760px)" sizes="100vw"
-            srcSet="/images/home-interview-mobile-720.webp 720w, /images/home-interview-mobile-1080.webp 1080w, /images/home-interview-mobile-1440.webp 1440w" />
-          <source type="image/webp" sizes="100vw"
-            srcSet="/images/home-interview-960.webp 960w, /images/home-interview-1920.webp 1920w, /images/home-interview-3200.webp 3200w, /images/home-interview-4000.webp 4000w" />
-          <img src="/images/home-interview.jpg" width="4000" height="2667" alt="" fetchPriority="high" decoding="async" />
-        </picture>
+        <ResponsivePhoto photo="home" />
       </div>
       <TopBar account={account} onSignOut={onSignOut} />
       <section className="home-hero" aria-labelledby="home-title">

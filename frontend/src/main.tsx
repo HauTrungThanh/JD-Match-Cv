@@ -27,6 +27,8 @@ function App() {
   const [applications, setApplications] = useState<Application[]>([])
   const [applicationError, setApplicationError] = useState('')
   const [loading, setLoading] = useState(true)
+  const [catalogLoaded, setCatalogLoaded] = useState(false)
+  const [catalogLoading, setCatalogLoading] = useState(false)
   const [error, setError] = useState('')
   const [actionError, setActionError] = useState('')
   const [route, setRoute] = useState(readRoute)
@@ -40,6 +42,7 @@ function App() {
   const showJobDetail = Boolean(jobRoute || detailId)
   const showJobList = page === 'viec-lam' || page === 'ung-vien'
   const showApplications = page === 'ung-vien/don-da-nop' && account?.role === 'candidate'
+  const needsCatalog = showJobList || showJobDetail || showApplications || page === 'cong-ty' || Boolean(companyRoute)
   const protectedPage = page === 'hr' || page === 'ung-vien/don-da-nop' || page === 'ho-so-ca-nhan'
   const showAuth = page === 'dang-nhap' || page === 'dang-ky' || (!account && protectedPage)
   const sourceCompany = parameters.get('company')
@@ -51,14 +54,28 @@ function App() {
     function syncRoute() { setRoute(readRoute()) }
     window.addEventListener('hashchange', syncRoute)
     const abort = new AbortController()
-    Promise.all([api.jobs(abort.signal), api.session(abort.signal)]).then(([publicJobs, session]) => {
-      setJobs(publicJobs)
-      setAccount(session)
-    }).catch((failure) => {
+    api.session(abort.signal).then(setAccount).catch((failure) => {
       if (!abort.signal.aborted) setError(errorText(failure))
     }).finally(() => { if (!abort.signal.aborted) setLoading(false) })
     return () => { window.removeEventListener('hashchange', syncRoute); abort.abort() }
   }, [])
+
+  useEffect(() => {
+    if (!needsCatalog || catalogLoaded) return
+    const abort = new AbortController()
+    setCatalogLoading(true)
+    api.jobs(abort.signal).then((publicJobs) => {
+      if (abort.signal.aborted) return
+      setJobs(publicJobs)
+      setCatalogLoading(false)
+      setCatalogLoaded(true)
+    }).catch((failure) => {
+      if (abort.signal.aborted) return
+      setCatalogLoading(false)
+      setError(errorText(failure))
+    })
+    return () => abort.abort()
+  }, [needsCatalog, catalogLoaded])
 
   useEffect(() => {
     if (account?.role !== 'candidate') return
@@ -90,7 +107,7 @@ function App() {
     }
   }
 
-  if ((loading || error) && page !== 'trang-chu') {
+  if ((loading || (needsCatalog && (!catalogLoaded || catalogLoading)) || error) && page !== 'trang-chu') {
     return <><TopBar /><main className="public-content empty-state">
       {error ? <><p role="alert">{error}</p><button className="outline-button" onClick={() => window.location.reload()}>Tải lại trang</button></> :
         <p role="status">Đang mở JD Match CV…</p>}

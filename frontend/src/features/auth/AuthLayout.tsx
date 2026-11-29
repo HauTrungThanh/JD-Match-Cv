@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
 import { TopBar } from '../../shared/TopBar'
+import { ResponsivePhoto } from '../../shared/ResponsivePhoto'
 
 export function AuthLayout({ children }: { children: ReactNode }) {
   return <div className="app auth-screen photo-screen">
+    <div className="auth-backdrop" aria-hidden="true"><ResponsivePhoto photo="office" /></div>
     <TopBar />
     <main className="auth-layout">
       <aside className="auth-intro" aria-labelledby="intro-title">

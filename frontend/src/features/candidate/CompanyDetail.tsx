@@ -3,6 +3,7 @@ import { ArrowLeft, BriefcaseBusiness, Building2, Globe, MapPin, Search, Users }
 import type { Account, PublicJob } from '../../shared/model'
 import { jobHref, searchKey } from '../../shared/model'
 import { TopBar } from '../../shared/TopBar'
+import { ResponsivePhoto } from '../../shared/ResponsivePhoto'
 import { companyKey, groupCompanies } from './companies'
 import { CompanyLogo, useCompanyProfile } from '../../shared/CompanyLogo'
 import { JobResults } from './JobResults'
@@ -33,7 +34,7 @@ export function CompanyDetail({ account, jobs, companyName, onSignOut }: {
       <a className="job-back-link" href="#cong-ty"><ArrowLeft size={17} aria-hidden="true" />Về danh sách công ty</a>
       {company ? <>
         <header className="company-profile-header">
-          <div className="company-cover"><img src="/images/jobs-workplace.jpg" alt="" width="4000" height="2667" fetchPriority="high" /></div>
+          <div className="company-cover"><ResponsivePhoto photo="jobs" /></div>
           <div className="company-profile">
           <CompanyLogo name={company.name} size="profile" />
           <div><h1>{company.name}</h1>

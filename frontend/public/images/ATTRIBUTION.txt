@@ -27,6 +27,9 @@ Responsive derivatives of home-interview.jpg (same source and license):
 home-interview-{960,1920,3200,4000}.webp: landscape widths 960, 1920, 3200 and 4000 px.
 home-interview-mobile-{720,1080,1440}.webp: portrait crops at 720x1280, 1080x1920 and 1440x2560 px.
 Generated locally from the original 4000 x 2667 image without enlarging the source.
+Responsive WebP derivatives for all four source photos are also stored in
+frontend/src/assets/photos/. Regenerate with scripts/prepare-photos.py (Pillow).
+Vite gives imported photos content-hashed URLs for immutable browser caching.
 CSS blends the bottom edge into the page background; the photograph is not blurred or zoom-animated.
 
 jobs-workplace.jpg

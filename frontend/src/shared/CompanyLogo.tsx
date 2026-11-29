@@ -11,13 +11,25 @@ const CompaniesContext = createContext<{ companies: CompanyProfile[]; updateComp
 
 export function CompanyProvider({ children }: { children: ReactNode }) {
   const [companies, setCompanies] = useState<CompanyProfile[]>([])
+  const needsProfiles = () => /^(?:viec-lam|cong-ty|ung-vien|hr)$/.test(window.location.hash.slice(1).split(/[/?]/)[0])
+  const [enabled, setEnabled] = useState(needsProfiles)
+  const [loaded, setLoaded] = useState(false)
   useEffect(() => {
+    const sync = () => setEnabled(needsProfiles())
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
+  useEffect(() => {
+    if (!enabled || loaded) return
     const abort = new AbortController()
     api.companies(abort.signal).then((items) => {
-      if (!abort.signal.aborted) setCompanies((current) => [...items.filter((item) => !current.some((entry) => entry.id === item.id)), ...current])
+      if (!abort.signal.aborted) {
+        setCompanies((current) => [...items.filter((item) => !current.some((entry) => entry.id === item.id)), ...current])
+        setLoaded(true)
+      }
     }).catch(() => { /* Company initials remain available when logos cannot be loaded. */ })
     return () => abort.abort()
-  }, [])
+  }, [enabled, loaded])
   function updateCompany(company: CompanyProfile) {
     setCompanies((current) => [...current.filter((entry) => entry.id !== company.id), company])
   }

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { Account, PublicJob } from '../../shared/model'
 import { companyHref, searchKey } from '../../shared/model'
 import { TopBar } from '../../shared/TopBar'
+import { ResponsivePhoto } from '../../shared/ResponsivePhoto'
 import { groupCompanies } from './companies'
 import { CompanyLogo, companyNameKey, useCompanies } from '../../shared/CompanyLogo'
 import '../../styles/companies.css'
@@ -30,7 +31,8 @@ export function CompanyDirectory({ account, jobs, onSignOut }: {
         <label className="search-box"><Search size={18} aria-hidden="true" />
           <input type="search" value={query} aria-label="Tìm công ty" placeholder="Tên công ty hoặc lĩnh vực" onChange={(event) => setQuery(event.target.value)} /></label>
       </div>
-      <div className="hero-media"><img className="hero-photo" src="/images/companies-team.jpg" width="3200" height="2133" alt="Đội ngũ cùng trao đổi trong không gian văn phòng" fetchPriority="high" /></div>
+      <div className="hero-media"><ResponsivePhoto photo="companies" className="hero-photo"
+        sizes="(max-width: 730px) 100vw, 45vw" alt="Đội ngũ cùng trao đổi trong không gian văn phòng" /></div>
     </section>
     <main className="public-content companies-content">
       <header className="catalogue-heading">

@@ -13,6 +13,7 @@ button { cursor: pointer; }
 button, input { -webkit-tap-highlight-color: transparent; }
 svg { flex-shrink: 0; }
 [hidden] { display: none !important; }
+.responsive-photo { display: block; width: 100%; height: 100%; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .visually-hidden, .skip-link:not(:focus) {
   position: absolute;

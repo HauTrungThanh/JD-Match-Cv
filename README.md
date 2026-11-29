@@ -91,6 +91,8 @@ Trong guided, chọn bucket artifact từ stack riêng, region/profile, `AdminEm
 
 ## Đo sử dụng AWS và viết bài dự án
 
+Phân tích 500 người đồng thời, tối ưu ảnh/cache/Brotli và kết quả GET trước/sau trên AWS: [PERFORMANCE-500.md](docs/PERFORMANCE-500.md). Có script đo asset tuần tự; chưa có thử tải 500 người. Quota Lambda hiện là 10; cần kế hoạch CDN/quota và phép thử được duyệt trước khi xác nhận năng lực phục vụ.
+
 Xem [kịch bản, script, dự toán và hướng dẫn kết nối AWS](docs/measurement/README.md), [bản thảo bài tổng quan](docs/blog/du-an-jd-match-cv.md) và [đề cương ba bài chuyên sâu](docs/blog/ke-hoach-ba-bai.md). Dự án đã kết nối AWS ngày 29/11/2026; chưa chạy load test hoặc đối chiếu hóa đơn. Benchmark đồng bộ chặn stack bất đồng bộ vì chưa thu đủ mức dùng worker/stream/queue. Bảng giá và dự toán không thay thế dữ liệu sử dụng hoặc Billing.
 
 ## Các nhánh chức năng dự kiến

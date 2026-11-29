@@ -4,6 +4,8 @@ Ngày 29/11/2026, múi giờ Asia/Saigon. Chủ dự án đã duyệt triển kh
 
 ## Trạng thái triển khai
 
+Ngày 29/11/2026, bản tối ưu ảnh/cache/Brotli và tải dữ liệu theo màn hình đã cập nhật bằng change set `performance-static-20261129`; stack `UPDATE_COMPLETE`, chỉ sửa code hai Lambda. Kết quả GET trước/sau và kịch bản 500 người đồng thời nằm trong [PERFORMANCE-500.md](PERFORMANCE-500.md). Đây chưa phải thử tải hoặc hóa đơn thực tế.
+
 - Stack `jd-match-cv-artifacts`: `CREATE_COMPLETE`, chứa bucket private lưu gói triển khai. Artifact hết hạn sau 30 ngày; bucket có chính sách Retain.
 - Stack `jd-match-cv-demo`: `UPDATE_COMPLETE`. API và worker đều `Active`, cập nhật code `Successful`; mapping DynamoDB Streams là `Enabled`, stream `KEYS_ONLY`, hai GSI `ACTIVE`.
 - URL ứng dụng: https://rzknkxhn4fzh7jyinbmeckhtba0mwxmp.lambda-url.ap-southeast-1.on.aws/
