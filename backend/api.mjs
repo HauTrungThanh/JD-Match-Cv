@@ -1,6 +1,9 @@
 import { createHash, randomBytes, randomUUID, scrypt as deriveKey, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import { starterJobs } from './fixtures.mjs'
+import { publicJob } from './public-job.mjs'
+import { sampleDeadlineAfter } from './sample-job-dates.mjs'
+import { endOfVietnamDay, toIsoDateTime, vietnamDayNumber } from '../shared/job-dates.mjs'
 import { reviewPdf } from './matching/score.mjs'
 import { acceptCompanyInvite, claimCompany, CompanyError, companyIdForName, getCompanyInvite, hasCompanyAccess, inviteCompanyHr, listCompanyMembers, listCompanies, readCompanyLogo, saveCompanyLogo, saveCompanyProfile, seedCompanyProfiles } from './companies.mjs'
 import { getPersonalProfile, ProfileError, readCandidateCv, recommendJobs, saveCandidateCv, updatePersonalProfile } from './profile.mjs'
@@ -49,28 +52,6 @@ async function passwordHash(password, salt) {
 
 function publicAccount({ id, name, email, role }) {
   return { id, name, email, role }
-}
-
-function publicJob(job) {
-  const { id, title, department, location, summary, responsibilities, company, workMode, employmentType, overtime, salary,
-    schedule, address, requirements, benefits, experience } = job
-  const fixture = starterJobs.find((job) => job.id === id)
-  const legacySample = fixture && !schedule
-  return {
-    id, title, department, location: fixture && !workMode ? fixture.location : location,
-    summary: legacySample ? fixture.summary : summary,
-    responsibilities: legacySample ? fixture.responsibilities : responsibilities,
-    company: company ?? fixture?.company,
-    workMode: workMode ?? fixture?.workMode,
-    employmentType: employmentType ?? fixture?.employmentType,
-    overtime: overtime ?? fixture?.overtime,
-    salary: salary ?? fixture?.salary,
-    schedule: schedule ?? fixture?.schedule,
-    address: address ?? fixture?.address,
-    requirements: requirements ?? fixture?.requirements,
-    benefits: benefits ?? fixture?.benefits,
-    experience: experience ?? fixture?.experience,
-  }
 }
 
 function privateJob(job, locked = job.criteriaLocked ?? false) {
@@ -166,10 +147,27 @@ export async function bootstrapAdmin(store, { email, password, seedJobs = [], se
   }
   if (account?.role !== 'recruiter') throw new Error('Địa chỉ quản trị trùng với tài khoản ứng viên.')
   const publishedAt = Date.now()
-  await Promise.all(seedJobs.map((job, index) => store.create('job:' + job.id, {
-    ...job, ownerId: account.id, criteriaLocked: false, criteriaVersion: 1,
-    publishedAt: new Date(publishedAt - index * 60_000).toISOString(),
-  }, { scope: 'jobs' })))
+  await Promise.all(seedJobs.map(async (job, index) => {
+    const key = 'job:' + job.id
+    const seedPublishedAt = toIsoDateTime(job.publishedAt) ?? new Date(publishedAt - index * 60_000).toISOString()
+    if (await store.create(key, {
+      ...job, ownerId: account.id, criteriaLocked: false, criteriaVersion: 1, publishedAt: seedPublishedAt,
+    }, { scope: 'jobs' })) return
+
+    // These IDs come from the synthetic sample catalog. Backfill only absent/invalid dates,
+    // retaining all existing job content and any publication timestamp that parses correctly.
+    const existing = await store.get(key)
+    if (!existing) return
+    const existingPublishedAt = toIsoDateTime(existing.publishedAt)
+    const next = {
+      ...existing,
+      publishedAt: existingPublishedAt ?? seedPublishedAt,
+      applicationDeadline: toIsoDateTime(existing.applicationDeadline) ?? sampleDeadlineAfter(existingPublishedAt ?? seedPublishedAt),
+    }
+    if (next.publishedAt !== existing.publishedAt || next.applicationDeadline !== existing.applicationDeadline) {
+      await store.update(key, next, existing)
+    }
+  }))
   await seedCompanyProfiles(store, account, seedJobs, seedCompanies)
   return account
 }
@@ -260,6 +258,8 @@ function readJob(data, account) {
   function optionalField(name, label, max) {
     return data[name] === undefined ? undefined : requiredText(data[name], label, max)
   }
+  const publishedAt = new Date().toISOString()
+  const applicationDeadline = readApplicationDeadline(data.applicationDeadline, publishedAt)
   return {
     id: randomUUID(), ownerId: account.id,
     title: requiredText(data.title, 'Vị trí', 100),
@@ -277,8 +277,18 @@ function readJob(data, account) {
     responsibilities: readJobLines(data.responsibilities, 'Nhiệm vụ'),
     requirements: data.requirements === undefined ? undefined : readJobLines(data.requirements, 'Yêu cầu ứng viên'),
     benefits: data.benefits === undefined ? undefined : readJobLines(data.benefits, 'Quyền lợi'),
-    criteria: readCriteria(data.criteria), criteriaLocked: false, criteriaVersion: 1, publishedAt: new Date().toISOString(),
+    criteria: readCriteria(data.criteria), criteriaLocked: false, criteriaVersion: 1, publishedAt, applicationDeadline,
   }
+}
+
+function readApplicationDeadline(value, publishedAt) {
+  if (value === undefined || value === null || value === '') return undefined
+  const deadline = endOfVietnamDay(value)
+  if (!deadline) fail(400, 'Hạn nộp hồ sơ phải là ngày ISO 8601 hợp lệ.')
+  if (vietnamDayNumber(deadline) < vietnamDayNumber(publishedAt)) {
+    fail(400, 'Hạn nộp hồ sơ không được trước ngày đăng tin theo giờ Việt Nam.')
+  }
+  return deadline
 }
 
 async function ownedJob(store, id, owner) {
@@ -309,7 +319,11 @@ async function ownedApplication(store, id, owner) {
 }
 
 function newest(items, field) {
-  return items.sort((first, second) => second[field].localeCompare(first[field]))
+  const timestamp = (item) => {
+    const value = toIsoDateTime(item[field])
+    return value ? Date.parse(value) : -Infinity
+  }
+  return items.sort((first, second) => timestamp(second) - timestamp(first) || 0)
 }
 
 async function createApplication(store, request, account, deferReview = false) {

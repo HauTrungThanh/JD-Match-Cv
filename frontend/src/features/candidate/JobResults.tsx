@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { PublicJob } from '../../shared/model'
 import { JobCard } from './JobCard'
+import { useCurrentDate } from '../../shared/useCurrentDate'
 import '../../styles/pagination.css'
 
 // Match the job-card grid: two columns on desktop, one on narrow screens.
@@ -25,6 +26,7 @@ export function JobResults({ jobs, resetKey, showCompany = true, getHref, label 
   label?: string
 }) {
   const pageSize = useJobsPerPage()
+  const now = useCurrentDate()
   const key = resetKey + ':' + pageSize
   const [selection, setSelection] = useState({ key, page: 1 })
   useEffect(() => { setSelection({ key, page: 1 }) }, [key])
@@ -44,7 +46,7 @@ export function JobResults({ jobs, resetKey, showCompany = true, getHref, label 
 
   return <div className="job-results" ref={results} tabIndex={-1} role="region" aria-label={label}>
     <ul className="job-cards" aria-label={label}>
-      {pageJobs.map((job) => <li key={job.id}><JobCard job={job} showCompany={showCompany} href={getHref?.(job)} /></li>)}
+      {pageJobs.map((job) => <li key={job.id}><JobCard job={job} now={now} showCompany={showCompany} href={getHref?.(job)} /></li>)}
     </ul>
     <div className="job-pagination-footer">
       <p className="job-page-summary" aria-live="polite">Hiển thị {jobs.length ? start + 1 : 0}–{Math.min(start + pageSize, jobs.length)} / {jobs.length} việc làm</p>

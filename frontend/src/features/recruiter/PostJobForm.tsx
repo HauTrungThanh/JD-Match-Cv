@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { adminApi } from './adminApi'
 import { errorText } from '../../shared/model'
 import type { Job } from '../../shared/model'
+import { vietnamDateInput } from '../../../../shared/job-dates.mjs'
 
 import { CriteriaFields, criteriaDraftError, newCriterion } from './CriteriaFields'
 
@@ -35,6 +36,7 @@ export function PostJobForm({ onPublished, onCancel }: { onPublished: (job: Job)
         company: get('company'), title: get('title'), department: get('department'), location: get('location'),
         workMode: get('workMode'), employmentType: get('employmentType'),
         overtime: get('overtime') || undefined, salary: get('salary') || undefined,
+        applicationDeadline: get('applicationDeadline') || undefined,
         address: get('address') || undefined, experience: get('experience') || undefined,
         schedule: days ? { days, start, end } : undefined,
         summary: get('summary'), responsibilities: lines('responsibilities'),
@@ -89,6 +91,11 @@ export function PostJobForm({ onPublished, onCancel }: { onPublished: (job: Job)
             <option value="2+ năm" /><option value="2–4 năm" /><option value="5+ năm" />
           </datalist>
         </label>
+        <label className="form-field">Hạn nộp hồ sơ (không bắt buộc)
+          <input name="applicationDeadline" type="date" min={vietnamDateInput(new Date().toISOString()) ?? undefined}
+            aria-describedby="deadline-help" />
+        </label>
+        <small id="deadline-help">Nhận hồ sơ đến hết ngày đã chọn, theo giờ Việt Nam.</small>
         <fieldset className="post-fieldset">
           <legend>Giờ làm việc (không bắt buộc)</legend>
           <div className="post-fields post-schedule-fields">

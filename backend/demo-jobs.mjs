@@ -1,4 +1,6 @@
 // Fictional postings for the local demo.
+import { withSampleJobDates } from './sample-job-dates.mjs'
+
 const employers = [
   {
     company: "Mạch số Studio",
@@ -1529,4 +1531,4 @@ const entryJobs = entryRoles.map(({ company: name, criteria, benefits: roleBenef
   }
 })
 
-export const additionalDemoJobs = [...entryJobs, ...experiencedDemoJobs]
+export const additionalDemoJobs = withSampleJobDates([...entryJobs, ...experiencedDemoJobs], 2)

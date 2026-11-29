@@ -31,11 +31,15 @@ export type PublicJob = {
   requirements?: string[]
   benefits?: string[]
   experience?: string
+  publishedAt: string | null
+  applicationDeadline: string | null
 }
 
 export type Criterion = { id: string; label: string; weight: number; required: boolean }
 export type Job = PublicJob & { criteria: Criterion[]; criteriaLocked: boolean; criteriaVersion: number }
-export type NewJob = Omit<PublicJob, 'id' | 'company'> & { company: string; criteria: Omit<Criterion, 'id'>[] }
+export type NewJob = Omit<PublicJob, 'id' | 'company' | 'publishedAt' | 'applicationDeadline'> & {
+  company: string; applicationDeadline?: string; criteria: Omit<Criterion, 'id'>[]
+}
 
 export const applicationStatuses = ['Đã nộp', 'Đang xem xét', 'Mời phỏng vấn', 'Đã kết thúc'] as const
 export type ApplicationStatus = typeof applicationStatuses[number]

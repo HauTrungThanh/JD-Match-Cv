@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, MouseEvent } from 'react'
-import { ArrowLeft, CheckCircle2, ChevronRight, Clock3, FileText, MapPin, Search, Upload } from 'lucide-react'
+import { ArrowLeft, CalendarDays, CheckCircle2, ChevronRight, Clock3, FileText, MapPin, Search, Upload } from 'lucide-react'
+import { formatVietnamDate, toIsoDateTime } from '../../../../shared/job-dates.mjs'
 import { companyHref, errorText, jobHref, searchKey } from '../../shared/model'
 import type { Account, Application, PublicJob } from '../../shared/model'
 import { TopBar } from '../../shared/TopBar'
@@ -12,7 +13,6 @@ import { emptyJobFilters, hasJobFilters, JobFilters, matchesJobFilters, readJobF
 import '../../styles/candidate.css'
 
 export type CandidatePage = 'jobs' | 'detail' | 'applications'
-const displayDate = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium' })
 
 function JobDetail({ job, account, application, onApply, onSignIn, onViewApplications }: {
   job: PublicJob
@@ -52,7 +52,12 @@ function JobDetail({ job, account, application, onApply, onSignIn, onViewApplica
       <CompanyLogo name={job.company ?? 'Công ty'} size="profile" />
       <div className="job-detail-identity">
       <h1>{job.title}</h1>
-      <p>{job.company ?? 'Chưa ghi tên công ty'}</p>
+      <div className="job-company-dates">
+        <p>{job.company ?? 'Chưa ghi tên công ty'}</p>
+        <p className="job-deadline"><CalendarDays size={17} aria-hidden="true" />
+          <span>Hạn nộp hồ sơ: <time dateTime={toIsoDateTime(job.applicationDeadline) ?? undefined}>{formatVietnamDate(job.applicationDeadline)}</time></span>
+        </p>
+      </div>
       </div>
       <dl className="job-overview-facts">
         <div><dt>Mức lương</dt><dd className="job-salary">{job.salary ?? 'Chưa công bố'}</dd></div>
@@ -108,6 +113,7 @@ function JobDetail({ job, account, application, onApply, onSignIn, onViewApplica
         <aside className="panel job-facts" aria-labelledby="job-facts-heading">
           <h2 id="job-facts-heading">Thông tin chung</h2>
           <dl>
+            <div><dt>Ngày đăng tin</dt><dd><time dateTime={toIsoDateTime(job.publishedAt) ?? undefined}>{formatVietnamDate(job.publishedAt)}</time></dd></div>
             <div><dt>Bộ phận</dt><dd>{job.department}</dd></div>
             {job.employmentType && <div><dt>Loại việc làm</dt><dd>{job.employmentType}</dd></div>}
             {job.workMode && <div><dt>Hình thức làm việc</dt><dd>{job.workMode}</dd></div>}
@@ -119,7 +125,7 @@ function JobDetail({ job, account, application, onApply, onSignIn, onViewApplica
             <h2 id="job-submission-heading"><CheckCircle2 size={19} aria-hidden="true" />Hồ sơ đã nộp</h2>
             <span className="application-status">{application.status}</span>
             <p>{application.fileName}</p>
-            <small>Nộp ngày {displayDate.format(new Date(application.submittedAt))}</small>
+            <small>Nộp ngày {formatVietnamDate(application.submittedAt)}</small>
             <button type="button" className="outline-button" onClick={onViewApplications}>Về đơn đã nộp</button>
           </section>
         ) : account?.role === 'candidate' ? (
@@ -233,7 +239,7 @@ export function CandidateWorkspace({ account, page, jobs, jobId, applications, a
                   <div className="application-copy">
                     <strong>{position?.title ?? 'Tin tuyển dụng'}</strong>
                     {position?.company && <p>{position.company}</p>}
-                    <small>{displayDate.format(new Date(entry.submittedAt))} · {entry.fileName}</small>
+                    <small>{formatVietnamDate(entry.submittedAt)} · {entry.fileName}</small>
                   </div>
                   <span className="application-open">Xem JD<ChevronRight size={17} aria-hidden="true" /></span>
                   </a>

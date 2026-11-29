@@ -62,6 +62,7 @@ test('guest browse, candidate submission, and admin ownership against the actual
     assert.deepEqual(Object.keys(publicJobs[0]), [
       'id', 'title', 'department', 'location', 'summary', 'responsibilities', 'company', 'workMode', 'employmentType', 'overtime', 'salary',
       'schedule', 'address', 'requirements', 'benefits', 'experience',
+      'publishedAt', 'applicationDeadline',
     ])
     assert.equal((await request('/api/admin/jobs')).status, 401)
     assert.equal((await request('/api/applications', { method: 'POST' })).status, 401)
@@ -85,6 +86,7 @@ test('guest browse, candidate submission, and admin ownership against the actual
       requirements: ['Có kinh nghiệm phát triển API.'], benefits: ['Ngân sách học tập.'],
       summary: 'Triển khai dịch vụ cho khách hàng.', responsibilities: ['Duy trì dịch vụ'],
       criteria: [{ label: 'Python', weight: 100, required: true }],
+      applicationDeadline: new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10),
     }
     assert.equal((await request('/api/admin/jobs', { method: 'POST', data, session: administrator, requestOrigin: 'https://elsewhere.example' })).status, 403)
     const posted = await request('/api/admin/jobs', { method: 'POST', data, session: administrator })
@@ -104,6 +106,10 @@ test('guest browse, candidate submission, and admin ownership against the actual
     assert.deepEqual(published.benefits, data.benefits)
     assert.equal(published.address, data.address)
     assert.equal(published.experience, data.experience)
+    assert.equal(published.publishedAt, job.publishedAt)
+    assert.equal(published.applicationDeadline, job.applicationDeadline)
+    const originalPublishedAt = job.publishedAt
+    const originalDeadline = job.applicationDeadline
     assert.equal(published.criteria, undefined)
     assert.equal(published.criteriaVersion, undefined)
     assert.equal(published.criteriaLocked, undefined)
@@ -122,6 +128,9 @@ test('guest browse, candidate submission, and admin ownership against the actual
     job = await edited.json()
     assert.equal(job.criteriaVersion, 2)
     assert.equal(job.criteria[0].weight, 70)
+    assert.equal(job.publishedAt, originalPublishedAt)
+    assert.equal(job.applicationDeadline, originalDeadline)
+    assert.equal((await store.get('job:' + job.id)).publishedAt, originalPublishedAt)
     assert.equal((await edit(administrator)).status, 409)
 
     function form(jobId = job.id) {

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { extractText } from 'unpdf'
+import { publicJob } from './public-job.mjs'
 
 export const maxProfileCvBytes = 3 * 1024 * 1024
 
@@ -145,13 +146,6 @@ export async function recommendJobs(store, account) {
   const desiredTerms = tokens(account.desiredTitle ?? '')
   const jobs = await store.list('jobs')
   return jobs.map((job) => {
-    const publicJob = {
-      id: job.id, title: job.title, department: job.department, location: job.location,
-      summary: job.summary, responsibilities: job.responsibilities ?? [], company: job.company,
-      workMode: job.workMode, employmentType: job.employmentType, salary: job.salary,
-      schedule: job.schedule, address: job.address, requirements: job.requirements ?? [],
-      benefits: job.benefits ?? [], experience: job.experience,
-    }
-    return recommendationFor(publicJob, resumeTerms, desiredTerms)
+    return recommendationFor(publicJob(job), resumeTerms, desiredTerms)
   }).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score).slice(0, 8)
 }

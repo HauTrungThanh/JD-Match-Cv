@@ -9,8 +9,9 @@
 .job-card {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto;
   align-items: start;
-  gap: 12px;
+  gap: 7px 12px;
   height: 100%;
   padding: 17px;
   border: 1px solid var(--line);
@@ -20,18 +21,18 @@
   text-decoration: none;
 }
 .job-card:hover { border-color: var(--accent); }
-.job-card > .company-logo { align-self: center; }
-.job-card-body { min-width: 0; }
+.job-card > .company-logo { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+.job-card-body { grid-column: 2; grid-row: 1; min-width: 0; }
 .job-card h3 { margin: 0 0 3px; font-size: 1.23rem; line-height: 1.18; }
 .job-card:hover h3 { color: var(--accent); }
 .job-card p { color: var(--quiet); }
 .job-card h3, .job-card p, .job-card-tags li, .job-salary, .job-facts dd { overflow-wrap: anywhere; }
-.job-card-arrow { margin-top: 3px; color: var(--accent); }
+.job-card-arrow { grid-column: 3; grid-row: 1; margin-top: 3px; color: var(--accent); }
 .job-card-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
-  margin: 9px 0 7px;
+  margin: 9px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -48,6 +49,10 @@
 }
 .job-card-tags svg { flex: 0 0 auto; }
 .job-salary { color: var(--accent); font-weight: 700; }
+.job-card-footer { grid-column: 2 / -1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; min-width: 0; }
+.job-card-footer .job-salary { flex: 1 1 auto; }
+.job-published-time { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; color: var(--quiet); font-size: .8125rem; }
+.job-published-time svg { flex: 0 0 auto; }
 
 .job-back-link {
   display: inline-flex;
@@ -70,7 +75,12 @@
   letter-spacing: -.04em;
   overflow-wrap: anywhere;
 }
-.job-detail-identity > p { margin-top: 10px; color: var(--quiet); font-size: 1.125rem; overflow-wrap: anywhere; }
+.job-company-dates { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-top: 10px; color: var(--quiet); font-size: 1.125rem; }
+.job-company-dates > p { min-width: 0; overflow-wrap: anywhere; }
+.job-company-dates > p:first-child { flex: 1 1 180px; }
+.job-company-dates .job-deadline { display: flex; align-items: baseline; gap: 6px; margin-left: auto; font-size: 1rem; }
+.job-deadline svg { align-self: center; flex: 0 0 auto; }
+.job-deadline time { white-space: nowrap; }
 .job-overview-facts {
   display: grid;
   grid-column: 1 / -1;
@@ -178,6 +188,8 @@
 .application-copy p { margin-block: 2px 5px; color: var(--quiet); }
 .application-open { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font-size: .9375rem; font-weight: 650; white-space: nowrap; }
 @media (max-width: 900px) {
+  .job-card > .company-logo { grid-row: 1; }
+  .job-card-footer { grid-column: 1 / -1; }
   .applied-panel .application-list > .application-item { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
   .application-progress-view { padding: 0 14px 14px; }
 }

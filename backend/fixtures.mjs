@@ -1,4 +1,6 @@
-export const starterJobs = [
+import { withSampleJobDates } from './sample-job-dates.mjs'
+
+export const starterJobs = withSampleJobDates([
   {
     id: 'backend-developer', title: 'Backend Developer', company: 'Mạch số Studio', department: 'Engineering',
     location: 'TP. Hồ Chí Minh', workMode: 'Hybrid', employmentType: 'Toàn thời gian',
@@ -63,4 +65,4 @@ export const starterJobs = [
       { id: 'system', label: 'Design system', weight: 25, required: false },
     ],
   },
-]
+])
