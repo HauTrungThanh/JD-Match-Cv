@@ -1,0 +1,180 @@
+{
+  "recordedAt": "2026-11-29T19:49:23.8153831Z",
+  "region": "ap-southeast-1",
+  "account": "082078249776",
+  "stackName": "jd-match-cv-demo",
+  "stackStatus": "UPDATE_COMPLETE",
+  "artifactStackStatus": "CREATE_COMPLETE",
+  "sourceCommitAtCollection": "f4968294213b9814327485c29927cad77d225153",
+  "url": "https://rzknkxhn4fzh7jyinbmeckhtba0mwxmp.lambda-url.ap-southeast-1.on.aws/",
+  "api": {
+    "Name": "jd-match-cv-demo-api",
+    "State": "Active",
+    "LastUpdateStatus": "Successful",
+    "Runtime": "nodejs22.x",
+    "MemoryMB": 512,
+    "TimeoutSeconds": 30,
+    "Architectures": [
+      "x86_64"
+    ],
+    "CodeSha256": "xX4yCOa1zKCWVHHmbuRyjiqqr0ZQe3zVCMXDC7V/y4w=",
+    "AsyncReview": "1"
+  },
+  "worker": {
+    "Name": "jd-match-cv-demo-review",
+    "State": "Active",
+    "LastUpdateStatus": "Successful",
+    "Runtime": "nodejs22.x",
+    "MemoryMB": 512,
+    "TimeoutSeconds": 60,
+    "Architectures": [
+      "x86_64"
+    ],
+    "CodeSha256": "xX4yCOa1zKCWVHHmbuRyjiqqr0ZQe3zVCMXDC7V/y4w=",
+    "AsyncReview": null
+  },
+  "eventSourceMappings": [
+    {
+      "UUID": "d6804346-0941-408f-9fee-c6ca0cae2cfc",
+      "State": "Enabled",
+      "LastProcessingResult": "OK",
+      "BatchSize": 1,
+      "RetryAttempts": 3,
+      "MaximumRecordAgeSeconds": 3600,
+      "Filters": {
+        "Filters": [
+          {
+            "Pattern": "{\"eventName\":[\"INSERT\"],\"dynamodb\":{\"Keys\":{\"key\":{\"S\":[{\"prefix\":\"application:\"}]}}}}"
+          }
+        ]
+      },
+      "FailureDestination": "arn:aws:sqs:ap-southeast-1:082078249776:jd-match-cv-demo-ReviewFailureQueue-piJPnjoBYyff"
+    }
+  ],
+  "queue": {
+    "Attributes": {
+      "MessageRetentionPeriod": "1209600",
+      "SqsManagedSseEnabled": "true",
+      "ApproximateNumberOfMessages": "0",
+      "ApproximateNumberOfMessagesNotVisible": "0"
+    }
+  },
+  "dynamo": {
+    "Status": "ACTIVE",
+    "BillingMode": "PAY_PER_REQUEST",
+    "Stream": {
+      "StreamEnabled": true,
+      "StreamViewType": "KEYS_ONLY"
+    },
+    "Indexes": [
+      {
+        "Name": "secondary",
+        "Status": "ACTIVE",
+        "Projection": "ALL"
+      },
+      {
+        "Name": "scope",
+        "Status": "ACTIVE",
+        "Projection": "ALL"
+      }
+    ]
+  },
+  "alarms": [
+    {
+      "Name": "jd-match-cv-demo-review-backlog",
+      "State": "OK",
+      "Metric": "IteratorAge",
+      "Namespace": "AWS/Lambda",
+      "Threshold": 120000.0,
+      "ActionCount": 0
+    },
+    {
+      "Name": "jd-match-cv-demo-review-dead-letters",
+      "State": "OK",
+      "Metric": "ApproximateNumberOfMessagesVisible",
+      "Namespace": "AWS/SQS",
+      "Threshold": 0.0,
+      "ActionCount": 0
+    },
+    {
+      "Name": "jd-match-cv-demo-review-errors",
+      "State": "OK",
+      "Metric": "Errors",
+      "Namespace": "AWS/Lambda",
+      "Threshold": 0.0,
+      "ActionCount": 0
+    }
+  ],
+  "logs": [
+    {
+      "Name": "/aws/lambda/jd-match-cv-demo-api",
+      "RetentionDays": 7
+    },
+    {
+      "Name": "/aws/lambda/jd-match-cv-demo-review",
+      "RetentionDays": 7
+    }
+  ],
+  "s3": {
+    "cvEncryption": {
+      "ServerSideEncryptionConfiguration": {
+        "Rules": [
+          {
+            "ApplyServerSideEncryptionByDefault": {
+              "SSEAlgorithm": "AES256"
+            },
+            "BucketKeyEnabled": false,
+            "BlockedEncryptionTypes": {
+              "EncryptionType": [
+                "SSE-C"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "artifactEncryption": {
+      "ServerSideEncryptionConfiguration": {
+        "Rules": [
+          {
+            "ApplyServerSideEncryptionByDefault": {
+              "SSEAlgorithm": "AES256"
+            },
+            "BucketKeyEnabled": false,
+            "BlockedEncryptionTypes": {
+              "EncryptionType": [
+                "SSE-C"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "artifactPublicAccess": {
+      "PublicAccessBlockConfiguration": {
+        "BlockPublicAcls": true,
+        "IgnorePublicAcls": true,
+        "BlockPublicPolicy": true,
+        "RestrictPublicBuckets": true
+      }
+    },
+    "cvPublicAccess": {
+      "PublicAccessBlockConfiguration": {
+        "BlockPublicAcls": true,
+        "IgnorePublicAcls": true,
+        "BlockPublicPolicy": true,
+        "RestrictPublicBuckets": true
+      }
+    }
+  },
+  "quota": {
+    "Concurrency": 10,
+    "Functions": 2
+  },
+  "publicReadiness": {
+    "fictionalJobCount": 54,
+    "homeStatus": 200,
+    "jobsStatus": 200
+  },
+  "evidenceScope": "Resource configuration and two public GET requests only. No CV submission, load test, worker execution proof or Billing measurement."
+}

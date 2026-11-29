@@ -2,6 +2,8 @@
 
 - Ngày: 29/11/2026. Trạng thái: Accepted cho quality gate; cloud proposal chưa được duyệt.
 
+Cập nhật30/11/2026: proposal tối thiểu được chủ dự án duyệt sau kiểm thử/chi phí và đã [rollout W62](../AWS_ROLLOUT_2026-11-30.md), gồm hai code Lambda và ConditionCheckItem trên đúng bảng. Không migration/service/index mới. Public canary/hash đạt; authenticated nghiệp vụ/worker cloud chưa nghiệm thu. Những gap còn lại bên dưới vẫn cần phạm vi, kiểm thử, chi phí và phê duyệt riêng. Phần29/11 giữ nguyên quyết định tại thời điểm đó.
+
 ## Quyết định
 
 Thêm ESLint cho JavaScript/TypeScript, `check:types`, test/build, source guard và npm advisory audit. Không mass-format runtime. CI chạy trên nhánh phase/PR với Node22.23.5, lockfile, contents:read; không secrets, OIDC hoặc deploy. Production artifact vẫn prune dev dependencies.

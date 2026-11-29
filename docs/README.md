@@ -2,7 +2,7 @@
 
 **Phạm vi hiện hành: Intermediate V2**, [spec đầy đủ](INTERMEDIATE_SPEC_V2.md) và [PROJECT_SCOPE](PROJECT_SCOPE.md); [ROADMAP0–7](ROADMAP.md) thay đánh số task/phase lịch sử, [SYSTEM_AUDIT](SYSTEM_AUDIT.md) ghi checkpoint/Git/persistence/UI và kết quả75tests. Main giữ Basic backup. Master/Future giữ PROJECT_SPEC. Rule-based matching V2 là target chưa implement, scope ADR0010 được cập nhật qua ADR0019. Không deploy hoặc remote mutation khi chưa qua cổng V2.
 
-Cập nhật: 30/11/2026, Asia/Ho_Chi_Minh. Basic/main trước refactor: `46b4cdc364d4c6ca5a45c35833592233874ee34b`. Các nhánh phase0–3/5–9 lịch sử đã push; code Intermediate kế thừa Phase9. Rule matching V2 là target chưa triển khai theo [ADR0019](adr/0019-intermediate-v2-reconciliation.md). Xem [tiến độ](PROGRESS.md), [báo cáo Phase9 lịch sử](PHASE_9_REPORT.md), [cloud proposal](CLOUD_READINESS.md). Không xác minh lại trạng thái AWS live.
+Cập nhật: 30/11/2026, Asia/Ho_Chi_Minh. Basic/main giữ `46b4cdc364d4c6ca5a45c35833592233874ee34b`. Các nhánh phase0–3/5–9 lịch sử đã push; code Intermediate kế thừa Phase9. Rule matching V2 là target chưa triển khai theo [ADR0019](adr/0019-intermediate-v2-reconciliation.md). [Rollout AWS được duyệt](AWS_ROLLOUT_2026-11-30.md) đã UPDATE_COMPLETE,16public canary checks đạt và hai code hashes khớp release; cloud authenticated CV/HR/worker end-to-end chưa nghiệm thu. Xem [tiến độ](PROGRESS.md), [báo cáo Phase9 lịch sử](PHASE_9_REPORT.md), [cloud gaps](CLOUD_READINESS.md). Nhánh rollout chưa push, không merge main.
 
 ## Single Source of Truth
 

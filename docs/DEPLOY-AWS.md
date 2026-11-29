@@ -1,5 +1,11 @@
 # Triển khai JD Match CV lên AWS
 
+## Cập nhật mới nhất — 30/11/2026
+
+[Biên bản W62](AWS_ROLLOUT_2026-11-30.md) là nguồn trạng thái mới: người dùng duyệt phạm vi/chi phí, change set `rollout-2026-11-30-f496829` sửa code hai Lambda và quyền API ConditionCheckItem trên đúng bảng. Stack UPDATE_COMPLETE, hai ZIP hashes khớp build,16public/guest checks đạt; tổng18HTTP requests sau deploy. Không thêm service/index, đổi cấu hình, seed hoặc migration. Authenticated CV/HR/worker cloud chưa kiểm tra end-to-end. Mọi cloud change tiếp theo vẫn cần gate V2; nội dung29/11 bên dưới giữ làm lịch sử/hướng dẫn.
+
+URL công khai giữ nguyên: https://rzknkxhn4fzh7jyinbmeckhtba0mwxmp.lambda-url.ap-southeast-1.on.aws/
+
 Ngày 29/11/2026, múi giờ Asia/Saigon. Chủ dự án đã duyệt triển khai bản đầu và nâng cấp xử lý CV bất đồng bộ tại Singapore. AWS Console và AWS CLI đã xác thực bằng phiên tạm thời.
 
 ## Trạng thái triển khai

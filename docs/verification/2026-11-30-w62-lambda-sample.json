@@ -1,0 +1,165 @@
+{
+  "recordedAt": "2026-11-29T19:51:05.733Z",
+  "scope": "16 exact AWS RequestIds from the public canary; excludes inventory GETs, worker, storage/DB/log/transfer usage and other traffic",
+  "region": "ap-southeast-1",
+  "source": "CloudWatch Logs /aws/lambda/jd-match-cv-demo-api platform REPORT lines",
+  "samples": [
+    {
+      "requestId": "00046434-5480-4f80-8b5c-56dc2e57dc50",
+      "timestamp": 1795981710638,
+      "durationMs": 268.1,
+      "billedDurationMs": 711,
+      "memorySizeMb": 512,
+      "maxMemoryUsedMb": 119,
+      "initDurationMs": 442.85
+    },
+    {
+      "requestId": "c2d5960c-a909-43c2-b6ca-2f47134ea677",
+      "timestamp": 1795981710737,
+      "durationMs": 43.1,
+      "billedDurationMs": 44,
+      "memorySizeMb": 512,
+      "maxMemoryUsedMb": 123,
+      "initDurationMs": null
+    },
+    {
+      "requestId": "261b8805-ead9-431f-a02e-741b65565af4",
+      "timestamp": 1795981711061,
+      "durationMs": 4.1,
+      "billedDurationMs": 5,
+      "memorySizeMb": 512,
+      "maxMemoryUsedMb": 123,
+      "initDurationMs": null
+    },
+    {
+      "requestId": "1721e0b1-6a5c-41a1-96df-678ef87ea0a0",
+      "timestamp": 1795981711196,
+      "durationMs": 15.26,
+      "billedDurationMs": 16,
+      "memorySizeMb": 512,
+      "maxMemoryUsedMb": 123,
+      "initDurationMs": null
+    },
+    {
+      "requestId": "ddb53ba5-a9a2-4972-9692-122e96b6c575",
+      "timestamp": 1795981711628,
+      "durationMs": 2.81,
+      "billedDurationMs": 3,
+      "memorySizeMb": 512,
+      "maxMemoryUsedMb": 123,
+      "initDurationMs": null
+    },
+    {
+      "requestId": "3daf8306-04bc-4e7c-9109-3287356bac95",
+      "timestamp": 1795981711877,
+      "durationMs": 196.43,
+      "billedDurationMs": 197,
+      "memorySizeMb": 512,
+      "maxMemoryUsedMb": 126,
+      "initDurationMs": null
+    },
+    {
+      "requestId": "b67e7271-4358-4433-b337-205610158c8a",
+      "timestamp": 1795981711928,
+      "durationMs": 2.08,
+      "billedDurationMs": 3,
+      "memorySizeMb": 512,
+      "maxMemoryUsedMb": 126,
+      "initDurationMs": null
+    },
+    {
+      "requestId": "810d6393-c39e-49f7-9189-2791b6251a91",
+      "timestamp": 1795981712018,
+      "durationMs": 46.07,
+      "billedDurationMs": 47,
+      "memorySizeMb": 512,
+      "maxMemoryUsedMb": 127,
+      "initDurationMs": null
+    },
+    {
+      "requestId": "fd80af52-2c92-4aab-b1b7-e228fadb2aa0",
+      "timestamp": 1795981712140,
+      "durationMs": 8.58,
+      "billedDurationMs": 9,
+      "memorySizeMb": 512,
+      "maxMemoryUsedMb": 127,
+      "initDurationMs": null
+    },
+    {
+      "requestId": "1165b7b8-2dad-4b88-8e32-5f90c065b1e1",
+      "timestamp": 1795981712376,
+      "durationMs": 193.15,
+      "billedDurationMs": 194,
+      "memorySizeMb": 512,
+      "maxMemoryUsedMb": 133,
+      "initDurationMs": null
+    },
+    {
+      "requestId": "a361c3c2-d7a5-4fbb-9dd9-23c7eebfb8ca",
+      "timestamp": 1795981712407,
+      "durationMs": 2.76,
+      "billedDurationMs": 3,
+      "memorySizeMb": 512,
+      "maxMemoryUsedMb": 133,
+      "initDurationMs": null
+    },
+    {
+      "requestId": "4775a71d-5fd7-4d40-a05f-464093578570",
+      "timestamp": 1795981712464,
+      "durationMs": 2.13,
+      "billedDurationMs": 3,
+      "memorySizeMb": 512,
+      "maxMemoryUsedMb": 133,
+      "initDurationMs": null
+    },
+    {
+      "requestId": "a4875d72-5016-4c51-9d40-6e689f2da5a2",
+      "timestamp": 1795981712511,
+      "durationMs": 1.97,
+      "billedDurationMs": 2,
+      "memorySizeMb": 512,
+      "maxMemoryUsedMb": 133,
+      "initDurationMs": null
+    },
+    {
+      "requestId": "6584f913-34dc-4fdd-b319-cb5084bf7bf0",
+      "timestamp": 1795981712557,
+      "durationMs": 1.93,
+      "billedDurationMs": 2,
+      "memorySizeMb": 512,
+      "maxMemoryUsedMb": 133,
+      "initDurationMs": null
+    },
+    {
+      "requestId": "24e2f804-8442-42e7-8dcf-319ece64dc00",
+      "timestamp": 1795981712615,
+      "durationMs": 2.17,
+      "billedDurationMs": 3,
+      "memorySizeMb": 512,
+      "maxMemoryUsedMb": 133,
+      "initDurationMs": null
+    },
+    {
+      "requestId": "5377f063-c15c-4b36-8927-bd027d27204d",
+      "timestamp": 1795981712646,
+      "durationMs": 2.06,
+      "billedDurationMs": 3,
+      "memorySizeMb": 512,
+      "maxMemoryUsedMb": 133,
+      "initDurationMs": null
+    }
+  ],
+  "measured": {
+    "requests": 16,
+    "billedDurationMs": 1245,
+    "gbSeconds": 0.6224999999999997,
+    "maxMemoryUsedMb": 133,
+    "reportsWithInitDuration": 1
+  },
+  "calculatedUsdBeforeFreeTier": {
+    "lambdaCompute": 0.000010375020749999996,
+    "lambdaRequests": 0.0000032
+  },
+  "billingRecordedUsd": null,
+  "limitations": "Calculated Lambda usage cost only, not AWS Billing or complete rollout cost. Absence of Init Duration does not prove warm status."
+}

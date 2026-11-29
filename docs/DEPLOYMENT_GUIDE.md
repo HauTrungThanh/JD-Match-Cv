@@ -1,10 +1,12 @@
 # Local setup và cloud approval gate
 
+Cloud hiện có [rollout W62 được duyệt30/11](AWS_ROLLOUT_2026-11-30.md): UPDATE_COMPLETE, code hai Lambda/hash/static và public canary đạt; authenticated CV/HR/worker chưa nghiệm thu. Không thêm service hoặc migration. Gate dưới đây tiếp tục áp dụng cho các thay đổi mới.
+
 ## Local development
 
 Node.js >=22.13; repo root; `npm.cmd ci`, `npm.cmd test`, `npm.cmd run build`, `npm.cmd start`. App at `http://127.0.0.1:4174/`; binds loopback. Data/CVs local in ignored `.local/`. Demo: `npm.cmd run demo` on 4175; demo accounts/files/reset mail local. No AWS creds required for local mode. Do not inspect/access secret contents to produce docs.
 
-Build/package tools may create ignored `dist/` and `.aws-build/`; these are local generated artifacts, not deployments. Người dùng đã duyệt commit/push mỗi phase hoàn thành vào nhánh riêng theo ADR0005. Push không kèm merge main, deploy hoặc thay đổi AWS.
+Build/package tools may create ignored `dist/` and `.aws-build/`; these are local generated artifacts, not deployments. Commit local theo phase, push cần xác nhận riêng theo V2 mục13/21. Không merge main; phê duyệt AWS không cấp quyền push Git.
 
 ## No cloud mutation without new approval
 

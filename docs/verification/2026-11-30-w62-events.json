@@ -1,0 +1,74 @@
+[
+    {
+        "At": "2026-11-29T19:48:12.693000+00:00",
+        "Resource": "jd-match-cv-demo",
+        "Status": "UPDATE_COMPLETE",
+        "Reason": null
+    },
+    {
+        "At": "2026-11-29T19:48:11.966000+00:00",
+        "Resource": "jd-match-cv-demo",
+        "Status": "UPDATE_COMPLETE_CLEANUP_IN_PROGRESS",
+        "Reason": null
+    },
+    {
+        "At": "2026-11-29T19:48:10.505000+00:00",
+        "Resource": "ApiFunction",
+        "Status": "UPDATE_COMPLETE",
+        "Reason": null
+    },
+    {
+        "At": "2026-11-29T19:48:02.139000+00:00",
+        "Resource": "ApiFunction",
+        "Status": "UPDATE_IN_PROGRESS",
+        "Reason": null
+    },
+    {
+        "At": "2026-11-29T19:48:00.050000+00:00",
+        "Resource": "ApiExecutionRole",
+        "Status": "UPDATE_COMPLETE",
+        "Reason": null
+    },
+    {
+        "At": "2026-11-29T19:47:50.648000+00:00",
+        "Resource": "ReviewWorker",
+        "Status": "UPDATE_COMPLETE",
+        "Reason": null
+    },
+    {
+        "At": "2026-11-29T19:47:41.964000+00:00",
+        "Resource": "ReviewWorker",
+        "Status": "UPDATE_IN_PROGRESS",
+        "Reason": null
+    },
+    {
+        "At": "2026-11-29T19:47:41.718000+00:00",
+        "Resource": "ApiExecutionRole",
+        "Status": "UPDATE_IN_PROGRESS",
+        "Reason": null
+    },
+    {
+        "At": "2026-11-29T19:47:38.267000+00:00",
+        "Resource": "jd-match-cv-demo",
+        "Status": "UPDATE_IN_PROGRESS",
+        "Reason": "User Initiated"
+    },
+    {
+        "At": "2026-11-29T10:02:45.643000+00:00",
+        "Resource": "jd-match-cv-demo",
+        "Status": "UPDATE_COMPLETE",
+        "Reason": null
+    },
+    {
+        "At": "2026-11-29T10:02:44.898000+00:00",
+        "Resource": "jd-match-cv-demo",
+        "Status": "UPDATE_COMPLETE_CLEANUP_IN_PROGRESS",
+        "Reason": null
+    },
+    {
+        "At": "2026-11-29T10:02:42.635000+00:00",
+        "Resource": "ReviewWorker",
+        "Status": "UPDATE_COMPLETE",
+        "Reason": null
+    }
+]

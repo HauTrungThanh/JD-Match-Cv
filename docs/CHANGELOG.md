@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-30 — W62 / triển khai AWS theo phạm vi được duyệt
+
+- Cập nhật hai Lambda và API ConditionCheckItem trên đúng bảng; change set chỉ3Modify, không replacement/service/index/config/seed/migration. Stack UPDATE_COMPLETE, SHA256 hai gói khớp release đã kiểm thử. [Biên bản](AWS_ROLLOUT_2026-11-30.md).
+- Thêm script canary GET giới hạn20requests/5phút;16/16checks đạt, cộng2statusGET. Static build/catalogue/detail/dates/private projection/guest401 đạt.16REPORT ghép request IDs có billed usage; chi phí tính riêng Lambda không phải hóa đơn. Authenticated nghiệp vụ/worker cloud chưa nghiệm thu; main và remote giữ nguyên.
+
 ## 2026-11-30 — W60/W61 / chuẩn bị rollout AWS, chưa triển khai
 
 - Xác thực lại CLI theo yêu cầu mở trình duyệt; đọc baseline live, lưu gói rollback khớp SHA256, không sửa AWS. Phạm vi/chi phí/canary/rollback tại [kế hoạch](AWS_ROLLOUT_2026-11-30.md).

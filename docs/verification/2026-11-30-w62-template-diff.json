@@ -1,0 +1,8 @@
+{
+  "verifiedAt": "2026-11-29T19:47:13.516Z",
+  "changedPaths": [
+    "Resources.ApiExecutionRole.Properties.Policies.0.PolicyDocument.Statement.0.Action.4",
+    "Resources.ApiFunction.Properties.Code.S3Key",
+    "Resources.ReviewWorker.Properties.Code.S3Key"
+  ]
+}

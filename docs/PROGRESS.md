@@ -1,12 +1,12 @@
 # Tiến độ — nguồn chủ
 
-## W60–W62 / chuẩn bị cập nhật AWS, 30/11/2026
+## W60–W62 / cập nhật AWS đã duyệt, 30/11/2026
 
-Nhánh `intermediate/phase-6-aws-rollout`, base `intermediate/phase-5-recruitment-ui@5f3bf15`. Yêu cầu mới: cập nhật AWS. Chưa execute cloud mutation; gate kiểm thử/chi phí/change set và xác nhận theo V2 vẫn áp dụng cho phạm vi cuối.
+Nhánh `intermediate/phase-6-aws-rollout`, base `intermediate/phase-5-recruitment-ui@5f3bf15`. Người dùng đã duyệt kế hoạch cụ thể sau kiểm thử và dự toán. Đã cập nhật cloud theo W62 dưới; các phần ngoài phạm vi vẫn cần phê duyệt riêng.
 
 - W60 VERIFIED preparation: mở `aws login` theo yêu cầu mới, phiên trình duyệt xác thực CLI thành công; STS/live inventory đọc được. Stack UPDATE_COMPLETE/API+worker Active/mapping Enabled/54tin; không mutation hạ tầng. Free Tier chỉ account-wide, chưa đo Billing. Baseline/template/IAM và ZIP rollback khớp hai code hashes đã lưu, PITR hiện disabled.
-- W61 VERIFIED local, chưa apply: thêm `dynamodb:ConditionCheckItem` đúng table API role theo ADR0014. Node22.23.5 lint/types/76tests/build, source guard, SAM validate --lint exit0 và package/import/hash36modules đạt. Không thêm service/index/document worker cloud, migration/seed/backfill. Parser vẫn synchronous trong Lambda, AWS catalogue legacy.
-- W62 AWAITING SCOPE/COST APPROVAL: [kế hoạch cụ thể](AWS_ROLLOUT_2026-11-30.md), gói23.499.151bytes; kịch bản rollout/canary khoảng0,0083USD, đề xuất dự phòng0,05USD, không hard cap/không hóa đơn. Chưa upload/create change set/execute IAM/Lambda. Canary dự kiến20requests tuần tự/5phút/không ghi dữ liệu; authenticated business flow cloud chưa kiểm chứng. Main giữ nguyên, không push.
+- W61 VERIFIED local: thêm `dynamodb:ConditionCheckItem` đúng table API role theo ADR0014, apply cloud tại W62. Node22.23.5 lint/types/76tests/build, source guard, SAM validate --lint exit0 và package/import/hash36modules đạt. Không thêm service/index/document worker cloud, migration/seed/backfill. Parser vẫn synchronous trong Lambda, AWS catalogue legacy.
+- W62 VERIFIED rollout/public canary: người dùng duyệt phạm vi/chi phí; change set `rollout-2026-11-30-f496829` chỉ3Modify/no replacement, processed diff chỉ2Code.S3Key+1IAM action. Stack UPDATE_COMPLETE, hai SHA khớp gói23.499.151bytes;16canary checks đạt+2statusGET=18/20requests, không ghi dữ liệu. [Biên bản](AWS_ROLLOUT_2026-11-30.md).16REPORT ghép request IDs đo1.245ms billed/0,6225GB-s, giá riêng Lambda khoảng0,000013575USD trước ưu đãi; không Billing/toàn bộ rollout. Dự toán trước chạy0,0083USD/dự phòng0,05USD không hard cap. Authenticated CV/HR/worker end-to-end chưa kiểm chứng; document worker/cursor AWS/admin provisioning còn thiếu. Không nghiệm thu toàn bộ Phase6. Main giữ nguyên, không push.
 
 ## Task R53 — tổng trang và chế độ xem hồ sơ, 30/11/2026
 

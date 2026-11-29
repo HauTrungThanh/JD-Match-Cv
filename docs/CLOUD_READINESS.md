@@ -1,4 +1,6 @@
-# Cloud readiness — proposal local, chưa cho phép triển khai
+# Cloud readiness — rollout tối thiểu và các gap còn lại
+
+**Cập nhật30/11/2026:** rollout tối thiểu trong proposal này đã được duyệt riêng và thực hiện tại [W62](AWS_ROLLOUT_2026-11-30.md). Code hai Lambda và đúng API ConditionCheckItem đã cập nhật; stack/hash/public canary đạt. Không bật document worker/cursor GSI mới/admin provisioning; authenticated nghiệp vụ/worker cloud vẫn chưa nghiệm thu. Các đoạn29/11 bên dưới giữ bối cảnh trước duyệt, không phải trạng thái hiện tại hoặc quyền triển khai lần tiếp theo.
 
 Ngày rà soát: 29/11/2026. Region dự kiến `ap-southeast-1`. Không gọi AWS account, không xác minh stack live, không sửa `infra/template.yaml`. [ADR0014](adr/0014-local-quality-and-cloud-readiness.md).
 

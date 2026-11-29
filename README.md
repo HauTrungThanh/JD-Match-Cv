@@ -4,7 +4,9 @@
 
 ## Intermediate V2 — phạm vi bàn giao
 
-`main@46b4cdc` giữ nguyên làm Basic backup. Nhánh `intermediate/phase-0-reconciliation` kế thừa code mới nhất để audit và ổn định; chưa merge main hoặc deploy bản refactor. V2 ưu tiên tuyển dụng hoàn chỉnh và rule-based matching không training; NLP/semantic/ML nâng cao nằm trong Future Development.
+`main@46b4cdc` giữ nguyên làm Basic backup. Nhánh `intermediate/phase-6-aws-rollout` kế thừa audit và UI mới; đã [triển khai AWS theo phạm vi được duyệt30/11](docs/AWS_ROLLOUT_2026-11-30.md), không push/merge main. Stack/hash/public canary đạt; authenticated CV/HR/worker cloud chưa nghiệm thu end-to-end. V2 ưu tiên tuyển dụng hoàn chỉnh và rule-based matching không training; NLP/semantic/ML nâng cao nằm trong Future Development.
+
+Website công khai: https://rzknkxhn4fzh7jyinbmeckhtba0mwxmp.lambda-url.ap-southeast-1.on.aws/
 
 Đọc [yêu cầu V2 gồm frontend](docs/INTERMEDIATE_SPEC_V2.md), [phạm vi P0/P1/P2](docs/PROJECT_SCOPE.md), [roadmap Phase0–7](docs/ROADMAP.md), [audit Basic/Current/targets](docs/SYSTEM_AUDIT.md) và [evidence Worklog](docs/worklog/EVIDENCE_INDEX.md). Kết quả audit local:75tests, lint/types/build đạt; kiểm tra persistence bằng4process và browser desktop/tablet/mobile samples. Đây chưa là nghiệm thu toàn bộ Intermediate/AWS/model.
 
@@ -14,9 +16,9 @@ Database: SQLite cho dev/test local, DynamoDB là database nghiệp vụ cloud t
 
 Đọc [điểm bắt đầu tài liệu](docs/README.md), [Master Prompt và giới hạn local-only](docs/PROJECT_SPEC.md), [roadmap](docs/REFACTORING_PLAN.md), [tiến độ có bằng chứng](docs/PROGRESS.md) và [ADR](docs/adr/README.md) trước khi thay đổi. `AGENTS.md` ghi quy trình tiếp tục giữa các phiên. Spec là mục tiêu dài hạn; tính năng planned chưa được coi đã triển khai.
 
-**Giới hạn hiện tại: chỉ chỉnh và kiểm thử local.** Mọi deploy, seed/backfill hoặc thay đổi AWS tiếp theo cần trình kết quả kiểm thử, chi phí có thể phát sinh và được người dùng duyệt lại. Hướng dẫn AWS dưới đây là tài liệu lịch sử, không phải quyền thực thi.
+**Các thay đổi mới mặc định chỉ local.** W62 đã triển khai theo phê duyệt riêng. Mọi deploy, seed/backfill hoặc thay đổi AWS tiếp theo cần kết quả kiểm thử, chi phí và phê duyệt mới. Hướng dẫn AWS không tự cấp quyền thực thi; push Git cần xác nhận riêng theo V2.
 
-Local đã có thư viện CV PDF/DOCX, bản nháp JD xác nhận trước đăng, worker xử lý tài liệu, lịch sử ATS, operator riêng, thông báo/trao đổi theo đơn và cursor jobs có bound. Xem [Phase9 lịch sử](docs/PHASE_9_REPORT.md) và tiến độ để biết phạm vi kiểm chứng. OCR là future; CDN/cloud rollout và cursor AWS còn gate riêng. Phạm vi rule-based matching V2 được cập nhật theo ADR0019; chưa triển khai engine mới.
+Local đã có thư viện CV PDF/DOCX, bản nháp JD xác nhận trước đăng, worker xử lý tài liệu, lịch sử ATS, operator riêng, thông báo/trao đổi theo đơn và cursor jobs có bound. W62 deploy code hiện có, nhưng document worker/provisioning operator/cursor GSI cloud chưa tích hợp; không bật tính năng Pending thiếu consumer. Xem [Phase9 lịch sử](docs/PHASE_9_REPORT.md), [rollout](docs/AWS_ROLLOUT_2026-11-30.md) và tiến độ để biết phạm vi kiểm chứng. OCR/CDN là future; rule-based matching V2 vẫn chưa có engine mới.
 
 ## Cấu trúc dự án
 

@@ -1,0 +1,159 @@
+{
+  "startedAt": "2026-11-29T19:48:29.973Z",
+  "origin": "https://rzknkxhn4fzh7jyinbmeckhtba0mwxmp.lambda-url.ap-southeast-1.on.aws",
+  "maxRequests": 20,
+  "maxSeconds": 300,
+  "concurrency": 1,
+  "writes": 0,
+  "status": "passed",
+  "rows": [
+    {
+      "path": "/",
+      "expected": 200,
+      "sentAt": "2026-11-29T19:48:29.973Z",
+      "status": 200,
+      "requestId": "00046434-5480-4f80-8b5c-56dc2e57dc50",
+      "bytes": 978,
+      "ms": 1149.6472
+    },
+    {
+      "path": "/assets/index-D3ZSe-sZ.js",
+      "expected": 200,
+      "sentAt": "2026-11-29T19:48:31.125Z",
+      "status": 200,
+      "requestId": "c2d5960c-a909-43c2-b6ca-2f47134ea677",
+      "bytes": 353103,
+      "ms": 342.9714999999999
+    },
+    {
+      "path": "/assets/index-D3ZSe-sZ.js",
+      "expected": 304,
+      "sentAt": "2026-11-29T19:48:31.471Z",
+      "status": 304,
+      "requestId": "261b8805-ead9-431f-a02e-741b65565af4",
+      "bytes": 0,
+      "ms": 62.923
+    },
+    {
+      "path": "/assets/index-C1KqqOCA.css",
+      "expected": 200,
+      "sentAt": "2026-11-29T19:48:31.534Z",
+      "status": 200,
+      "requestId": "1721e0b1-6a5c-41a1-96df-678ef87ea0a0",
+      "bytes": 77470,
+      "ms": 522.4692000000002
+    },
+    {
+      "path": "/assets/index-C1KqqOCA.css",
+      "expected": 304,
+      "sentAt": "2026-11-29T19:48:32.057Z",
+      "status": 304,
+      "requestId": "ddb53ba5-a9a2-4972-9692-122e96b6c575",
+      "bytes": 0,
+      "ms": 44.95879999999988
+    },
+    {
+      "path": "/api/auth/options",
+      "expected": 200,
+      "sentAt": "2026-11-29T19:48:32.102Z",
+      "status": 200,
+      "requestId": "3daf8306-04bc-4e7c-9109-3287356bac95",
+      "bytes": 14,
+      "ms": 248.17689999999993
+    },
+    {
+      "path": "/api/jobs/mode",
+      "expected": 200,
+      "sentAt": "2026-11-29T19:48:32.352Z",
+      "status": 200,
+      "requestId": "b67e7271-4358-4433-b337-205610158c8a",
+      "bytes": 39,
+      "ms": 49.98070000000007
+    },
+    {
+      "path": "/api/jobs",
+      "expected": 200,
+      "sentAt": "2026-11-29T19:48:32.403Z",
+      "status": 200,
+      "requestId": "810d6393-c39e-49f7-9189-2791b6251a91",
+      "bytes": 86909,
+      "ms": 154.48390000000018
+    },
+    {
+      "path": "/api/jobs/backend-developer",
+      "expected": 200,
+      "sentAt": "2026-11-29T19:48:32.561Z",
+      "status": 200,
+      "requestId": "fd80af52-2c92-4aab-b1b7-e228fadb2aa0",
+      "bytes": 2074,
+      "ms": 52.79439999999977
+    },
+    {
+      "path": "/api/companies",
+      "expected": 200,
+      "sentAt": "2026-11-29T19:48:32.614Z",
+      "status": 200,
+      "requestId": "1165b7b8-2dad-4b88-8e32-5f90c065b1e1",
+      "bytes": 7276,
+      "ms": 221.60489999999982
+    },
+    {
+      "path": "/api/profile",
+      "expected": 401,
+      "sentAt": "2026-11-29T19:48:32.836Z",
+      "status": 401,
+      "requestId": "a361c3c2-d7a5-4fbb-9dd9-23c7eebfb8ca",
+      "bytes": 55,
+      "ms": 44.70920000000024
+    },
+    {
+      "path": "/api/profile/professional",
+      "expected": 401,
+      "sentAt": "2026-11-29T19:48:32.881Z",
+      "status": 401,
+      "requestId": "4775a71d-5fd7-4d40-a05f-464093578570",
+      "bytes": 55,
+      "ms": 58.21050000000014
+    },
+    {
+      "path": "/api/cvs",
+      "expected": 401,
+      "sentAt": "2026-11-29T19:48:32.939Z",
+      "status": 401,
+      "requestId": "a4875d72-5016-4c51-9d40-6e689f2da5a2",
+      "bytes": 55,
+      "ms": 45.772899999999936
+    },
+    {
+      "path": "/api/applications",
+      "expected": 401,
+      "sentAt": "2026-11-29T19:48:32.985Z",
+      "status": 401,
+      "requestId": "6584f913-34dc-4fdd-b319-cb5084bf7bf0",
+      "bytes": 55,
+      "ms": 45.201500000000124
+    },
+    {
+      "path": "/api/admin/jobs",
+      "expected": 401,
+      "sentAt": "2026-11-29T19:48:33.030Z",
+      "status": 401,
+      "requestId": "24e2f804-8442-42e7-8dcf-319ece64dc00",
+      "bytes": 55,
+      "ms": 45.1886999999997
+    },
+    {
+      "path": "/api/admin/applications/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/profile",
+      "expected": 401,
+      "sentAt": "2026-11-29T19:48:33.075Z",
+      "status": 401,
+      "requestId": "5377f063-c15c-4b36-8927-bd027d27204d",
+      "bytes": 55,
+      "ms": 43.35050000000001
+    }
+  ],
+  "limitations": "Public/guest checks only; no authenticated CV/HR/worker execution or load/Billing measurement.",
+  "indexSha256": "934a6c25528627635de499d5a031acc097c69e7e86c3454774d6c2cae3f34c57",
+  "jobCount": 54,
+  "endedAt": "2026-11-29T19:48:33.119Z"
+}
