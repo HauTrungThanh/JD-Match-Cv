@@ -1,0 +1,54 @@
+
+> jd-match-cv@0.1.0 test
+> node --test backend/tests/*.test.mjs
+
+▶ guest browse, candidate submission, and admin ownership against the actual API
+  ✔ workflow policy enforces ownership, forward-only updates and idempotency (8.2634ms)
+  ✔ simultaneous status changes reject a stale write instead of overwriting the winner (3.8645ms)
+  ✔ private assessments keep pending/manual states unscored and never leak through candidate APIs (23.6285ms)
+  ✔ concurrent submissions keep one application and its PDF (20.3092ms)
+  ✔ a rubric edit during the first submission triggers a review with the new version (13.7612ms)
+✔ guest browse, candidate submission, and admin ownership against the actual API (537.0034ms)
+✔ persisted workflow labels remain ordered and immutable (1.1265ms)
+✔ all 16 transitions preserve forward skips, same-state idempotency and no rollback (0.2206ms)
+✔ unknown or malformed statuses fail closed without coercion (0.2311ms)
+✔ demo login is opt-in and limited to the demo accounts (199.466ms)
+✔ remembered sessions persist and a reset link is consumed once (319.2136ms)
+✔ CV library API: private CRUD/default/version and immutable application pin (440.6035ms)
+✔ legacy reader does not migrate; competing version writes clean loser and retain winner (48.6958ms)
+✔ additive legacy dry-run, atomic migration, idempotence and exact rollback (39.8801ms)
+✔ DynamoDB builder uses same CAS and size/duplicate bounds; no AWS request (1.7169ms)
+✔ CV file failure cleans proven orphan; uncertain transaction retains bytes; committed timeout is recovered (270.2802ms)
+✔ CV/version lifetime limits enforced before file writes and rollback refuses changed records (75.2166ms)
+✔ absolute dates use DD/MM/YYYY and Vietnam calendar days (1.179ms)
+✔ relative time counts calendar days, including midnight, month and year boundaries (0.4799ms)
+✔ missing and invalid inputs never become dates or unsafe UI strings (0.5783ms)
+✔ future days have a neutral label; future instants on today still belong to today (0.2878ms)
+✔ deadline includes the full Vietnam calendar day and normalizes ISO offsets (0.2369ms)
+✔ every sample job has independent valid dates with a deadline on or after publication (1.7641ms)
+✔ JD draft stays private; ownership, review, CAS, publish replay and date stability (406.334ms)
+✔ concurrent draft edits and publish/create transaction never publish a stale edit or duplicate job (120.1606ms)
+✔ application and recommendation endpoints enforce the same Vietnam deadline policy (380.4958ms)
+✔ deadline includes the final millisecond of the Vietnam day for dates and ISO offsets (3.9404ms)
+✔ legacy missing deadlines stay open; malformed dates and clocks fail closed (0.5374ms)
+✔ publication dates persist through API and seeds; deadlines validate on the server (205.2451ms)
+✔ upload atomically queues real Pending task; status is private and file usable before processing (292.69ms)
+✔ durable task dedupe, concurrent claim, stale fencing, backoff and bounded dead letter (61.2776ms)
+✔ completion is atomic with domain changes and duplicate delivery cannot rewrite result (37.4287ms)
+✔ backend rubric scores and counts match the former UI formula across all evidence states (1.5894ms)
+✔ pending and manual extraction never become numerical screening scores (0.9452ms)
+✔ invalid criteria, evidence and version drift require manual review instead of NaN or invented zero (10.3734ms)
+✔ versioned catalog resolves aliases, boundaries and ambiguity without engine edits (4.1053ms)
+✔ structured documents preserve separate required/preferred skills and exact evidence (6.5141ms)
+✔ Vietnamese and English structured text retain exact evidence and unknown != zero (11.7995ms)
+✔ PDF pipeline really extracts synthetic text; unreadable/low text preserves manual state (96.9116ms)
+✔ JD fields are suggestions with evidence, never a publication decision or internal rubric (1.3015ms)
+✔ real Vietnamese PDF Unicode extraction and page bound before extraction (14.5066ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 747.824

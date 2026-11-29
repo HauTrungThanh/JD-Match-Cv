@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased — Phase 2 / phase-2-document-management
+## Unreleased — Phase 3 / phase-3-processing-foundation
+
+- Base Phase2 `ac30040`, đã push/verified. Không merge main.
+- P24: versioned data-only skill catalog, Unicode boundaries/longest aliases/ambiguous unknown, canonical skill evidence trong parser v2. Không tự reparse hay thay rubric.
+- P25: durable local task/outbox transaction, deterministic dedupe, CAS lease/fencing, retry/backoff3 attempts và Failed/deadLetter; status API owner/company scoped, không lộ private source keys.
+- Local worker process + isolated parser thread timeout15s, bounded queue pages và recovery polling; CV source immutable, JD parse finalization atomic, pending draft edit/publish409. Manual authored fields được giữ nguyên.
+- UI hiển thị actual pending/processing/completed/failed; bounded polling. 47 tests/types/build đạt, browser local pending→completed CV/JD đã quan sát. Chưa có automated E2E/accessibility audit/lint/AWS test.
+- Thêm tasks P41/P42 cho profile fields/job lifecycle còn thiếu. Không dependency/IaC/cloud change. Xem PHASE_3_REPORT và PROCESSING_PIPELINE.
+
+## 2026-11-29 — Phase 2 / phase-2-document-management
 
 - Base Phase1 `9cb5ba6`, đã push/verified; không merge main.
 - P10: additive schemaVersion2 document contracts, deterministic legacy migration planner/conditional rollback; generalized bounded CAS transactions for SQLite and offline DynamoDB builder. No real database migration or cloud mutation.

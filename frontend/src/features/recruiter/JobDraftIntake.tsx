@@ -12,6 +12,23 @@ export function JobDraftIntake({ onLoaded, refresh }: { onLoaded: (draft: JobDra
   const [busy, setBusy] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const pending = drafts.some((draft) => ['Pending', 'Processing'].includes(draft.processingState ?? ''))
+  useEffect(() => {
+    if (!pending) return
+    let stopped = false
+    const timer = window.setInterval(() => {
+      if (document.hidden) return
+      adminApi.drafts().then((items) => {
+        if (stopped) return
+        setDrafts(items)
+        if (items.some((item) => item.processingState === 'Completed')) setNotice('Đã phân tích JD. Mở bản nháp để kiểm tra và chỉnh sửa.')
+        if (items.some((item) => item.processingState === 'Failed')) setError('Chưa đọc được một JD. Kiểm tra PDF hoặc tạo bản nháp mới bằng nội dung văn bản.')
+      }).catch((failure) => { if (!stopped) setError(errorText(failure)) })
+    }, 4000)
+    const timeout = window.setTimeout(() => { window.clearInterval(timer); if (!stopped) setNotice('JD vẫn được lưu. Mở lại danh sách để cập nhật trạng thái.') }, 300_000)
+    return () => { stopped = true; window.clearInterval(timer); window.clearTimeout(timeout) }
+  }, [pending])
   useEffect(() => {
     const controller = new AbortController()
     adminApi.drafts(controller.signal).then((items) => { if (!controller.signal.aborted) setDrafts(items) })
@@ -29,13 +46,20 @@ export function JobDraftIntake({ onLoaded, refresh }: { onLoaded: (draft: JobDra
     try {
       const draft = await adminApi.createDraft(company, input)
       setDrafts((items) => [draft, ...items.filter((item) => item.id !== draft.id)])
-      onLoaded(await adminApi.draft(draft.id))
+      if (['Pending', 'Processing'].includes(draft.processingState ?? '')) setNotice('Đã lưu JD, đang chờ phân tích. Bạn có thể tiếp tục nhập tin khác.')
+      else onLoaded(await adminApi.draft(draft.id))
     } catch (failure) { setError(errorText(failure)) }
     finally { setBusy(false) }
   }
   async function open(id: string) {
     setBusy(true); setError('')
-    try { onLoaded(await adminApi.draft(id)) }
+    try {
+      const entry = await adminApi.draft(id)
+      setDrafts((items) => [entry, ...items.filter((item) => item.id !== id)])
+      if (['Pending', 'Processing'].includes(entry.processingState ?? '')) setNotice('JD đang chờ phân tích. Chưa thể chỉnh sửa hoặc đăng.')
+      else if (entry.processingState === 'Failed') setError('JD chưa phân tích thành công. Tạo bản nháp mới từ văn bản hoặc PDF có thể đọc.')
+      else onLoaded(entry)
+    }
     catch (failure) { setError(errorText(failure)) }
     finally { setBusy(false) }
   }
@@ -55,10 +79,11 @@ export function JobDraftIntake({ onLoaded, refresh }: { onLoaded: (draft: JobDra
       </form>
     </details>
     {error && <p className="form-error" role="alert">{error}</p>}
+    {notice && <p role="status">{notice}</p>}
     {loading ? <p role="status">Đang tải bản nháp…</p> : <details><summary>Bản nháp đã lưu ({drafts.length})</summary>
       {drafts.length ? <ul className="jd-draft-list">{drafts.map((draft) => <li key={draft.id}>
-        <span><strong>{draft.fields.title || 'JD chưa có tên vị trí'}</strong><small>{draft.company} · {formatVietnamDate(draft.updatedAt)}</small></span>
-        <button className="text-button" type="button" disabled={busy} onClick={() => void open(draft.id)}>Tiếp tục chỉnh sửa</button>
+        <span><strong>{draft.fields.title || 'JD chưa có tên vị trí'}</strong><small>{draft.company} · {formatVietnamDate(draft.updatedAt)} · {({ Pending: 'Đang chờ phân tích', Processing: 'Đang phân tích', Failed: 'Cần kiểm tra nguồn', Completed: 'Sẵn sàng chỉnh sửa' })[draft.processingState ?? 'Completed']}</small></span>
+        <button className="text-button" type="button" disabled={busy} onClick={() => void open(draft.id)}>{['Pending', 'Processing', 'Failed'].includes(draft.processingState ?? '') ? 'Cập nhật trạng thái' : 'Tiếp tục chỉnh sửa'}</button>
       </li>)}</ul> : <p>Chưa có bản nháp. Có thể nhập tay ở biểu mẫu bên dưới.</p>}
     </details>}
   </section>

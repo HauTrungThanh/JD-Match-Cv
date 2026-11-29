@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { cvKey, cvScope, documentSchemaVersion, legacyCv, planLegacyProfile, profileKey, versionKey, versionScope } from './contracts.mjs'
 import { ingestCv } from './ingestion.mjs'
+import { digest, notifyTask, taskPlan } from '../processing/tasks.mjs'
+import { versionWithProcessing } from '../processing/results.mjs'
+import { cvParserVersion } from './structured.mjs'
+import { taxonomy } from '../taxonomy/skills.mjs'
 
 export class DocumentError extends Error {
   constructor(status, message) { super(message); this.status = status }
@@ -32,7 +36,7 @@ function cvProjection(cv, version, defaultId) {
 export function versionProjection(version) {
   return { id: version.id, cvId: version.cvId, number: version.number, fileName: version.fileName,
     uploadedAt: version.uploadedAt ?? null, processingState: version.processingState, parserVersion: version.parserVersion ?? null,
-    processingError: version.processingError ?? null }
+    processingError: version.processingError ?? null, processingTaskId: version.processingTaskId ?? null }
 }
 
 async function profileState(store, account, materialize = false) {
@@ -69,7 +73,7 @@ export async function listCvs(store, account) {
   const defaultId = profile?.defaultCvId ?? legacy?.cv.id
   const items = await Promise.all(rows.map(async (cv) => {
     const version = cv.currentVersionId === legacy?.version.id ? legacy.version : await store.get(versionKey(cv.currentVersionId))
-    return version?.candidateId === account.id && version.cvId === cv.id ? cvProjection(cv, version, defaultId) : null
+    return version?.candidateId === account.id && version.cvId === cv.id ? cvProjection(cv, await versionWithProcessing(store, version), defaultId) : null
   }))
   return items.filter(Boolean).sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? '') || a.id.localeCompare(b.id))
 }
@@ -77,11 +81,11 @@ export async function listCvs(store, account) {
 export async function listCvVersions(store, account, id) {
   const { cv, legacy } = await resolveCv(store, account, id)
   const rows = legacy ? [legacy.version] : await store.list(versionScope(cv.id))
-  return rows.filter((v) => v.candidateId === account.id && v.cvId === id).sort((a, b) => b.number - a.number).map(versionProjection)
+  return Promise.all(rows.filter((v) => v.candidateId === account.id && v.cvId === id).sort((a, b) => b.number - a.number).map(async (v) => versionProjection(await versionWithProcessing(store, v))))
 }
 
 function resumeFor(version) { return { fileKey: version.fileKey, fileName: version.fileName, uploadedAt: version.uploadedAt } }
-export async function uploadCv(store, request, account, id) {
+export async function uploadCv(store, request, account, id, processing = false) {
   candidateOnly(account)
   const upload = await pdfUpload(request)
   const profile = await profileState(store, account, true)
@@ -95,7 +99,10 @@ export async function uploadCv(store, request, account, id) {
   const uploadedAt = new Date().toISOString()
   const version = { schemaVersion: documentSchemaVersion, id: randomUUID(), cvId, candidateId: account.id, number,
     fileKey: randomUUID() + '.pdf', fileName: upload.fileName, uploadedAt, processingState: 'Unprocessed', parsedKey: null, parserVersion: null }
-  const ingestion = await ingestCv(upload.bytes, version.id)
+  const plan = processing ? taskPlan({ kind: 'cv-parse', ownerId: account.id, documentId: version.id,
+    sourceKey: version.fileKey, sourceHash: digest(upload.bytes), sourceType: 'pdf', parserVersion: cvParserVersion, taxonomyVersion: taxonomy.version }) : null
+  const ingestion = plan ? { processingState: 'Pending', processingError: null, parserVersion: cvParserVersion, parsed: null } : await ingestCv(upload.bytes, version.id)
+  if (plan) version.processingTaskId = plan.task.id
   version.processingState = ingestion.processingState
   version.processingError = ingestion.processingError
   version.parserVersion = ingestion.parserVersion
@@ -112,6 +119,7 @@ export async function uploadCv(store, request, account, id) {
     profile ? { type: 'update', key: profileKey(account.id), value: nextProfile, expected: profile } :
       { type: 'create', key: profileKey(account.id), value: nextProfile, indexes: { scope: 'candidate-profiles' } },
   ]
+  if (plan) operations.push(plan.operation)
   let transactionAttempted = false
   let rejected = false
   try {
@@ -122,7 +130,7 @@ export async function uploadCv(store, request, account, id) {
   } catch (error) {
     // A transport timeout may follow a committed transaction. Never delete that committed file.
     const committed = await store.get(versionKey(version.id)).catch(() => undefined)
-    if (committed?.fileKey === version.fileKey) return cvProjection(cv, version, nextProfile.defaultCvId)
+    if (committed?.fileKey === version.fileKey) { if (plan) await notifyTask(processing.notify, plan.task.id); return cvProjection(cv, await versionWithProcessing(store, committed), nextProfile.defaultCvId) }
     // Unknown transaction outcomes retain objects for reconciliation; a primary-key miss can
     // precede a late commit and is not proof that deletion is safe.
     if ((!transactionAttempted || rejected) && committed !== undefined) {
@@ -131,7 +139,8 @@ export async function uploadCv(store, request, account, id) {
     }
     throw error
   }
-  return cvProjection(cv, version, nextProfile.defaultCvId)
+  if (plan) await notifyTask(processing.notify, plan.task.id)
+  return cvProjection(cv, await versionWithProcessing(store, version), nextProfile.defaultCvId)
 }
 
 export async function changeCv(store, account, id, data, remove = false) {
@@ -150,7 +159,7 @@ export async function changeCv(store, account, id, data, remove = false) {
     { type: 'update', key: cvKey(cv.id), expected: cv, value: next },
     { type: 'update', key: profileKey(account.id), expected: profile, value: nextProfile },
   ])) conflict()
-  return remove ? { removed: true } : cvProjection(next, version, nextProfile.defaultCvId)
+  return remove ? { removed: true } : cvProjection(next, await versionWithProcessing(store, version), nextProfile.defaultCvId)
 }
 
 export function privatePdfResponse(file, name, download = false) {
@@ -170,7 +179,8 @@ export async function readCvFile(store, account, cvId, id, download) {
 }
 
 export async function readParsedCv(store, account, cvId, id) {
-  const { version } = await resolveCvVersion(store, account, cvId, id)
+  const resolved = await resolveCvVersion(store, account, cvId, id)
+  const version = await versionWithProcessing(store, resolved.version)
   if (!version.parsedKey) return { processingState: version.processingState, errorCode: version.processingError ?? null, document: null }
   try {
     const file = await store.getFile(version.parsedKey)

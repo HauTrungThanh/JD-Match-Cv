@@ -12,5 +12,6 @@ Không sửa lịch sử quyết định để che migration. Quyết định th
 | [0006-job-application-eligibility.md](0006-job-application-eligibility.md) | Accepted | Deadline VN dùng chung, legacy/invalid policy, API/UI/recommendation |
 | [0007-server-rubric-assessment.md](0007-server-rubric-assessment.md) | Accepted | Backend weighted evidence assessment, HR-only projection, unknown/null |
 | [0008-versioned-private-documents.md](0008-versioned-private-documents.md) | Accepted (local) | Additive schema, conditional transactions, immutable CV và private JD Draft |
+| [0009-taxonomy-and-local-processing.md](0009-taxonomy-and-local-processing.md) | Accepted (local) | Versioned aliases, durable tasks/outbox, leases/retry và isolated parser |
 
 ADR mới gồm: bối cảnh, lựa chọn, phương án khác, tác động dữ liệu/API/security/cost, migration/rollback và bằng chứng nghiệm thu.

@@ -1,0 +1,88 @@
+
+> jd-match-cv@0.1.0 test
+> node --test backend/tests/*.test.mjs
+
+▶ guest browse, candidate submission, and admin ownership against the actual API
+  ✔ workflow policy enforces ownership, forward-only updates and idempotency (12.013ms)
+  ✔ simultaneous status changes reject a stale write instead of overwriting the winner (7.0027ms)
+  ✔ private assessments keep pending/manual states unscored and never leak through candidate APIs (30.1196ms)
+  ✔ concurrent submissions keep one application and its PDF (27.44ms)
+  ✔ a rubric edit during the first submission triggers a review with the new version (25.7114ms)
+✔ guest browse, candidate submission, and admin ownership against the actual API (545.7221ms)
+✔ persisted workflow labels remain ordered and immutable (1.344ms)
+✔ all 16 transitions preserve forward skips, same-state idempotency and no rollback (0.3491ms)
+✔ unknown or malformed statuses fail closed without coercion (0.3174ms)
+✔ demo login is opt-in and limited to the demo accounts (187.8508ms)
+✔ remembered sessions persist and a reset link is consumed once (363.9127ms)
+✔ CV library API: private CRUD/default/version and immutable application pin (430.7751ms)
+✔ legacy reader does not migrate; competing version writes clean loser and retain winner (61.6588ms)
+✔ additive legacy dry-run, atomic migration, idempotence and exact rollback (41.9769ms)
+✔ DynamoDB builder uses same CAS and size/duplicate bounds; no AWS request (1.437ms)
+✔ CV file failure cleans proven orphan; uncertain transaction retains bytes; committed timeout is recovered (255.714ms)
+✔ CV/version lifetime limits enforced before file writes and rollback refuses changed records (72.9378ms)
+✔ absolute dates use DD/MM/YYYY and Vietnam calendar days (1.4042ms)
+✔ relative time counts calendar days, including midnight, month and year boundaries (0.5849ms)
+✔ missing and invalid inputs never become dates or unsafe UI strings (0.6168ms)
+✔ future days have a neutral label; future instants on today still belong to today (0.2842ms)
+✔ deadline includes the full Vietnam calendar day and normalizes ISO offsets (0.3026ms)
+✔ every sample job has independent valid dates with a deadline on or after publication (2.4263ms)
+✔ JD draft stays private; ownership, review, CAS, publish replay and date stability (441.0607ms)
+✔ concurrent draft edits and publish/create transaction never publish a stale edit or duplicate job (115.9901ms)
+✔ application and recommendation endpoints enforce the same Vietnam deadline policy (353.3484ms)
+✔ deadline includes the final millisecond of the Vietnam day for dates and ISO offsets (4.0095ms)
+✔ legacy missing deadlines stay open; malformed dates and clocks fail closed (0.6318ms)
+✔ publication dates persist through API and seeds; deadlines validate on the server (197.8954ms)
+✔ backend rubric scores and counts match the former UI formula across all evidence states (2.0247ms)
+✔ pending and manual extraction never become numerical screening scores (0.9637ms)
+✔ invalid criteria, evidence and version drift require manual review instead of NaN or invented zero (9.8952ms)
+✔ versioned catalog resolves aliases, boundaries and ambiguity without engine edits (3.1264ms)
+✔ structured documents preserve separate required/preferred skills and exact evidence (5.2279ms)
+✖ Vietnamese and English structured text retain exact evidence and unknown != zero (8.7375ms)
+✔ PDF pipeline really extracts synthetic text; unreadable/low text preserves manual state (92.7357ms)
+✔ JD fields are suggestions with evidence, never a publication decision or internal rubric (1.4804ms)
+✔ real Vietnamese PDF Unicode extraction and page bound before extraction (11.0954ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 37
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 783.7826
+
+✖ failing tests:
+
+test at backend\tests\structured-parser.test.mjs:8:1
+✖ Vietnamese and English structured text retain exact evidence and unknown != zero (8.7375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'Họ tên: Ứng viên tổng hợp\n' +
+  +   'Email: synthetic@example.invalid\n' +
+  +   'Kỹ năng: React.js, AWS, React.js\n' +
+  +   'Kinh nghiệm làm việc\n' +
+  +   'Lập trình viên 01/2022 - hiện tại\n' +
+  +   'Học vấn\n' +
+  +   'Cử nhân công nghệ thông tin\n' +
+  +   'Chứng chỉ\n' +
+  +   'AWS Cloud Practitioner\n' +
+  +   'Dự án\n' +
+  +   'Nền tảng thử nghiệm\n' +
+  +   'Ngoại ngữ: Tiếng Việt, English'
+  - undefined
+
+      at verify (file:///C:/Users/ADMIN/Documents/ChatGPT/Jd%20match%20cv/JD-Match-Cv/backend/tests/structured-parser.test.mjs:23:31)
+      at verify (file:///C:/Users/ADMIN/Documents/ChatGPT/Jd%20match%20cv/JD-Match-Cv/backend/tests/structured-parser.test.mjs:24:86)
+      at verify (file:///C:/Users/ADMIN/Documents/ChatGPT/Jd%20match%20cv/JD-Match-Cv/backend/tests/structured-parser.test.mjs:24:86)
+      at TestContext.<anonymous> (file:///C:/Users/ADMIN/Documents/ChatGPT/Jd%20match%20cv/JD-Match-Cv/backend/tests/structured-parser.test.mjs:26:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Họ tên: Ứng viên tổng hợp\nEmail: synthetic@example.invalid\nKỹ năng: React.js, AWS, React.js\nKinh nghiệm làm việc\nLập trình viên 01/2022 - hiện tại\nHọc vấn\nCử nhân công nghệ thông tin\nChứng chỉ\nAWS Cloud Practitioner\nDự án\nNền tảng thử nghiệm\nNgoại ngữ: Tiếng Việt, English',
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

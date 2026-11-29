@@ -20,7 +20,9 @@ test('Vietnamese and English structured text retain exact evidence and unknown !
   assert.equal(parsed.languages.length, 2)
   function verify(node) {
     if (!node || typeof node !== 'object') return
-    if (node.evidence) assert.equal(parsed.normalizedText.slice(node.evidence.start, node.evidence.end), node.evidence.quote)
+    if (node.evidence) for (const span of Array.isArray(node.evidence) ? node.evidence : [node.evidence]) {
+      assert.equal(parsed.normalizedText.slice(span.start, span.end), span.quote)
+    }
     for (const value of Object.values(node)) if (value && typeof value === 'object') verify(value)
   }
   verify(parsed)

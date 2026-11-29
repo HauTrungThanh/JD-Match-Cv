@@ -32,6 +32,10 @@ const runtimeModules = [
   'backend/documents/structured.mjs',
   'backend/documents/ingestion.mjs',
   'backend/documents/job-drafts.mjs',
+  'backend/taxonomy/catalog.mjs',
+  'backend/taxonomy/skills.mjs',
+  'backend/processing/tasks.mjs',
+  'backend/processing/results.mjs',
 ]
 
 function assertWithinProject(path, label) {

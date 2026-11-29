@@ -1,5 +1,6 @@
-export const cvParserVersion = 'cv-sections-v1'
-export const jdParserVersion = 'jd-sections-v1'
+import { normalizeSkillRows, taxonomy } from '../taxonomy/skills.mjs'
+export const cvParserVersion = 'cv-sections-v2'
+export const jdParserVersion = 'jd-sections-v2'
 export const normalizeHeading = (value) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').replaceAll('đ', 'd').replaceAll('Đ', 'D').toLowerCase()
 const clean = (text) => text.normalize('NFC').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').replace(/\r\n?/g, '\n')
 const cvHeaders = {
@@ -107,6 +108,7 @@ export function parseCvPages(pages, { documentId = null, at = new Date().toISOSt
       email: email ? { value: email[0], evidence: evidence(email.index, email.index + email[0].length), method: 'explicit-text' } : null,
       phone: labelled(['phone', 'telephone', 'dien thoai', 'so dien thoai']), location: labelled(['location', 'dia diem', 'dia chi']) },
     skills: sectionValues(sections.skills), tools: sectionValues(sections.tools), experience: experiences,
+    taxonomyVersion: taxonomy.version, normalizedSkills: normalizeSkillRows([...sections.skills, ...sections.tools]),
     declaredExperienceYears: declared && Number(declared[1].replace(',', '.')) <= 60
       ? { value: Number(declared[1].replace(',', '.')), evidence: evidence(declared.index, declared.index + declared[0].length), method: 'declared-not-verified' } : null,
     education: sections.education.length ? sections.education : null, certifications: sections.certifications.length ? sections.certifications : null,
@@ -129,6 +131,7 @@ export function parseJdPages(pages, { documentId = null, at = new Date().toISOSt
     },
     responsibilities: sections.responsibilities, requirements: sections.requirements, preferred: sections.preferred,
     benefits: sections.benefits, requiredSkills: sectionValues(sections.requirements), preferredSkills: sectionValues(sections.preferred),
+    taxonomyVersion: taxonomy.version, normalizedRequiredSkills: normalizeSkillRows(sections.requirements), normalizedPreferredSkills: normalizeSkillRows(sections.preferred),
     warnings: ['hr-confirmation-required', ...(!sections.requirements.length ? ['missing-requirements-section'] : [])],
   }
 }

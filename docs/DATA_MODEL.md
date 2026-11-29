@@ -63,6 +63,8 @@ Không mặc định một entity là một table. Khóa vật lý và GSI mới
 
 ## Migration gate
 
+Phase3 thêm `processing-task:<sha256 identity>` scope `processing-tasks`, secondary `processing-owner:<ownerId>`. Task metadata, sourceHash/private sourceKey, parser/taxonomy/policy versions, attempts<=3, lease/token/backoff, result key/hash/bytes và history tối đa3 attempts. Không TTL tự xóa. CVVersion immutable thêm processingTaskId; state/result dynamic qua primary task read. JD Draft processingTaskId/sourceKey; Completed finalization cùng draft revision+1 trong transaction. SQLite thêm internal `page(scope,{cursor,limit<=100})`, không đổi schema/index hoặc AWS adapter pagination. Catalog kỹ năng data-only trong source, có version, không có admin edit UI ở phase này. Không backfill dữ liệu đã lưu. Xem [processing](PROCESSING_PIPELINE.md).
+
 P10 cần `schemaVersion`, tolerant legacy reader, fixtures dữ liệu cũ, dry-run count/hash, conditional writes và checkpoint. Additive fields trước, dual-read trước dual-write/backfill. Không suy ra Hired/Rejected từ `Đã kết thúc`; giữ legacy/needs-review. Không xóa CV/application versions đang được tham chiếu. Retention cho CV/task/audit phải được thống nhất trước tự xóa; chưa có policy cleanup PII hoàn chỉnh hiện tại.
 
 Mọi migration AWS cần test local, impact/cost và duyệt mới. Phase này không chạy backfill hay sửa database đang dùng.

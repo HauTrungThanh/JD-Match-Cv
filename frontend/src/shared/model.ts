@@ -9,7 +9,8 @@ export type PersonalProfile = Account & {
 }
 export type JobRecommendation = { job: PublicJob; score: number; matchedTerms: string[] }
 export type CvVersion = { id: string; cvId: string; number: number; fileName: string; uploadedAt: string | null;
-  processingState: 'Unprocessed' | 'Completed' | 'Failed'; parserVersion: string | null }
+  processingState: 'Unprocessed' | 'Pending' | 'Processing' | 'Completed' | 'Failed'; parserVersion: string | null;
+  processingTaskId?: string | null; processingError?: string | null }
 export type SavedCv = { id: string; name: string; revision: number; currentVersionId: string; createdAt: string | null;
   updatedAt: string | null; isDefault: boolean; currentVersion: CvVersion }
 export type CvSelection = { cvId: string; cvVersionId: string }
@@ -49,7 +50,8 @@ export type NewJob = Omit<PublicJob, 'id' | 'company' | 'publishedAt' | 'applica
 export type JobDraft = { id: string; company: string; companyId: string; revision: number; state: 'Draft' | 'Published';
   fields: Partial<Omit<NewJob, 'confirmed' | 'applicationDeadline'>> & { applicationDeadline?: string };
   parserVersion: string; warnings: string[]; createdAt: string; updatedAt: string; jobId: string | null;
-  parsed?: import('../../../backend/documents/structured.mjs').ParsedJd }
+  processingState?: 'Pending' | 'Processing' | 'Completed' | 'Failed'; processingTaskId?: string | null; processingError?: string | null;
+  parsed?: import('../../../backend/documents/structured.mjs').ParsedJd | null }
 
 export { applicationStatuses } from '../../../shared/application-workflow.mjs'
 export type { ApplicationStatus } from '../../../shared/application-workflow.mjs'

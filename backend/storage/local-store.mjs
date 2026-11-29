@@ -61,6 +61,11 @@ export async function openLocalStore(directory) {
     async list(key, index = 'scope') {
       return list[index].all(key).map((row) => JSON.parse(row.value))
     },
+    async page(key, { cursor = '', limit = 25 } = {}) {
+      if (typeof cursor !== 'string' || !Number.isInteger(limit) || limit < 1 || limit > 100) throw new TypeError('Invalid local page')
+      const rows = db.prepare('SELECT key, value FROM records WHERE scope = ? AND key > ? AND (expires IS NULL OR expires > unixepoch()) ORDER BY key LIMIT ?').all(key, cursor, limit + 1)
+      return { items: rows.slice(0, limit).map((r) => JSON.parse(r.value)), cursor: rows.length > limit ? rows[limit - 1].key : null }
+    },
     async create(key, value, { scope = null, secondary = null, expires = null } = {}) {
       if (expires !== null) purgeRecords.run()
       return create.run(key, scope, secondary, JSON.stringify(value), expires).changes === 1

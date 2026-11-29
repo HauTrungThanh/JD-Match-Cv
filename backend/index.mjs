@@ -3,6 +3,8 @@ import { randomBytes, randomUUID } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
+import { spawn } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { createApi, bootstrapAdmin, bootstrapDemoCandidate, maxBodyBytes } from './api.mjs'
 import { resendPasswordReset } from './auth/reset-delivery.mjs'
 import { additionalDemoJobs } from './demo-jobs.mjs'
@@ -12,7 +14,7 @@ import { openLocalStore } from './storage/local-store.mjs'
 import { createWebHandler } from './web.mjs'
 
 const { values } = parseArgs({ options: {
-  port: { type: 'string' }, data: { type: 'string' }, demo: { type: 'boolean' },
+  port: { type: 'string' }, data: { type: 'string' }, demo: { type: 'boolean' }, 'no-worker': { type: 'boolean' },
 } })
 if (values.demo && values.data) throw new Error('Chế độ demo dùng riêng thư mục .local/demo-ui.')
 const port = Number(values.port ?? process.env.PORT ?? (values.demo ? 4175 : 4174))
@@ -53,6 +55,7 @@ async function saveDemoReset({ email, link }) {
 const seedJobs = values.demo ? [...starterJobs, ...additionalDemoJobs] : starterJobs
 const recruiter = await bootstrapAdmin(store, { ...await localAdmin(), seedJobs, seedCompanies: values.demo ? demoCompanies : [] })
 const options = {
+  documentProcessing: {},
   sendPasswordReset: resendPasswordReset({ apiKey: process.env.JD_RESET_EMAIL_KEY, from: process.env.JD_RESET_EMAIL_FROM }),
 }
 if (values.demo) {
@@ -61,6 +64,10 @@ if (values.demo) {
   options.sendPasswordReset = saveDemoReset
 }
 const app = createWebHandler(createApi(store, options))
+const worker = values['no-worker'] ? null : spawn(process.execPath, [fileURLToPath(new URL('./processing/local-worker.mjs', import.meta.url)), '--data', directory], {
+  windowsHide: true, stdio: ['ignore', 'inherit', 'inherit'],
+})
+worker?.on('error', () => console.error('Document worker unavailable. Pending tasks remain stored.'))
 const hosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`])
 const server = createServer(async (incoming, outgoing) => {
   function fail(status, error) {
@@ -102,6 +109,7 @@ const server = createServer(async (incoming, outgoing) => {
     else outgoing.end()
   }
 })
+server.on('error', () => worker?.kill())
 server.requestTimeout = 30_000
 server.listen(port, '127.0.0.1', () => console.log(`JD Match CV · http://127.0.0.1:${port}/`))
-for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.close(() => store.close()))
+for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { worker?.kill(); server.close(() => store.close()) })

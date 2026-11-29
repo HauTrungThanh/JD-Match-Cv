@@ -76,20 +76,20 @@ F01: đích không hợp lệ400; trạng thái hiện tại không nhận diệ
 - POST `/api/applications` thêm lựa chọn multipart `cvId,cvVersionId` thay cho `cv`; không nhận cả hai. Server xác minh owner/version rồi copy PDF riêng cho đơn; response thêm cvId/cvVersionId. Chỉnh/xóa CV không làm đổi CV trong đơn. Luồng upload trực tiếp cũ vẫn dùng immutable application PDF, chưa tự thêm vào thư viện.
 - `/api/profile/cv` giữ tương thích, POST tạo thêm CV thay vì xóa file cũ; GET tải CV mặc định. Profile resume là con trỏ tương thích, không nguồn lịch sử phiên bản.
 
-Metadata CV `{id,name,revision,currentVersionId,createdAt,updatedAt,isDefault,currentVersion}`; version `{id,cvId,number,fileName,uploadedAt,processingState,parserVersion,processingError}`. Upload mới nhận Completed/Failed sau parsing thực; legacy giữ Unprocessed. Chưa có queue trạng thái Pending/Processing, thuộc P25.
+Metadata CV `{id,name,revision,currentVersionId,createdAt,updatedAt,isDefault,currentVersion}`; version `{id,cvId,number,fileName,uploadedAt,processingState,parserVersion,processingError,processingTaskId?}`. Local upload actual Pending/Processing/Completed/Failed, cloud compatibility vẫn synchronous. GET `/api/processing-tasks/:id` chỉ trả state/attempt count/timestamps/safe error/version; candidate phải sở hữu CV, HR phải thành viên đúng company với JD task. Không trả source key/hash, lease token/history/result.
 
 ## Phase2 — JD Draft và xác nhận
 
 | Method/path | Contract | Invariant |
 |---|---|---|
 | GET `/api/admin/job-drafts` | JobDraft[] đang Draft của công ty HR có quyền | Không list chéo tenant |
-| POST cùng path | JSON `{company,text}` hoặc multipart `company,jd` PDF | Private Draft, suggested fields/warnings, parserVersion; không public |
-| GET `/api/admin/job-drafts/:id` | Draft + private parsed source/evidence | Biết ID không bỏ qua company membership |
+| POST cùng path | JSON `{company,text}` hoặc multipart `company,jd` PDF | Local: private Pending Draft + task; manual input có thể gửi bounded `manualFields`; cloud compatibility synchronous |
+| GET `/api/admin/job-drafts/:id` | Draft + private parsed source/evidence nếu đã Completed, processing state thực | Biết ID không bỏ qua company membership |
 | PATCH cùng path | `{revision,fields}` → Draft revision+1 | Incomplete được lưu; field whitelist/size; không đổi company; CAS409 |
 | POST `/api/admin/job-drafts/:id/publish` | `{revision,confirmed:true}` →201 Job/200 replay | Validate full job/rubric/deadline; transaction create+seal; stale409 |
 
-Manual POST `/api/admin/jobs` nay bắt buộc confirmed:true, thiếu400 (breaking request validation đã cập nhật frontend). Không nhận draftId/jdDraftId ở endpoint manual; dùng exact-revision draft publish. Public projection không thêm source/confirmation/internal rubric. Private Job response thêm state/jdVersion. Legacy Published không có state vẫn đọc được; Draft chỉ riêng scope job-drafts, không xuất hiện `/api/jobs`/companies/recommendations hoặc nhận ứng tuyển.
+Local pending Draft không sửa/publish được (409). Worker Completed tăng revision và lưu suggestions; parser không tạo rubric/publish. HR manual save được whitelist ngay, source text có bound; suggestions sau đó không ghi đè fields đã nhập. Manual POST `/api/admin/jobs` nay bắt buộc confirmed:true, thiếu400 (breaking request validation đã cập nhật frontend). Không nhận draftId/jdDraftId ở endpoint manual; dùng exact-revision draft publish. Public projection không thêm source/confirmation/internal rubric. Private Job response thêm state/jdVersion. Legacy Published không có state vẫn đọc được; Draft chỉ riêng scope job-drafts, không xuất hiện `/api/jobs`/companies/recommendations hoặc nhận ứng tuyển.
 
 ## Planned contracts
 
-Durable processing task status, matching runs/report, cursor filtering, job lifecycle Closed/Archived, ATS history, messages/notifications và Administrator **chưa có endpoint**. Thiết kế chúng trong task tương ứng rồi cập nhật tài liệu/types/test cùng lúc. Không tạo route giả hoặc trả mock để lấp khoảng trống.
+Matching runs/report, cursor filtering, job lifecycle Closed/Archived, ATS history, messages/notifications và Administrator **chưa có endpoint**. Processing status đã có API local như trên. Cloud processing API/worker chưa bật. Thiết kế endpoint khác trong task tương ứng rồi cập nhật tài liệu/types/test cùng lúc. Không tạo route giả hoặc trả mock để lấp khoảng trống.

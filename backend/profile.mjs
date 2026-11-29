@@ -57,8 +57,8 @@ export async function updatePersonalProfile(store, data, account) {
   return getPersonalProfile(store, next)
 }
 
-export async function saveCandidateCv(store, request, account) {
-  const cv = await uploadCv(store, request, account)
+export async function saveCandidateCv(store, request, account, processing = false) {
+  const cv = await uploadCv(store, request, account, undefined, processing)
   return { fileName: cv.currentVersion.fileName, uploadedAt: cv.currentVersion.uploadedAt }
 }
 

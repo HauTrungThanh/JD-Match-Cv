@@ -18,8 +18,8 @@ export const adminApi = {
   publish: (job: NewJob) => send<Job>('/admin/jobs', job),
   drafts: (signal?: AbortSignal) => call<JobDraft[]>('/admin/job-drafts', { signal }),
   draft: (id: string) => call<JobDraft>(`/admin/job-drafts/${id}`),
-  createDraft: (company: string, source: File | string) => {
-    if (typeof source === 'string') return send<JobDraft>('/admin/job-drafts', { company, text: source })
+  createDraft: (company: string, source: File | string, manualFields?: JobDraft['fields']) => {
+    if (typeof source === 'string') return send<JobDraft>('/admin/job-drafts', { company, text: source, ...(manualFields ? { manualFields } : {}) })
     const form = new FormData()
     form.set('company', company); form.set('jd', source)
     return call<JobDraft>('/admin/job-drafts', { method: 'POST', body: form })

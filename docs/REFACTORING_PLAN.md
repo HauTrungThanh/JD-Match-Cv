@@ -14,7 +14,7 @@ flowchart TD
   P20 --> P21[Structured PDF parsing]
   P21 --> P24[Taxonomy]
   P10 --> P23[JD draft lifecycle]
-  P21 --> P25[Durable processing + recovery]
+  P24 --> P25[Durable processing + recovery]
   P23 --> P25
   P24 --> P30[Versioned hybrid baseline]
   P25 --> P30
@@ -41,7 +41,7 @@ flowchart TD
 | P21 / 2 | PDF thành structured data có source/warnings | P20 | vi/en text fixtures; contact/skills/experience fields có evidence; unknown != 0; không log PII |
 | P23 / 2 | JD input → parse → Draft → confirm → publish | P10 | Backend chặn publish thiếu duyệt; draft không public; owner/version/CAS; dates và deadline đúng |
 | P24 / 3 | Taxonomy aliases versioned | P21 | AWS/React.js/JS/K8s và boundary/ambiguous fixtures; cập nhật catalog không sửa engine |
-| P25a / 3 | ProcessingTask local state machine + adapter | P21,P23 | Pending/Processing/Completed/Failed, dedupe/lease/retry test có fault injection, API status thật |
+| P25a / 3 | ProcessingTask local state machine + adapter | P21,P23,P24 | Pending/Processing/Completed/Failed, dedupe/lease/retry test có fault injection, API status thật |
 | P25b / 3 | Producer/worker integration + reconciler local | P25a | DB-write/enqueue failure, worker crash/replay/timeout, bounded retries và recover test; chưa đổi cloud |
 | P30a / 4 | Skills/experience/location components | P24,P25b | Unknown state; overlap merge; current date injected; relevant != total; source version/evidence |
 | P30b / 4 | TF-IDF cosine + configurable 40/20/30/10 | P30a | Weights sum/version, corpus version, empty input/no skills safe, deterministic results, no sensitive features |
@@ -51,9 +51,11 @@ flowchart TD
 | P33b / 4 | Eval CLI baseline/improvement và metrics | P33a,P32 | Same split/seeds, version+hash outputs; P@K/NDCG/skill P/R + actual latency; report unknown/limits |
 | P40a / 5 | ATS transition/history migration plan | P10 | Mapping ambiguous ended giữ nguyên/needs-review; actor/time/note contract, dry-run + rollback tests |
 | P40b / 5 | ATS API/UI/history tích hợp | P40a | Validated transitions, append history atomic, retry idempotent, concurrent update and ownership tests |
+| P41 / 5 | Candidate profile structured fields | P20,P40b | Skills/experience/education/certifications/projects/languages/preferences opt-in; bounded validation/CAS, owner-only, unknown safe; không ghi đè CV gốc |
+| P42 / 5 | Job Closed/Expired/Archived lifecycle | P23,P40b | Explicit transitions/version, deadline-derived expiry, close blocks apply/recommend, preserve application JD snapshot; company ownership/concurrency/API/UI tests |
 | P50a / 5 | Role Administrator riêng và scoped policies | P40b | HR không có admin quyền; deny-by-default; quyền xem CV riêng được audit |
 | P50b / 5 | Admin processing/errors/audit UI | P50a | UI/API thật, actor/action/resource/time + redaction, pagination, access denial tests |
-| P70a / 6 | Cloud proposal và rehearsal local | P33b,P50b | Template diff, IAM/packaging checks, rollback, test evidence, region prices + usage assumptions; chờ duyệt |
+| P70a / 6 | Cloud proposal và rehearsal local | P33b,P41,P42,P50b | Template diff, IAM/packaging checks, rollback, test evidence, region prices + usage assumptions; chờ duyệt |
 | P70b / 6 | Cloud rollout + bounded verification | P70a + duyệt mới | Deploy được duyệt, budget/stop conditions, measured metrics rõ; không dùng cost formula như hóa đơn |
 
 ## Should-have

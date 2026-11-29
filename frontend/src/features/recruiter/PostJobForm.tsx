@@ -59,7 +59,7 @@ export function PostJobForm({ onPublished, onCancel }: { onPublished: (job: Job)
       const { confirmed, ...publicFields } = payload
       let currentDraft = draft
       if (saveOnly && !currentDraft) {
-        currentDraft = await adminApi.createDraft(payload.company, `Vị trí: ${payload.title}\nBộ phận: ${payload.department}\nĐịa điểm: ${payload.location}\nNhiệm vụ:\n${payload.summary}\n${payload.responsibilities.join('\n')}\nYêu cầu:\n${payload.requirements?.join('\n') ?? ''}`)
+        currentDraft = await adminApi.createDraft(payload.company, `Vị trí: ${payload.title}\nBộ phận: ${payload.department}\nĐịa điểm: ${payload.location}\nNhiệm vụ:\n${payload.summary}\n${payload.responsibilities.join('\n')}\nYêu cầu:\n${payload.requirements?.join('\n') ?? ''}`, publicFields)
       }
       if (currentDraft) {
         const saved = await adminApi.saveDraft(currentDraft, publicFields)

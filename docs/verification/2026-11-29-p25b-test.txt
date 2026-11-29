@@ -1,0 +1,58 @@
+
+> jd-match-cv@0.1.0 test
+> node --test backend/tests/*.test.mjs
+
+▶ guest browse, candidate submission, and admin ownership against the actual API
+  ✔ workflow policy enforces ownership, forward-only updates and idempotency (11.2533ms)
+  ✔ simultaneous status changes reject a stale write instead of overwriting the winner (4.8064ms)
+  ✔ private assessments keep pending/manual states unscored and never leak through candidate APIs (22.8026ms)
+  ✔ concurrent submissions keep one application and its PDF (22.9271ms)
+  ✔ a rubric edit during the first submission triggers a review with the new version (16.2548ms)
+✔ guest browse, candidate submission, and admin ownership against the actual API (544.7644ms)
+✔ persisted workflow labels remain ordered and immutable (1.5307ms)
+✔ all 16 transitions preserve forward skips, same-state idempotency and no rollback (0.2569ms)
+✔ unknown or malformed statuses fail closed without coercion (0.1928ms)
+✔ demo login is opt-in and limited to the demo accounts (200.013ms)
+✔ remembered sessions persist and a reset link is consumed once (338.9216ms)
+✔ CV library API: private CRUD/default/version and immutable application pin (453.2099ms)
+✔ legacy reader does not migrate; competing version writes clean loser and retain winner (51.841ms)
+✔ additive legacy dry-run, atomic migration, idempotence and exact rollback (48.6345ms)
+✔ DynamoDB builder uses same CAS and size/duplicate bounds; no AWS request (1.5583ms)
+✔ CV file failure cleans proven orphan; uncertain transaction retains bytes; committed timeout is recovered (258.5508ms)
+✔ CV/version lifetime limits enforced before file writes and rollback refuses changed records (80.5188ms)
+✔ absolute dates use DD/MM/YYYY and Vietnam calendar days (1.0411ms)
+✔ relative time counts calendar days, including midnight, month and year boundaries (0.3374ms)
+✔ missing and invalid inputs never become dates or unsafe UI strings (0.379ms)
+✔ future days have a neutral label; future instants on today still belong to today (0.1574ms)
+✔ deadline includes the full Vietnam calendar day and normalizes ISO offsets (0.1555ms)
+✔ every sample job has independent valid dates with a deadline on or after publication (2.5819ms)
+✔ JD draft stays private; ownership, review, CAS, publish replay and date stability (439.3711ms)
+✔ concurrent draft edits and publish/create transaction never publish a stale edit or duplicate job (116.6894ms)
+✔ application and recommendation endpoints enforce the same Vietnam deadline policy (401.5789ms)
+✔ deadline includes the final millisecond of the Vietnam day for dates and ISO offsets (4.7058ms)
+✔ legacy missing deadlines stay open; malformed dates and clocks fail closed (0.9483ms)
+✔ publication dates persist through API and seeds; deadlines validate on the server (200.9207ms)
+✔ upload atomically queues real Pending task; status is private and file usable before processing (281.4391ms)
+✔ durable task dedupe, concurrent claim, stale fencing, backoff and bounded dead letter (52.6825ms)
+✔ completion is atomic with domain changes and duplicate delivery cannot rewrite result (40.4637ms)
+✔ actual isolated CV/JD parser completes API tasks; pending draft cannot edit/publish; immutable source retained (376.6131ms)
+✔ persisted queue survives worker crash and DB reopen; stale output cannot replace recovered result (183.23ms)
+✔ worker timeout, transient output failure, missing source and exhausted leases recover with bounds (192.3939ms)
+✔ completion response lost after commit is recovered, and paged reconciliation advances without loading full queue (262.0654ms)
+✔ backend rubric scores and counts match the former UI formula across all evidence states (1.404ms)
+✔ pending and manual extraction never become numerical screening scores (0.8271ms)
+✔ invalid criteria, evidence and version drift require manual review instead of NaN or invented zero (9.6602ms)
+✔ versioned catalog resolves aliases, boundaries and ambiguity without engine edits (3.3511ms)
+✔ structured documents preserve separate required/preferred skills and exact evidence (5.4039ms)
+✔ Vietnamese and English structured text retain exact evidence and unknown != zero (13.3002ms)
+✔ PDF pipeline really extracts synthetic text; unreadable/low text preserves manual state (93.7287ms)
+✔ JD fields are suggestions with evidence, never a publication decision or internal rubric (0.9877ms)
+✔ real Vietnamese PDF Unicode extraction and page bound before extraction (11.0964ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 45
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1324.0349

@@ -1,0 +1,10 @@
+{
+  "scope": "local-only",
+  "requiredDocumentsPresent": 18,
+  "section27Present": true,
+  "identicalRuntimeModules": 28,
+  "packagedApiImport": "passed",
+  "sharedPolicy": "passed",
+  "localMarkdownLinks": 154,
+  "markdownFilesChecked": 38
+}

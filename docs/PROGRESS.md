@@ -1,8 +1,8 @@
 # Tiến độ — nguồn chủ
 
-Cập nhật 29/11/2026, Asia/Ho_Chi_Minh. Phát triển/kiểm thử local, push từng phase sau nghiệm thu theo ADR0005. Chưa gọi AWS hoặc deploy. Nhánh đang làm: `phase-2-document-management`, base `phase-1-business-rules@9cb5ba6da4983c4e9ed3cac714a10e050d9f6239`.
+Cập nhật 29/11/2026, Asia/Ho_Chi_Minh. Phát triển/kiểm thử local, push từng phase sau nghiệm thu theo ADR0005. Chưa gọi AWS hoặc deploy. Nhánh đang làm: `phase-3-processing-foundation`, base `phase-2-document-management@ac300408cf7c19a7c62ebfbcde38945914a27085`.
 
-Phase 0 đã push và xác minh remote ref trùng `f4aa64c029def8251abdafee01ec60c7d3411a89`. Phase 1 đã push và xác minh remote ref trùng `9cb5ba6da4983c4e9ed3cac714a10e050d9f6239`. Main vẫn `46b4cdc364d4c6ca5a45c35833592233874ee34b`, chưa merge.
+Phase 0 đã push và xác minh remote ref trùng `f4aa64c029def8251abdafee01ec60c7d3411a89`. Phase 1 đã push và xác minh remote ref trùng `9cb5ba6da4983c4e9ed3cac714a10e050d9f6239`. Phase2 đã push và xác minh remote ref `ac300408cf7c19a7c62ebfbcde38945914a27085`. Main vẫn `46b4cdc364d4c6ca5a45c35833592233874ee34b`, chưa merge.
 
 ## Trạng thái task
 
@@ -16,13 +16,20 @@ Phase 0 đã push và xác minh remote ref trùng `f4aa64c029def8251abdafee01ec6
 | P20 | VERIFIED (local) |28 tests ở milestone; final36 tests; library CRUD/default/immutable versions, owner denial, stale/concurrent CAS/file cleanup và submitted PDF pin. Manual browser candidate flow đạt, xem PHASE_2_REPORT |
 | P21 | VERIFIED (local) |32 test pass/types/build pass; structured vi/en fixtures, real synthetic Vietnamese Unicode PDF extraction, page bound, private parsed projection; heuristic chưa có accuracy benchmark |
 | P23 | VERIFIED (local) |34 tests + build; source text/PDF/private Draft/CAS/confirmation/replay, publish transaction racing edit, manual browser checked |
-| P24–P80 và các subtask | TODO | Chi tiết dependencies/AC ở REFACTORING_PLAN; không tính tài liệu thiết kế như chức năng |
+| P24 | VERIFIED (local) |38 tests + types/build; catalog aliases/boundary/ambiguous/exact evidence/catalog extension; logs p24-test-verified và p24-build. Không reparse dữ liệu cũ |
+| P25a | VERIFIED (local) |40-test milestone: dedupe/CAS lease/fencing/backoff/terminal limits/atomic completion; [policy log](verification/2026-11-29-p25-policy-test.txt) |
+| P25b | VERIFIED (local) |Final47 tests + browser: CV/JD producer, pending private API, worker thread timeout, restart after crash, stale outputs, DB conflict cleanup, commit-response loss, atomic JD suggestions; see Phase3 report/log |
+| P30a–P80 and subtasks | TODO | Dependencies/AC in REFACTORING_PLAN; design documents alone do not count as implementation |
 
-Không task nào BLOCKED để che phần chưa bắt đầu. Structured parser/CV versions/JD drafts đã có local; Administrator, OCR/DOCX, taxonomy, hybrid model và task queue tổng quát chưa triển khai.
+Không task nào BLOCKED để che phần chưa bắt đầu. Structured parser/CV versions/JD drafts/taxonomy/durable document queue đã có local; Administrator, OCR/DOCX, hybrid matching, ATS history, notifications/messages và job lifecycle chưa hoàn thành.
 
 ## Nghiệm thu Phase2
 
 P10/P20/P21/P23 hoàn thành phạm vi local. [Báo cáo đầy đủ](PHASE_2_REPORT.md) ghi files/data/API/UI/security, manual browser, giới hạn/rollback và phase tiếp. Final [suite36 test pass/0 fail](verification/2026-11-29-phase2-test.txt), [types/build pass](verification/2026-11-29-phase2-build.txt), [offline package exit0](verification/2026-11-29-phase2-package.txt), [24 runtime modules khớp hash/import pass và122 links hợp lệ](verification/2026-11-29-phase2-foundation.txt) cùng snapshot runtime. Chưa deploy/AWS/IAM/backfill; phase này không chứa lint mới hoặc model accuracy benchmark.
+
+## Nghiệm thu Phase3
+
+P24/P25a/P25b hoàn thành phạm vi local. [Báo cáo đầy đủ](PHASE_3_REPORT.md) và [pipeline](PROCESSING_PIPELINE.md). Final [suite47](verification/2026-11-29-phase3-test-final.txt), [TypeScript/build](verification/2026-11-29-phase3-build-final.txt), [offline package](verification/2026-11-29-phase3-package-final.txt), [28 runtime modules/hash/API import/policy/154 links](verification/2026-11-29-phase3-foundation-final.txt) thành công. Worker default local server hoàn tất synthetic CV; browser kiểm tra state CV/JD. Không automated browser E2E/accessibility audit. Không AWS calls/deploy/IAM/template/seed/backfill. Không đo chi phí hay accuracy corpus. Phase3 nghiệm thu local; nhánh riêng, chưa merge main.
 
 ## Baseline đã chạy trước thay đổi
 
@@ -65,4 +72,4 @@ Automated browser E2E/toàn bộ thiết bị/accessibility, actual AWS state/IA
 
 ## Phase tiếp theo
 
-Sau commit/push Phase2, tạo `phase-3-processing-foundation` kế thừa phase-2-document-management. P24 taxonomy trước, rồi P25a/b task state machine/producer/worker/reconciler và fault injection. AWS vẫn cần cost/test/new approval. Không tự merge main.
+Sau khi push Phase3, tạo `phase-4-matching-intelligence` từ nhánh Phase3 đã nghiệm thu. Làm P30 skill/experience/location features và versioned TF-IDF; tiếp P31 private ranking/public report, P32 opt-in recommendation cache và P33 reproducible evaluation. Dùng dữ liệu synthetic/licensed; không tuyên bố accuracy trước khi có labels và protocol. AWS vẫn cần proposal, cost/test và duyệt mới. Không tự merge main.

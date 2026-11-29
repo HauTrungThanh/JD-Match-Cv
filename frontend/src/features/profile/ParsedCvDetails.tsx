@@ -17,18 +17,22 @@ export function ParsedCvDetails({ cvId, versionId }: { cvId: string; versionId: 
   const [result, setResult] = useState<ParsedCv | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [waiting, setWaiting] = useState(false)
   useEffect(() => {
     const controller = new AbortController()
     api.parsedCv(cvId, versionId, controller.signal).then((response) => {
       if (controller.signal.aborted) return
       setResult(response.document)
-      if (!response.document) setError(errorLabels[response.errorCode ?? ''] ?? 'Phiên bản này chưa được phân tích. Thêm phiên bản PDF mới để phân tích.')
+      const pending = ['Pending', 'Processing'].includes(response.processingState)
+      setWaiting(pending)
+      if (!response.document && !pending) setError(errorLabels[response.errorCode ?? ''] ?? 'Phiên bản này chưa được phân tích. Thêm phiên bản PDF mới để phân tích.')
     }).catch((failure) => { if (!controller.signal.aborted) setError(errorText(failure)) })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
   }, [cvId, versionId])
   return <div className="parsed-cv-details">
     {loading && <p role="status">Đang tải dữ liệu phân tích…</p>}
+    {waiting && <p role="status">Đang chờ kết quả phân tích. Trạng thái sẽ cập nhật trong thư viện CV.</p>}
     {error && <p className="form-error" role="alert">{error}</p>}
     {result && <>
       <h3>Dữ liệu nhận diện từ CV</h3>

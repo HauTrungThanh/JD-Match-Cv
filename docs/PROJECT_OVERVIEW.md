@@ -35,9 +35,9 @@ Nền tảng tuyển dụng tiếng Việt: khách xem tin/công ty; ứng viên
 2. Phase1/F03 đưa weighted rubric score/required counts/component points về backend pure domain và private API; chưa persist MatchingResult/Run theo chuẩn hybrid.
 3. Recommendation GET vẫn tải/parse lại CV, đọc toàn bộ jobs và chưa cache. Phase1/F02 đã loại deadline expired/invalid và chặn nộp đơn ở server/UI.
 4. Jobs API trả tất cả; pagination/filter phía client, GSI adapter tự đọc hết pages. Chưa đủ bằng chứng phục vụ hàng nghìn người đồng thời.
-5. PDF-only tối đa3MiB/40pages/120000chars, structured heuristic vi/en có evidence/warnings/null unknown; chưa DOCX/OCR hay task lifecycle tổng quát. Bounds không thay malware scan hoặc CPU sandbox.
-6. JD Draft/publish đã có; Closed/Expired/Archived persisted lifecycle, taxonomy, Administrator, messaging, notifications và audit trail còn theo roadmap.
-7. Worker stream có retry và CAS; chưa có test local trực tiếp worker/recovery. Worker usage chưa được instrument đủ trong benchmark AWS.
+5. PDF-only tối đa3MiB/40pages/120000chars; local versioned taxonomy + structured evidence, durable task, isolated parser worker, lease/retry/recovery; chưa DOCX/OCR, parser corpus benchmark, native RSS/malware sandbox.
+6. JD Draft/publish đã có parse nền local; Closed/Expired/Archived persisted lifecycle, Administrator, messaging, notifications và audit trail còn theo roadmap.
+7. Existing AWS stream có retry/CAS cho application rubric. Document worker Phase3 chỉ local; AWS adapters/template/permissions unchanged, không cloud test/benchmark.
 8. Local test không xác minh IAM, stream delivery, queue retention hay billing. Alarm trong template chưa có SNS action để gửi thông báo.
 
 ## Đích dài hạn
@@ -46,4 +46,4 @@ Intelligent Recruitment Platform có ingestion có cấu trúc, matching giải 
 
 ## Phạm vi bằng chứng
 
-Đã đọc các module runtime chính, UI candidate/recruiter/profile/auth, storage, tests, scripts/IaC và reference files liệt kê trong GAP_ANALYSIS. Không chạy Python reference, deploy reference, browser E2E mới, benchmark mô hình hoặc kiểm tra AWS live trong Phase 0. Các kết quả local có nguồn tại [PROGRESS.md](PROGRESS.md).
+Đã đọc các module runtime chính, UI candidate/recruiter/profile/auth, storage, tests, scripts/IaC và reference files liệt kê trong GAP_ANALYSIS. Các pha sau chạy unit/API regression, build, package local và browser manual theo từng báo cáo. Không chạy Python reference, deploy reference, benchmark mô hình hoặc kiểm tra AWS live. Các kết quả local có nguồn tại [PROGRESS.md](PROGRESS.md).

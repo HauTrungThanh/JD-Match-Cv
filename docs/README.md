@@ -1,6 +1,6 @@
 # Tài liệu kỹ thuật — điểm bắt đầu
 
-Cập nhật: 29/11/2026, Asia/Ho_Chi_Minh. Baseline code trước refactor: `46b4cdc364d4c6ca5a45c35833592233874ee34b`. Phase0/1 đã push; Phase2 bổ sung private documents tại local. Xem [báo cáo Phase2](PHASE_2_REPORT.md). Không xác minh lại trạng thái AWS live.
+Cập nhật: 29/11/2026, Asia/Ho_Chi_Minh. Baseline code trước refactor: `46b4cdc364d4c6ca5a45c35833592233874ee34b`. Phase0/1/2 đã push; Phase3 bổ sung taxonomy và durable document processing local. Xem [báo cáo Phase3](PHASE_3_REPORT.md), [báo cáo Phase2](PHASE_2_REPORT.md). Không xác minh lại trạng thái AWS live.
 
 ## Single Source of Truth
 
@@ -18,6 +18,8 @@ Một nguồn chủ cho mỗi loại thông tin; tài liệu khác liên kết t
 | Entity, persistence, access patterns | [DATA_MODEL.md](DATA_MODEL.md) |
 | Contract HTTP, quyền, tương thích | [API_DOCUMENTATION.md](API_DOCUMENTATION.md) |
 | CV/JD ingestion | [CV_PARSING_PIPELINE.md](CV_PARSING_PIPELINE.md), [JD_PARSING_PIPELINE.md](JD_PARSING_PIPELINE.md) |
+| Phase3 implementation report | [PHASE_3_REPORT.md](PHASE_3_REPORT.md) |
+| Durable task/worker/recovery local | [PROCESSING_PIPELINE.md](PROCESSING_PIPELINE.md) |
 | Thuật toán, phiên bản, privacy | [MATCHING_ALGORITHM.md](MATCHING_ALGORITHM.md) |
 | Dataset và phương pháp đánh giá | [MODEL_EVALUATION.md](MODEL_EVALUATION.md) |
 | AWS trong IaC, đề xuất cloud | [AWS_ARCHITECTURE.md](AWS_ARCHITECTURE.md) |

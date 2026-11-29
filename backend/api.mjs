@@ -12,6 +12,7 @@ import { acceptCompanyInvite, claimCompany, CompanyError, companyIdForName, getC
 import { getPersonalProfile, ProfileError, readCandidateCv, recommendJobs, saveCandidateCv, updatePersonalProfile } from './profile.mjs'
 import { changeCv, DocumentError, listCvs, listCvVersions, readCvFile, readParsedCv, resolveCvVersion, uploadCv } from './documents/cvs.mjs'
 import { createJobDraft, getJobDraft, listJobDrafts, publishJobDraft, saveJobDraft } from './documents/job-drafts.mjs'
+import { taskKey, taskProjection } from './processing/tasks.mjs'
 
 export const maxPdfBytes = 3 * 1024 * 1024
 export const maxBodyBytes = maxPdfBytes + 32 * 1024
@@ -408,7 +409,7 @@ async function createApplication(store, request, account, deferReview = false) {
   }
 }
 
-export function createApi(store, { demoAccounts, sendPasswordReset, deferReview = false } = {}) {
+export function createApi(store, { demoAccounts, sendPasswordReset, deferReview = false, documentProcessing = false } = {}) {
   return async function handle(request, requester = 'local') {
     try {
       const url = new URL(request.url)
@@ -498,17 +499,27 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
         if (!account) fail(409, 'Không thể tạo tài khoản với email này.')
         return await openSession(store, account, request, url, { status: 201 })
       }
+      if (path.startsWith('/api/processing-tasks/')) {
+        const account = await sessionAccount(store, request, url)
+        if (!account) fail(401, 'Vui lòng đăng nhập để tiếp tục.')
+        if (method !== 'GET') fail(405, 'Chỉ cho phép xem trạng thái xử lý.')
+        const id = path.slice('/api/processing-tasks/'.length)
+        const task = /^[a-f0-9]{64}$/.test(id) ? await store.get(taskKey(id)) : null
+        const company = task?.companyId ? await store.get('company:' + task.companyId) : null
+        if (!task || !(account.role === 'candidate' && task.kind === 'cv-parse' && task.ownerId === account.id || account.role === 'recruiter' && task.kind === 'jd-parse' && hasCompanyAccess(company, account))) fail(404, 'Không tìm thấy tác vụ bạn được phép xem.')
+        return json(taskProjection(task))
+      }
       if (path === '/api/cvs' || path.startsWith('/api/cvs/')) {
         const account = await sessionAccount(store, request, url)
         if (!account) fail(401, 'Vui lòng đăng nhập để tiếp tục.')
         if (account.role !== 'candidate') fail(403, 'Thư viện CV chỉ dành cho ứng viên.')
         if (method !== 'GET') await throttle(store, 'cv-library', account.id, 30)
         if (path === '/api/cvs' && method === 'GET') return json(await listCvs(store, account))
-        if (path === '/api/cvs' && method === 'POST') return json(await uploadCv(store, request, account), 201)
+        if (path === '/api/cvs' && method === 'POST') return json(await uploadCv(store, request, account, undefined, documentProcessing), 201)
         const cv = /^\/api\/cvs\/([a-f0-9-]+)(\/versions)?$/.exec(path)
         if (cv) {
           if (cv[2] && method === 'GET') return json(await listCvVersions(store, account, cv[1]))
-          if (cv[2] && method === 'POST') return json(await uploadCv(store, request, account, cv[1]), 201)
+          if (cv[2] && method === 'POST') return json(await uploadCv(store, request, account, cv[1], documentProcessing), 201)
           if (!cv[2] && (method === 'PATCH' || method === 'DELETE')) return json(await changeCv(store, account, cv[1], await jsonBody(request), method === 'DELETE'))
         }
         const file = /^\/api\/cvs\/([a-f0-9-]+)\/versions\/([a-f0-9-]+)\/file$/.exec(path)
@@ -529,7 +540,7 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
           if (method === 'GET') return await readCandidateCv(store, account)
           if (method === 'POST') {
             await throttle(store, 'profile-cv', account.id, 10)
-            return json(await saveCandidateCv(store, request, account), 201)
+            return json(await saveCandidateCv(store, request, account, documentProcessing), 201)
           }
         }
         if (path === '/api/profile/recommendations' && method === 'GET') {
@@ -576,7 +587,7 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
           if (path === '/api/admin/job-drafts' && method === 'GET') return json(await listJobDrafts(store, account))
           if (path === '/api/admin/job-drafts' && method === 'POST') {
             await throttle(store, 'jd-create', account.id, 15)
-            return json(await createJobDraft(store, account, request, jsonBody), 201)
+            return json(await createJobDraft(store, account, request, jsonBody, documentProcessing), 201)
           }
           const draft = /^\/api\/admin\/job-drafts\/([a-f0-9-]+)(\/publish)?$/.exec(path)
           if (draft) {

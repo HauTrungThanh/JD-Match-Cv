@@ -2,8 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { claimCompany, hasCompanyAccess } from '../companies.mjs'
 import { documentFail, pdfUpload } from './cvs.mjs'
 import { pdfPages } from './pdf.mjs'
-import { parseJdPages } from './structured.mjs'
+import { jdParserVersion, parseJdPages } from './structured.mjs'
 import { endOfVietnamDay } from '../../shared/job-dates.mjs'
+import { digest, notifyTask, taskKey, taskPlan } from '../processing/tasks.mjs'
+import { taxonomy } from '../taxonomy/skills.mjs'
 
 const draftKey = (id) => 'job-draft:' + id
 const conflict = () => documentFail(409, 'Bản nháp đã thay đổi. Tải lại rồi xác nhận đúng phiên bản.')
@@ -36,7 +38,7 @@ function draftFields(input) {
   return result
 }
 
-function suggestions(parsed, company) {
+export function suggestions(parsed, company) {
   const result = { company }
   for (const key of Object.keys(textFields)) if (key !== 'company' && parsed.fields[key]?.value) result[key] = parsed.fields[key].value.slice(0, textFields[key])
   for (const key of fieldsList) result[key] = parsed[key].slice(0, 12).map((r) => r.text.slice(0, 350))
@@ -53,10 +55,12 @@ function suggestions(parsed, company) {
   return result
 }
 
-function projection(draft) {
+async function projection(store, draft) {
+  const task = draft.processingTaskId ? await store.get(taskKey(draft.processingTaskId)) : null
   return { id: draft.id, company: draft.company, companyId: draft.companyId, revision: draft.revision, state: draft.state,
     fields: draft.fields, parserVersion: draft.parserVersion, warnings: draft.warnings,
-    createdAt: draft.createdAt, updatedAt: draft.updatedAt, jobId: draft.jobId ?? null }
+    processingState: draft.processingTaskId ? task?.state ?? 'Failed' : 'Completed', processingTaskId: draft.processingTaskId ?? null,
+    processingError: task?.errorCode ?? null, createdAt: draft.createdAt, updatedAt: draft.updatedAt, jobId: draft.jobId ?? null }
 }
 
 export async function ownedDraft(store, account, id) {
@@ -69,31 +73,41 @@ export async function ownedDraft(store, account, id) {
 export async function listJobDrafts(store, account) {
   const companies = (await store.list('companies')).filter((c) => hasCompanyAccess(c, account))
   const lists = await Promise.all(companies.map((c) => store.list('company-drafts:' + c.id, 'secondary')))
-  return lists.flat().filter((d) => d.state === 'Draft').map(projection).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  const rows = await Promise.all(lists.flat().filter((d) => d.state === 'Draft').map((d) => projection(store, d)))
+  return rows.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 }
 
-export async function createJobDraft(store, account, request, readJson) {
-  let companyName, pages, pdf
+export async function createJobDraft(store, account, request, readJson, processing = false) {
+  let companyName, pages, pdf, manualFields
   if (request.headers.get('content-type')?.startsWith('multipart/form-data;')) {
     const upload = await pdfUpload(request)
     companyName = upload.form.get('company')
     pdf = upload
-    try { pages = await pdfPages(upload.bytes) } catch { documentFail(422, 'Chưa đọc được JD. Dùng PDF có văn bản, tối đa 40 trang, hoặc nhập nội dung trực tiếp.') }
+    if (!processing) {
+      try { pages = await pdfPages(upload.bytes) } catch { documentFail(422, 'Chưa đọc được JD. Dùng PDF có văn bản, tối đa 40 trang, hoặc nhập nội dung trực tiếp.') }
+    }
   } else {
     const data = await readJson(request)
     companyName = data.company
+    if (data.manualFields !== undefined) { manualFields = draftFields(data.manualFields); processing = false }
     if (typeof data.text !== 'string' || data.text.trim().length < 30 || data.text.length > 20_000) documentFail(400, 'Nội dung JD cần từ 30 đến 20.000 ký tự.')
     pages = [data.text]
   }
   if (typeof companyName !== 'string' || !companyName.trim() || companyName.trim().length > 120) documentFail(400, 'Nhập tên công ty để xác định phạm vi quản lý JD.')
   const company = await claimCompany(store, companyName.trim(), account)
+  if (manualFields?.company && manualFields.company !== company.name) documentFail(400, 'Bản nháp không thể đổi sang công ty khác.')
   const id = randomUUID()
-  const parsed = parseJdPages(pages, { documentId: id })
-  const fields = suggestions(parsed, company.name)
+  const parsed = processing ? null : parseJdPages(pages, { documentId: id })
+  const fields = manualFields ? { ...manualFields, company: company.name } : parsed ? suggestions(parsed, company.name) : { company: company.name }
   const at = new Date().toISOString()
+  const sourceKey = processing ? randomUUID() + (pdf ? '.pdf' : '.txt') : null
+  const sourceBytes = processing ? pdf?.bytes ?? Buffer.from(pages.join('\n')) : null
+  const plan = processing ? taskPlan({ kind: 'jd-parse', ownerId: account.id, companyId: company.id, documentId: id,
+    sourceKey, sourceHash: digest(sourceBytes), sourceType: pdf ? 'pdf' : 'text', parserVersion: jdParserVersion, taxonomyVersion: taxonomy.version }) : null
   const draft = { schemaVersion: 2, id, ownerId: account.id, companyId: company.id, company: company.name,
-    revision: 1, state: 'Draft', fields, parserVersion: parsed.parserVersion, warnings: parsed.warnings,
-    parsedKey: randomUUID() + '.json', sourcePdfKey: pdf ? randomUUID() + '.pdf' : null,
+    revision: 1, state: 'Draft', fields, parserVersion: parsed?.parserVersion ?? jdParserVersion, warnings: parsed?.warnings ?? [],
+    parsedKey: parsed ? randomUUID() + '.json' : null, sourcePdfKey: pdf ? sourceKey ?? randomUUID() + '.pdf' : null,
+    ...(plan ? { sourceKey, processingTaskId: plan.task.id } : {}),
     createdAt: at, updatedAt: at }
   const quotaKey = 'draft-quota:' + company.id
   const quota = await store.get(quotaKey)
@@ -101,44 +115,52 @@ export async function createJobDraft(store, account, request, readJson) {
   let transactionAttempted = false
   let rejected = false
   try {
-    await store.putFile(draft.parsedKey, Buffer.from(JSON.stringify(parsed)), { contentType: 'application/json' })
-    if (pdf) await store.putFile(draft.sourcePdfKey, pdf.bytes)
+    if (parsed) await store.putFile(draft.parsedKey, Buffer.from(JSON.stringify(parsed)), { contentType: 'application/json' })
+    if (processing) await store.putFile(sourceKey, sourceBytes, { contentType: pdf ? 'application/pdf' : 'text/plain' })
+    else if (pdf) await store.putFile(draft.sourcePdfKey, pdf.bytes)
     transactionAttempted = true
     if (!await store.transact([
       { type: 'create', key: draftKey(id), value: draft, indexes: { scope: 'job-drafts', secondary: 'company-drafts:' + company.id } },
       quota ? { type: 'update', key: quotaKey, expected: quota, value: { count: quota.count + 1 } } : { type: 'create', key: quotaKey, value: { count: 1 } },
+      ...(plan ? [plan.operation] : []),
     ])) { rejected = true; conflict() }
   } catch (error) {
     const saved = await store.get(draftKey(id)).catch(() => undefined)
-    if (saved?.parsedKey === draft.parsedKey) return projection(saved)
+    if (saved?.id === draft.id) { if (plan) await notifyTask(processing.notify, plan.task.id); return projection(store, saved) }
     if ((!transactionAttempted || rejected) && saved !== undefined) {
-      await store.removeFile(draft.parsedKey).catch(() => {})
+      if (draft.parsedKey) await store.removeFile(draft.parsedKey).catch(() => {})
       if (draft.sourcePdfKey) await store.removeFile(draft.sourcePdfKey).catch(() => {})
+      if (sourceKey && sourceKey !== draft.sourcePdfKey) await store.removeFile(sourceKey).catch(() => {})
     }
     throw error
   }
-  return projection(draft)
+  if (plan) await notifyTask(processing.notify, plan.task.id)
+  return projection(store, draft)
 }
 
 export async function getJobDraft(store, account, id) {
   const draft = await ownedDraft(store, account, id)
+  const result = await projection(store, draft)
+  if (!draft.parsedKey || result.processingState !== 'Completed') return { ...result, parsed: null }
   const file = await store.getFile(draft.parsedKey)
-  return { ...projection(draft), parsed: JSON.parse(Buffer.from(file.bytes).toString('utf8')) }
+  return { ...result, parsed: JSON.parse(Buffer.from(file.bytes).toString('utf8')) }
 }
 
 export async function saveJobDraft(store, account, id, data) {
   const draft = await ownedDraft(store, account, id)
+  if ((await projection(store, draft)).processingState !== 'Completed') documentFail(409, 'JD chưa phân tích xong. Đợi hoàn thành hoặc tạo bản nháp mới từ nội dung có thể đọc.')
   if (draft.state !== 'Draft' || data.revision !== draft.revision) conflict()
   const fields = draftFields(data.fields)
   if (fields.company && fields.company !== draft.company) documentFail(400, 'Bản nháp không thể đổi sang công ty khác.')
   fields.company = draft.company
   const next = { ...draft, fields, revision: draft.revision + 1, updatedAt: new Date().toISOString() }
   if (!await store.update(draftKey(id), next, draft)) conflict()
-  return projection(next)
+  return projection(store, next)
 }
 
 export async function publishJobDraft(store, account, id, data, readJob) {
   const draft = await ownedDraft(store, account, id)
+  if ((await projection(store, draft)).processingState !== 'Completed') documentFail(409, 'JD chưa phân tích xong; chưa thể xác nhận đăng.')
   if (data.confirmed !== true) documentFail(400, 'Xác nhận đã kiểm tra nội dung JD trước khi đăng.')
   if (draft.state === 'Published' && data.revision === draft.publishedFromRevision) return { job: await store.get('job:' + draft.jobId), created: false }
   if (draft.state !== 'Draft' || data.revision !== draft.revision) conflict()

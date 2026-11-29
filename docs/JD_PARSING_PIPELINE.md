@@ -1,4 +1,4 @@
-# JD parsing và xác nhận đăng tin — Phase2 local
+# JD parsing và xác nhận đăng tin — Phase3 local
 
 ## Luồng đang triển khai trong source
 
@@ -10,10 +10,11 @@ sequenceDiagram
   participant S as Private store
   H->>A: POST job-drafts (company + text/PDF)
   A->>A: Session, recruiter, company membership, bounds
-  A->>P: Extract + parse headings vi/en
-  P-->>A: Suggested fields + evidence/warnings
-  A->>S: Private source JSON/PDF + Draft revision1
-  A-->>H: Draft (không nằm scope public jobs)
+  A->>S: Private source + atomic Draft revision1/ProcessingTask
+  A-->>H: Pending Draft (không public, chưa chỉnh/publish)
+  P->>S: Worker claim lease / read source
+  P->>P: Isolated extract + parse headings vi/en
+  P->>S: Private parsed JSON + atomic task Completed/Draft suggestions revision2
   H->>A: PATCH fields + exact revision
   A->>S: CAS Draft revisionN+1
   H->>A: POST publish (revision, confirmed=true)
@@ -22,7 +23,7 @@ sequenceDiagram
   A-->>H: Job, publishedAt do server tạo
 ```
 
-`backend/documents/job-drafts.mjs` thực thi ownership qua company hiện tại, không tin companyId/ownerId từ client. Source text30..20000chars hoặc PDF3MiB/40pages/120000chars. Parser `jd-sections-v1` nhận diện explicit title/company/location/salary/experience/education/category/seniority/type/workmode/deadline và các mục responsibilities/requirements/preferred/benefits. Fields thiếu=null, warnings/evidence; skills tokens chưa được taxonomy chuẩn hóa. Salary/experience không tự suy diễn range khi chỉ có văn bản mơ hồ. Biểu mẫu gợi ý có giới hạn12lines/350chars và warning nguồn dài; HR xem source để bổ sung nội dung.
+`backend/documents/job-drafts.mjs` thực thi ownership qua company hiện tại, không tin companyId/ownerId từ client. Source text30..20000chars hoặc PDF3MiB/40pages/120000chars. Parser `jd-sections-v2` nhận diện explicit title/company/location/salary/experience/education/category/seniority/type/workmode/deadline và các mục responsibilities/requirements/preferred/benefits. Fields thiếu=null, warnings/evidence; required/preferred canonical skills riêng cùng taxonomyVersion. Salary/experience không tự suy diễn range khi chỉ có văn bản mơ hồ. Biểu mẫu gợi ý có giới hạn12lines/350chars và warning nguồn dài; HR xem source để bổ sung nội dung. ManualFields do HR nhập được whitelist/lưu ngay, không bị worker ghi đè; chi tiết [processing](PROCESSING_PIPELINE.md). Cloud compatibility giữ sync đến rollout được duyệt.
 
 PDF và parsed JSON lưu private, draft row chỉ metadata/fields/reference. Tối đa100 source JD/công ty (bao gồm published) bằng quota CAS; chưa tự purge. Reader legacy published jobs không đổi. Source company không được tự thay tenant đã chọn. Tiêu chí chấm nội bộ do HR nhập, không được parser tự tạo.
 
@@ -36,4 +37,4 @@ Confirmed revision được khóa: published job giữ jdVersion/jdDraftId/priva
 
 Tests cho text/PDF tiếng Việt, missing confirmation/required fields, company mismatch, candidate/otherHR denial, draft không public, stale/concurrent edits, publish transaction/replay, ngày đăng ổn định và private projection. Manual browser đã chạy text → Draft → save → confirm → public job ở môi trường synthetic local. Kết quả tổng hợp [báo cáo Phase2](PHASE_2_REPORT.md).
 
-Chưa DOCX/OCR, job Closed/Expired/Archived persisted lifecycle, generalized task queue hay human-reviewed parser accuracy. Existing worker stream chỉ xử lý rubric application, không gọi đó là worker JD. Không deploy/IAM/backfill AWS. Rollback đọc source cũ cần giữ document rows/files; ngưng publish endpoint mới thì giữ drafts riêng tư để không mất dữ liệu.
+Chưa DOCX/OCR, job Closed/Expired/Archived persisted lifecycle hay human-reviewed parser accuracy. Durable task queue/worker JD mới chỉ local; existing AWS worker stream chỉ rubric application. Không deploy/IAM/backfill AWS. Rollback cần drain và giữ tasks/document rows/files; ngưng publish endpoint mới thì giữ drafts riêng tư để không mất dữ liệu.

@@ -9,6 +9,7 @@ import { ParsedCvDetails } from './ParsedCvDetails'
 export const cvFileUrl = (cvId: string, versionId: string) => `/api/cvs/${cvId}/versions/${versionId}/file`
 const processingLabel: Record<CvVersion['processingState'], string> = {
   Unprocessed: 'Chưa phân tích', Completed: 'Đã phân tích', Failed: 'Cần kiểm tra thủ công',
+  Pending: 'Đang chờ phân tích', Processing: 'Đang phân tích',
 }
 
 function Versions({ cv }: { cv: SavedCv }) {
@@ -40,6 +41,18 @@ export function CvLibrary({ onChanged }: { onChanged: () => Promise<void> }) {
   const [notice, setNotice] = useState('')
   const [expanded, setExpanded] = useState<string | null>(null)
   const [analysis, setAnalysis] = useState<string | null>(null)
+  const pending = items.some((cv) => ['Pending', 'Processing'].includes(cv.currentVersion.processingState))
+  useEffect(() => {
+    if (!pending || busy) return
+    const controller = new AbortController()
+    const timer = window.setInterval(() => {
+      if (document.hidden) return
+      api.cvs(controller.signal).then((rows) => { if (!controller.signal.aborted) setItems(rows) })
+        .catch((failure) => { if (!controller.signal.aborted) setError(errorText(failure)) })
+    }, 4000)
+    const stop = window.setTimeout(() => { window.clearInterval(timer) }, 300_000)
+    return () => { controller.abort(); window.clearInterval(timer); window.clearTimeout(stop) }
+  }, [pending, busy])
   useEffect(() => {
     const controller = new AbortController()
     api.cvs(controller.signal).then((rows) => { if (!controller.signal.aborted) setItems(rows) }).catch((failure) => {
@@ -68,6 +81,7 @@ export function CvLibrary({ onChanged }: { onChanged: () => Promise<void> }) {
     {loading && <p role="status">Đang tải thư viện…</p>}
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="profile-success" role="status">{notice}</p>}
+    {pending && <p role="status">CV đang được phân tích. Bạn vẫn có thể xem PDF và ứng tuyển. <button className="text-button" type="button" disabled={busy} onClick={() => void action(async () => {}, 'Đã cập nhật trạng thái CV.')}>Cập nhật trạng thái</button></p>}
     {!loading && !items.length && <p className="cv-empty">Thêm CV PDF đầu tiên để dùng lại khi ứng tuyển.</p>}
     <ul className="cv-library-list">{items.map((cv) => <li key={cv.id}>
       <form onSubmit={(event) => {
@@ -92,7 +106,7 @@ export function CvLibrary({ onChanged }: { onChanged: () => Promise<void> }) {
         <button className="text-button" type="button" disabled={busy} aria-expanded={analysis === cv.id} onClick={() => setAnalysis(analysis === cv.id ? null : cv.id)}>Dữ liệu phân tích</button>
       </div>
       {expanded === cv.id && <Versions cv={cv} />}
-      {analysis === cv.id && <ParsedCvDetails key={cv.currentVersionId} cvId={cv.id} versionId={cv.currentVersionId} />}
+      {analysis === cv.id && <ParsedCvDetails key={cv.currentVersionId + cv.currentVersion.processingState} cvId={cv.id} versionId={cv.currentVersionId} />}
       <details className="cv-remove"><summary>Xóa khỏi thư viện</summary><p>CV sẽ ẩn khỏi thư viện. Các phiên bản và CV trong đơn đã nộp vẫn được giữ riêng tư.</p>
         <button className="outline-button" type="button" disabled={busy} onClick={() => void action(() => api.removeCv(cv), 'Đã xóa CV khỏi thư viện.')}>Xác nhận xóa khỏi thư viện</button></details>
     </li>)}</ul>
