@@ -6,6 +6,7 @@ import { measureInvocation } from './measurement.mjs'
 
 const store = openAwsStore(process.env.JD_TABLE, process.env.JD_CV_BUCKET)
 const app = createWebHandler(createApi(store, {
+  deferReview: process.env.JD_ASYNC_REVIEW === '1',
   sendPasswordReset: resendPasswordReset({ apiKey: process.env.JD_RESET_EMAIL_KEY, from: process.env.JD_RESET_EMAIL_FROM }),
 }))
 let boot
@@ -15,7 +16,8 @@ export function handler(event, context) {
 }
 
 async function handle(event) {
-  boot ??= bootstrapAdmin(store, { email: process.env.JD_ADMIN_EMAIL, password: process.env.JD_ADMIN_PASSWORD })
+  // The deployment seed creates this account; no bootstrap password is stored in Lambda.
+  boot ??= bootstrapAdmin(store, { email: process.env.JD_ADMIN_EMAIL })
     .catch((error) => { boot = undefined; throw error })
   await boot
   const context = event.requestContext

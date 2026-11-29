@@ -45,7 +45,7 @@ if (!audit.blockers.length) {
     if (!functionName || !table || !bucket) throw new Error('Expected template resources missing')
     const lambda = await aws(config, 'lambda', 'get-function-configuration', [
       '--function-name', functionName, '--query',
-      '{Runtime:Runtime,MemorySize:MemorySize,Timeout:Timeout,Architectures:Architectures,LastModified:LastModified,CodeSha256:CodeSha256,Version:Version,LoggingConfig:LoggingConfig,State:State,LastUpdateStatus:LastUpdateStatus,VpcId:VpcConfig.VpcId,Telemetry:Environment.Variables.JD_MEASURE_USAGE}',
+      '{Runtime:Runtime,MemorySize:MemorySize,Timeout:Timeout,Architectures:Architectures,LastModified:LastModified,CodeSha256:CodeSha256,Version:Version,LoggingConfig:LoggingConfig,State:State,LastUpdateStatus:LastUpdateStatus,VpcId:VpcConfig.VpcId,Telemetry:Environment.Variables.JD_MEASURE_USAGE,AsyncReview:Environment.Variables.JD_ASYNC_REVIEW}',
     ])
     const url = await aws(config, 'lambda', 'get-function-url-config', ['--function-name', functionName])
     const dynamo = await aws(config, 'dynamodb', 'describe-table', ['--table-name', table, '--query',
@@ -58,6 +58,7 @@ if (!audit.blockers.length) {
       audit.blockers.push('Review changed Lambda configuration and recalculate the run budget')
     }
     if (lambda.Telemetry !== '1') audit.blockers.push('Enable JD_MEASURE_USAGE=1 on the approved experiment stack')
+    if (lambda.AsyncReview === '1') audit.blockers.push('This synchronous benchmark does not collect worker or stream usage; use a separate approved async measurement plan')
     if (concurrency.ReservedConcurrentExecutions !== 2) audit.blockers.push('Review Lambda concurrency limit before this two-worker experiment')
     if (url.AuthType !== 'NONE') audit.blockers.push('Function URL authentication differs from the application session flow')
     if (!Object.values(publicAccess.PublicAccessBlockConfiguration ?? {}).every(Boolean)) audit.blockers.push('S3 public access block is incomplete')

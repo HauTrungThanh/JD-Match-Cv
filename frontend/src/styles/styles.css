@@ -280,6 +280,9 @@ td.rank-cell { color: var(--quiet); font-size: .9375rem; font-weight: 630; font-
 .status-pill.qualified { color: var(--accent); background: var(--accent-surface); }
 .status-pill.missing { color: var(--review-ink); background: var(--review-surface); }
 .status-pill.manual { color: var(--manual-ink); background: var(--manual-surface); }
+.status-pill.pending { color: var(--quiet); background: var(--surface); }
+.ranking-refresh { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 0 20px 16px; }
+.ranking-refresh p { color: var(--quiet); font-size: .875rem; }
 .row-chevron { display: block; color: #627b91; }
 .selected .row-chevron { color: var(--accent); }
 .mobile-status, .short-score-label, .back-to-results { display: none; }

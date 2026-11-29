@@ -9,6 +9,7 @@ const artifactRoot = resolve(projectRoot, '.aws-build')
 const stagingRoot = resolve(projectRoot, '.aws-build-staging')
 const runtimeModules = [
   'backend/lambda.mjs',
+  'backend/review-worker.mjs',
   'backend/measurement.mjs',
   'backend/api.mjs',
   'backend/companies.mjs',

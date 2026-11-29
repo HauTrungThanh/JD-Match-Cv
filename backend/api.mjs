@@ -86,7 +86,8 @@ function publicApplication({ id, jobId, candidateId, candidateName, fileName, su
 }
 
 function privateApplication(application) {
-  return { ...publicApplication(application), hasCv: true, criteriaVersion: application.criteriaVersion ?? 1, ...application.review }
+  return { ...publicApplication(application), hasCv: true, criteriaVersion: application.criteriaVersion ?? 1,
+    reviewState: application.reviewState ?? (application.review?.manualReview ? 'manual' : 'completed'), ...application.review }
 }
 
 function json(value, status = 200, headers = {}) {
@@ -311,7 +312,7 @@ function newest(items, field) {
   return items.sort((first, second) => second[field].localeCompare(first[field]))
 }
 
-async function createApplication(store, request, account) {
+async function createApplication(store, request, account, deferReview = false) {
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('multipart/form-data;')) {
     fail(415, 'Nộp hồ sơ bằng tệp PDF.')
   }
@@ -345,10 +346,11 @@ async function createApplication(store, request, account) {
       if (!job) fail(404, 'Không tìm thấy tin tuyển dụng.')
       const version = job.criteriaVersion ?? 1
       if (reviewedVersion !== version) {
-        review = await reviewPdf(bytes, job.criteria)
+        review = deferReview ? { manualReview: true, evidence: {} } : await reviewPdf(bytes, job.criteria)
         reviewedVersion = version
       }
-      const scored = { ...application, review, criteriaVersion: version }
+      const scored = { ...application, review, criteriaVersion: version,
+        ...(deferReview ? { reviewState: 'pending', criteriaSnapshot: job.criteria } : {}) }
       // The first successful submission seals the exact rubric used to review its CV.
       const saved = job.criteriaLocked ? await store.create(recordKey, scored, indexes) :
         await store.createAndUpdate(recordKey, scored, indexes, {
@@ -367,7 +369,7 @@ async function createApplication(store, request, account) {
   }
 }
 
-export function createApi(store, { demoAccounts, sendPasswordReset } = {}) {
+export function createApi(store, { demoAccounts, sendPasswordReset, deferReview = false } = {}) {
   return async function handle(request, requester = 'local') {
     try {
       const url = new URL(request.url)
@@ -509,7 +511,7 @@ export function createApi(store, { demoAccounts, sendPasswordReset } = {}) {
           if (method === 'GET') return json(newest(await store.list('candidate:' + account.id, 'secondary'), 'submittedAt').map(publicApplication))
           if (method === 'POST') {
             await throttle(store, 'apply', account.id, 12)
-            return await createApplication(store, request, account)
+            return await createApplication(store, request, account, deferReview)
           }
         } else {
           if (account.role !== 'recruiter') fail(403, 'Bạn không có quyền quản lý tuyển dụng.')

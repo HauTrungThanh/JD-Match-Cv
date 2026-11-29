@@ -15,6 +15,7 @@ backend/
   api.mjs           Điểm vào API và kiểm tra quyền
   index.mjs         Máy chủ chạy trên máy
   lambda.mjs        Điểm vào AWS Lambda
+  review-worker.mjs Xử lý CV nền từ DynamoDB Streams
   matching/         Trích văn bản PDF và đối chiếu tiêu chí
   storage/          SQLite và tệp cục bộ, hoặc DynamoDB và S3
   tests/            Kiểm thử tích hợp API
@@ -71,21 +72,26 @@ HR sở hữu tin có thể thêm, xóa hoặc điều chỉnh tiêu chí khi ti
 
 ## Triển khai AWS
 
-`infra/template.yaml` khai báo Lambda Function URL phục vụ web và API, DynamoDB lưu dữ liệu và phiên, S3 riêng tư lưu CV. Cần AWS SAM CLI, tài khoản AWS đủ quyền triển khai và email quản trị viên do bạn chọn. Chuẩn bị gói rồi triển khai từ thư mục gốc.
+`infra/template.yaml` khai báo Lambda Function URL phục vụ React và API, DynamoDB lưu dữ liệu và phiên, S3 private lưu CV/logo. Khi `EnableAsyncReview=true`, DynamoDB Streams kích hoạt Lambda worker với role riêng; SQS nhận metadata lỗi hết retry và ba CloudWatch alarm theo dõi vận hành. Worker dùng snapshot tiêu chí, xử lý event trùng an toàn và không có Function URL.
+
+Web AWS: https://rzknkxhn4fzh7jyinbmeckhtba0mwxmp.lambda-url.ap-southeast-1.on.aws/
+
+Cần AWS CLI, SAM CLI và phiên đăng nhập có quyền triển khai. Xem [hướng dẫn triển khai, seed, chi phí giả định và dọn tài nguyên](docs/DEPLOY-AWS.md) cùng [kiến trúc bất đồng bộ và phục hồi hồ sơ](docs/AWS-ASYNC-REVIEW.md). Các bước dựng môi trường mới:
 
 ```powershell
 npm.cmd run build
 npm.cmd run package:aws
+aws cloudformation deploy --template-file infra/artifacts.yaml --stack-name jd-match-cv-artifacts --region ap-southeast-1 --profile jdmatch-deploy
 sam deploy --guided --template-file infra/template.yaml
 ```
 
-Nhập `AdminEmail` và `AdminPassword` trong quá trình triển khai. Mật khẩu cần ít nhất 12 ký tự. Không lưu cấu hình guided có chứa giá trị mật khẩu vào tệp. URL trong đầu ra `FunctionUrl` là địa chỉ HTTPS của ứng dụng. Đây là hướng triển khai dành cho môi trường AWS mới, dữ liệu trên máy và dữ liệu trong AWS được lưu riêng.
+Trong guided, chọn bucket artifact từ stack riêng, region/profile, `AdminEmail=hr.admin@jdmatch.example` và `EnableAsyncReview=true`. Template không nhận mật khẩu quản trị. Sau khi stack sẵn sàng, dùng `scripts/seed-aws.mjs` theo hướng dẫn để tạo tài khoản và tùy chọn dữ liệu giả; trước bước seed, Lambda chưa phục vụ được vì thiếu tài khoản khởi đầu. URL trong output `FunctionUrl` là địa chỉ HTTPS. Dữ liệu local và AWS được lưu riêng; không commit cache AWS hoặc file truy cập tài khoản web.
 
 Để gửi email đặt lại mật khẩu khi triển khai, cấu hình `ResetEmailFrom` bằng địa chỉ gửi đã xác minh trên Resend và truyền khóa `ResetEmailKey` qua cấu hình triển khai bảo mật. Khi chạy Node.js cục bộ ngoài chế độ demo, dùng `JD_RESET_EMAIL_FROM` và `JD_RESET_EMAIL_KEY` nếu muốn gửi email thật. Liên kết đặt lại có hiệu lực 30 phút. Tùy chọn ghi nhớ đăng nhập giữ phiên tối đa 30 ngày.
 
 ## Đo sử dụng AWS và viết bài dự án
 
-Xem [kịch bản, script, dự toán và hướng dẫn kết nối AWS](docs/measurement/README.md), [bản thảo bài tổng quan](docs/blog/du-an-jd-match-cv.md) và [đề cương ba bài chuyên sâu](docs/blog/ke-hoach-ba-bai.md). Trạng thái ngày 28/11/2026 đang chờ kết nối AWS để chạy phép đo. Bảng giá đã lưu có nguồn theo region, các số dự toán được ghi riêng với kết quả sử dụng và Billing.
+Xem [kịch bản, script, dự toán và hướng dẫn kết nối AWS](docs/measurement/README.md), [bản thảo bài tổng quan](docs/blog/du-an-jd-match-cv.md) và [đề cương ba bài chuyên sâu](docs/blog/ke-hoach-ba-bai.md). Dự án đã kết nối AWS ngày 29/11/2026; chưa chạy load test hoặc đối chiếu hóa đơn. Benchmark đồng bộ chặn stack bất đồng bộ vì chưa thu đủ mức dùng worker/stream/queue. Bảng giá và dự toán không thay thế dữ liệu sử dụng hoặc Billing.
 
 ## Các nhánh chức năng dự kiến
 

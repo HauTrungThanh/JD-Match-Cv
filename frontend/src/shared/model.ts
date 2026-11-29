@@ -52,7 +52,10 @@ export type Application = {
   status: ApplicationStatus
 }
 
-export type PrivateApplication = Application & { evidence: Evidence; manualReview: boolean; hasCv: boolean; criteriaVersion: number }
+export type PrivateApplication = Application & {
+  evidence: Evidence; manualReview: boolean; hasCv: boolean; criteriaVersion: number
+  reviewState?: 'pending' | 'completed' | 'manual'
+}
 
 export function errorText(error: unknown) {
   return error instanceof Error ? error.message : 'Có lỗi xảy ra. Vui lòng thử lại.'

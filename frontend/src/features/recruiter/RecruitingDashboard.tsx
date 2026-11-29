@@ -17,7 +17,7 @@ import { CompanyMembersManager } from './CompanyMembersManager'
 
 type Candidate = Omit<PrivateApplication, 'status'> & { name: string; initials: string; title: string; experience: string; color: string }
 
-type Filter = 'all' | 'qualified' | 'missing' | 'manual'
+type Filter = 'all' | 'qualified' | 'missing' | 'manual' | 'pending'
 type CandidateStatus = Exclude<Filter, 'all'>
 
 const filters: { id: Filter; label: string }[] = [
@@ -25,12 +25,14 @@ const filters: { id: Filter; label: string }[] = [
   { id: 'qualified', label: 'Đủ tiêu chí bắt buộc' },
   { id: 'missing', label: 'Thiếu bằng chứng' },
   { id: 'manual', label: 'Xem thủ công' },
+  { id: 'pending', label: 'Đang phân tích' },
 ]
 
 const statuses: Record<CandidateStatus, { label: string; icon: LucideIcon }> = {
   qualified: { label: 'Đủ tiêu chí bắt buộc', icon: Check },
   missing: { label: 'Thiếu bằng chứng', icon: AlertCircle },
   manual: { label: 'Cần xem thủ công', icon: CircleHelp },
+  pending: { label: 'Đang phân tích CV', icon: FileSearch },
 }
 
 const evidenceStatuses: Record<MatchStatus, { label: string; legend: string; icon: LucideIcon }> = {
@@ -45,8 +47,8 @@ function evaluate(job: Job, candidate: Candidate) {
   const totalWeight = job.criteria.reduce((total, criterion) => total + criterion.weight, 0)
   const matchedWeight = job.criteria.reduce((total, criterion) =>
     candidate.evidence[criterion.id]?.status === 'matched' ? total + criterion.weight : total, 0)
-  const score = candidate.manualReview ? null : Math.round(100 * matchedWeight / totalWeight)
-  const status: CandidateStatus = candidate.manualReview ? 'manual' :
+  const score = candidate.manualReview || candidate.reviewState === 'pending' ? null : Math.round(100 * matchedWeight / totalWeight)
+  const status: CandidateStatus = candidate.reviewState === 'pending' ? 'pending' : candidate.manualReview ? 'manual' :
     requiredMatched === required.length ? 'qualified' : 'missing'
 
   return { ...candidate, score, status, requiredMatched, requiredCount: required.length }
@@ -125,8 +127,9 @@ function CandidateDetails({ job, candidate }: { job: Job; candidate: EvaluatedCa
         <div className="manual-summary">
           <span className="manual-symbol"><FileSearch size={22} aria-hidden="true" /></span>
           <div>
-            <h4>Chưa có điểm</h4>
-            <p>Máy chủ chưa trích xuất được nội dung đủ rõ. Xem PDF gốc để đối chiếu hồ sơ.</p>
+            <h4>{candidate.reviewState === 'pending' ? 'Đang phân tích CV' : 'Chưa có điểm'}</h4>
+            <p>{candidate.reviewState === 'pending' ? 'Hồ sơ đã được tiếp nhận. Chọn “Tải lại hồ sơ” để xem kết quả sau khi xử lý xong.' :
+              'Máy chủ chưa trích xuất được nội dung đủ rõ. Xem PDF gốc để đối chiếu hồ sơ.'}</p>
           </div>
         </div>
       ) : (
@@ -231,6 +234,7 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
     qualified: allCandidates.filter((candidate) => candidate.status === 'qualified').length,
     missing: allCandidates.filter((candidate) => candidate.status === 'missing').length,
     manual: allCandidates.filter((candidate) => candidate.status === 'manual').length,
+    pending: allCandidates.filter((candidate) => candidate.status === 'pending').length,
   }
 
   const sortedScores = allCandidates.flatMap(({ score }) => score === null ? [] : [score]).sort((a, b) => b - a)
@@ -374,6 +378,10 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
                 <span className="results-count" aria-live="polite">
                   {candidates.length === counts.all ? `${counts.all} hồ sơ` : `${candidates.length} / ${counts.all} hồ sơ`}
                 </span>
+              </div>
+              <div className="ranking-refresh">
+                <button type="button" className="outline-button" onClick={() => setReviewRefresh((current) => current + 1)}>Tải lại hồ sơ</button>
+                {counts.pending > 0 && <p role="status">{counts.pending} hồ sơ đang được phân tích; chưa xếp điểm.</p>}
               </div>
               <label className="search-box">
                 <Search size={18} aria-hidden="true" />
