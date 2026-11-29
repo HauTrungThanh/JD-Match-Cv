@@ -43,18 +43,103 @@ export async function updatePersonalProfile(store, data, account) {
   let next = { ...account, name, phone }
   if (account.role === 'recruiter') {
     next.positionTitle = cleanText(data.positionTitle ?? '', 'Chức danh HR', 100)
-  } else {
+  } else if (account.role === 'candidate') {
     next.location = cleanText(data.location ?? '', 'Địa điểm mong muốn', 120)
     next.desiredTitle = cleanText(data.desiredTitle ?? '', 'Vị trí mong muốn', 100)
     if (typeof data.recommendationsEnabled !== 'boolean') fail(400, 'Thiết lập gợi ý việc làm không hợp lệ.')
     const candidate = await store.get(profileKey(account.id))
     if (data.recommendationsEnabled && !candidate?.resume) fail(409, 'Tải CV lên trước khi bật gợi ý việc làm.')
     next.recommendationsEnabled = data.recommendationsEnabled
+  } else if (account.role !== 'administrator') {
+    fail(403, 'Loại tài khoản không được hỗ trợ.')
   }
   if (!await store.update('user:' + account.email, next, account)) {
     fail(409, 'Hồ sơ vừa được cập nhật ở nơi khác. Tải lại trang rồi thử lại.')
   }
   return getPersonalProfile(store, next)
+}
+
+const emptyProfessionalProfile = Object.freeze({ skills: [], experience: [], education: [], certifications: [], projects: [], languages: [], preferences: {
+  titles: [], locations: [], workModes: [],
+} })
+
+function profileText(value, field, limit, required = false) {
+  if (typeof value !== 'string') fail(400, `${field} không hợp lệ.`)
+  const text = value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim()
+  if ((required && !text) || text.length > limit) fail(400, `${field} cần từ ${required ? 1 : 0} đến ${limit} ký tự.`)
+  return text
+}
+
+function profileStringList(value, field, maxItems, maxLength) {
+  value ??= []
+  if (!Array.isArray(value) || value.length > maxItems) fail(400, `${field} vượt quá số mục cho phép.`)
+  return value.map((item) => profileText(item, field, maxLength, true))
+    .filter(Boolean).filter((item, index, items) => items.indexOf(item) === index)
+}
+
+function profileRecords(value, field, maxItems, fields) {
+  value ??= []
+  if (!Array.isArray(value) || value.length > maxItems) fail(400, `${field} vượt quá số mục cho phép.`)
+  return value.map((item) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) fail(400, `${field} không hợp lệ.`)
+    if (fields.some(([key]) => item[key] !== undefined && typeof item[key] !== 'string')) fail(400, `${field} không hợp lệ.`)
+    if (!Object.values(item).some((entry) => typeof entry === 'string' && entry.trim())) return null
+    return Object.fromEntries(fields.map(([key, label, limit, required]) => [key, profileText(item[key] ?? '', label, limit, required)]))
+  }).filter(Boolean)
+}
+
+function professionalProfileValue(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(400, 'Hồ sơ nghề nghiệp không hợp lệ.')
+  const experience = profileRecords(value.experience, 'Kinh nghiệm', 20, [
+    ['title', 'Chức danh', 120, true], ['company', 'Công ty', 160, false],
+    ['startDate', 'Tháng bắt đầu', 7, false], ['endDate', 'Tháng kết thúc', 7, false], ['description', 'Mô tả kinh nghiệm', 1500, false],
+  ])
+  for (const row of experience) {
+    for (const date of [row.startDate, row.endDate]) if (date && !/^\d{4}-(0[1-9]|1[0-2])$/.test(date)) fail(400, 'Thời gian kinh nghiệm cần theo định dạng YYYY-MM.')
+    if (row.startDate && row.endDate && row.endDate < row.startDate) fail(400, 'Thời gian kết thúc cần sau thời gian bắt đầu.')
+  }
+  const education = profileRecords(value.education, 'Học vấn', 20, [
+    ['institution', 'Trường học', 160, true], ['degree', 'Bằng cấp', 120, false],
+    ['field', 'Chuyên ngành', 120, false], ['graduationYear', 'Năm tốt nghiệp', 4, false],
+  ])
+  for (const row of education) if (row.graduationYear && !/^(?:19|20)\d{2}$/.test(row.graduationYear)) fail(400, 'Năm tốt nghiệp không hợp lệ.')
+  const projects = profileRecords(value.projects, 'Dự án', 20, [
+    ['name', 'Tên dự án', 140, true], ['description', 'Mô tả dự án', 1500, false],
+  ])
+  const languages = profileRecords(value.languages, 'Ngoại ngữ', 15, [
+    ['name', 'Ngôn ngữ', 80, true], ['proficiency', 'Trình độ', 80, false],
+  ])
+  const preferences = value.preferences ?? {}
+  if (!preferences || typeof preferences !== 'object' || Array.isArray(preferences)) fail(400, 'Tùy chọn nghề nghiệp không hợp lệ.')
+  return {
+    skills: profileStringList(value.skills, 'Kỹ năng', 40, 80), experience, education,
+    certifications: profileStringList(value.certifications, 'Chứng chỉ', 30, 160), projects, languages,
+    preferences: { titles: profileStringList(preferences.titles, 'Vị trí mong muốn', 15, 120),
+      locations: profileStringList(preferences.locations, 'Địa điểm mong muốn', 15, 120),
+      workModes: profileStringList(preferences.workModes, 'Hình thức mong muốn', 8, 60) },
+  }
+}
+
+export async function getProfessionalProfile(store, account) {
+  if (account.role !== 'candidate') fail(403, 'Hồ sơ nghề nghiệp chỉ dành cho ứng viên.')
+  const current = await store.get(profileKey(account.id))
+  return { revision: current?.professionalProfileRevision ?? 0,
+    profile: current?.professionalProfile ?? emptyProfessionalProfile }
+}
+
+export async function saveProfessionalProfile(store, data, account) {
+  if (account.role !== 'candidate') fail(403, 'Hồ sơ nghề nghiệp chỉ dành cho ứng viên.')
+  if (!Number.isInteger(data.revision) || data.revision < 0) fail(400, 'Phiên bản hồ sơ không hợp lệ.')
+  const profile = professionalProfileValue(data.profile)
+  const key = profileKey(account.id)
+  const current = await store.get(key)
+  const revision = current?.professionalProfileRevision ?? 0
+  if (data.revision !== revision) fail(409, 'Hồ sơ nghề nghiệp vừa được cập nhật. Tải lại trước khi lưu.')
+  const updated = { ...(current ?? {}), accountId: account.id, professionalProfile: profile,
+    professionalProfileRevision: revision + 1, updatedAt: new Date().toISOString() }
+  const saved = current ? await store.update(key, updated, current) : await store.create(key, updated, { scope: 'candidate-profiles' })
+  if (!saved) fail(409, 'Hồ sơ nghề nghiệp vừa được cập nhật. Tải lại trước khi lưu.')
+  return { revision: revision + 1, profile }
 }
 
 export async function saveCandidateCv(store, request, account, processing = false) {

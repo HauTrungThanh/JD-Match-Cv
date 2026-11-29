@@ -6,6 +6,8 @@ Ngày audit: 29/11/2026. Code gốc `46b4cdc`; reference `e0884cb`. Đây là r�
 
 Nền tảng tuyển dụng tiếng Việt: khách xem tin/công ty; ứng viên đăng ký, tải PDF và nộp đơn; HR cùng công ty quản lý tin, tiêu chí riêng và trạng thái ứng tuyển. PDF có văn bản được đối chiếu từ khóa có trích dẫn; scan/chất lượng kém cần HR xem thủ công. Quyết định tuyển dụng thuộc HR.
 
+Phase3 đã push lên nhánh riêng. Phase5 thêm ATS history, structured profile, job lifecycle và Administrator local; nghiệm thu/push/ref tại PROGRESS. Hybrid fit score/ranking mới deferred theo ADR0010. Existing HR rubric behavior is unchanged.
+
 | Lớp | Mã nguồn / công nghệ |
 |---|---|
 | UI | React 19, TypeScript 5.7, Vite 6, lucide-react, CSS tokens xanh lá; `frontend/src/features/*` |
@@ -20,11 +22,11 @@ Nền tảng tuyển dụng tiếng Việt: khách xem tin/công ty; ứng viên
 ## Chức năng đang có cần giữ
 
 - Cookie session opaque, scrypt, reset password, rate limits và quyền company membership.
-- Hai vai trò thực tế `candidate` / `recruiter`; nhiều HR một công ty qua lời mời. Từ `admin` trong URL không phải Administrator toàn hệ thống.
+- Ba role `candidate` / `recruiter` / `administrator`; nhiều HR một công ty. `/api/admin/*` vẫn HR; operator riêng tại `/api/administrator/*`, không tự kế thừa quyền HR/CV.
 - Job public projection không trả tiêu chí nội bộ. Ứng viên chỉ xem đơn của mình; HR chỉ tin và CV thuộc công ty có quyền.
 - `publishedAt` do server tạo, giữ khi sửa tiêu chí; deadline ISO theo ngày Việt Nam; card/detail dùng chung dữ liệu và date utility.
 - Khóa rubric bằng transaction khi nhận đơn đầu tiên; application ID xác định chống nộp trùng và lưu criteria version/snapshot khi async.
-- ATS một chiều bốn trạng thái; cùng bước idempotent, cho phép nhảy bước tiến. Chưa có lịch sử thay đổi.
+- ATS một chiều bốn trạng thái; cùng bước idempotent, cho phép nhảy bước tiến. Phase5 append-only history/note private HR, không bịa legacy event đã mất.
 - Recommendation opt-in mặc định tắt; dùng CV mặc định và JD công khai. Phase2 có nhiều CV/immutable versions, private preview/structured data và lựa chọn bản khi ứng tuyển.
 - Phase2 text/PDF JD tạo Draft riêng tenant; HR lưu/kiểm tra/confirm exact revision rồi transaction publish. Nhập tay cũng cần xác nhận; giữ ngày đăng.
 - Demo 54 tin, 8 công ty giả; không phải dữ liệu thị trường hoặc ground truth ML.
@@ -36,7 +38,7 @@ Nền tảng tuyển dụng tiếng Việt: khách xem tin/công ty; ứng viên
 3. Recommendation GET vẫn tải/parse lại CV, đọc toàn bộ jobs và chưa cache. Phase1/F02 đã loại deadline expired/invalid và chặn nộp đơn ở server/UI.
 4. Jobs API trả tất cả; pagination/filter phía client, GSI adapter tự đọc hết pages. Chưa đủ bằng chứng phục vụ hàng nghìn người đồng thời.
 5. PDF-only tối đa3MiB/40pages/120000chars; local versioned taxonomy + structured evidence, durable task, isolated parser worker, lease/retry/recovery; chưa DOCX/OCR, parser corpus benchmark, native RSS/malware sandbox.
-6. JD Draft/publish đã có parse nền local; Closed/Expired/Archived persisted lifecycle, Administrator, messaging, notifications và audit trail còn theo roadmap.
+6. Phase5 có Closed/Archived CAS, derived Expired, public JD application snapshot và Administrator metadata/error/audit UI. Messaging/notifications còn theo roadmap. Operator CV read cần quyền riêng và durable audit.
 7. Existing AWS stream có retry/CAS cho application rubric. Document worker Phase3 chỉ local; AWS adapters/template/permissions unchanged, không cloud test/benchmark.
 8. Local test không xác minh IAM, stream delivery, queue retention hay billing. Alarm trong template chưa có SNS action để gửi thông báo.
 

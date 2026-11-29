@@ -41,16 +41,16 @@ PersonalProfile thêm phone, positionTitle(HR), location/desiredTitle/recommenda
 |---|---|---|
 | GET/POST `/api/admin/jobs` | Private Job[] / NewJob + confirmed:true → 201 Job | Recruiter owner/member; nhập tay phải xác nhận |
 | PATCH `/api/admin/jobs/:id/criteria` | `{criteriaVersion,criteria:[{label,weight,required}]}` → Job | Chưa có application, tổng100; stale/locked409 |
-| GET `/api/admin/jobs/:id/applications` | PrivateApplication[] | Owned job/company |
+| GET `/api/admin/jobs/:id/applications` | PrivateApplication[] gồm `statusHistory` | Owned job/company; history private HR |
 | GET cùng path `?withJob=1` | `{job:Job,items:PrivateApplication[]}` | Rubric đọc sau list; frontend dùng snapshot để rank |
-| PATCH `/api/admin/applications/:id` | `{status}` → PrivateApplication | Owned application; CAS; F01 shared policy |
+| PATCH `/api/admin/applications/:id` | `{status,note?,requestId?}` → PrivateApplication | Owned application; forward-only CAS; same request retry không append lần hai; note tối đa500 ký tự |
 | GET `/api/admin/applications/:id/cv` | PDF attachment, no-store | HR có quyền job; unauthorized candidate403/otherHR404 |
 | GET `/api/admin/companies` | Managed CompanyProfile[] | Recruiter scope |
 | PATCH `/api/admin/companies/:id` | CompanyInfo + profileVersion | Owner/member; CAS stale409 |
 | POST `/api/admin/companies/:id/logo` | multipart `logo`, PNG tối đa1MiB; UI chuyển ảnh gốc thành PNG vuông trước gửi | Owner/member; server kiểm tra PNG/dimensions/size |
 | GET/POST `/api/admin/companies/:id/members` | Member[] / `{email}` → invite | HR cùng công ty; invitation expiry7ngày |
 
-Private Job thêm criteria, criteriaVersion/Locked. PrivateApplication thêm evidence `{[criterionId]:{status,quote?,source?}}`, manualReview, hasCv, criteriaVersion, optional reviewState pending/completed/manual. Đây chưa phải HybridMatchingResult 40/20/30/10. Không expose storage JSON nguyên bản.
+Private Job thêm criteria, criteriaVersion/Locked. PrivateApplication thêm evidence `{[criterionId]:{status,quote?,source?}}`, manualReview, hasCv, criteriaVersion, optional reviewState pending/completed/manual, và ATS history. Candidate/public response không nhận rubric, note hay history. Không expose storage JSON nguyên bản.
 
 F03 bổ sung `assessment`: algorithmVersion=`rubric-evidence-v1`, criteriaVersion, score(number|null), status(qualified|missing|manual|pending), reason, requiredMatched/Count, matchedWeight/totalWeight và criteria[{id,status,points,maxPoints,required}]. Chỉ HR cùng tenant nhận assessment qua GET inbox hoặc PATCH status; candidate/public projections tuyệt đối không trả field này. Pending/manual/invalid/version mismatch score=null. Dữ liệu response được tính từ locked rubric/snapshot khi đọc, không ghi assessment vào application record.
 
@@ -92,4 +92,15 @@ Local pending Draft không sửa/publish được (409). Worker Completed tăng 
 
 ## Planned contracts
 
-Matching runs/report, cursor filtering, job lifecycle Closed/Archived, ATS history, messages/notifications và Administrator **chưa có endpoint**. Processing status đã có API local như trên. Cloud processing API/worker chưa bật. Thiết kế endpoint khác trong task tương ứng rồi cập nhật tài liệu/types/test cùng lúc. Không tạo route giả hoặc trả mock để lấp khoảng trống.
+Matching score/ranking mới không triển khai (ADR0010). Messages/notifications, DOCX/OCR và cursor jobs chưa có endpoint hoàn chỉnh. Cloud processing API/worker mới chưa bật; không trả mock để lấp khoảng trống.
+
+## Phase5 — profile, lifecycle và Administrator (local)
+
+- GET/PATCH `/api/profile/professional`: candidate sở hữu session; GET `{revision,profile}`, PATCH cùng shape với revision hiện tại. Fields skills/experience/education/certifications/projects/languages/preferences tùy chọn, mảng rỗng nghĩa chưa khai báo. Date tháng YYYY-MM, graduationYear1900–2099. Max40 skills/20 experience/20 education/30 certifications/20 projects/15 languages; JSON tối đa24.000 ký tự. Validation400/oversize413, stale/create race409. Không sửa PDF hoặc bật recommendation.
+- PATCH `/api/admin/jobs/:id/lifecycle`: HR company scoped, `{state:'Closed'|'Archived',lifecycleVersion}`. Published→Closed; Closed/Expired→Archived; Expired→Closed. Không mở lại. Private Job thêm effectiveState/lifecycleVersion; ngày đăng không đổi, expiry derived theo VN. Closed/Archived không trong public jobs/companies và không nhận đơn. HR tiếp tục quản lý company/tin cũ.
+- Application mới thêm `jobSnapshot` từ public JD. `/api/applications` trả snapshot chỉ owner; UI từ đơn dùng snapshot kể cả tin đã Archived. Legacy thiếu snapshot dùng tin hiện tại với thông báo rõ. Transaction kiểm tra job cả khi criteriaLocked để close/apply race không nhận đơn sau khi đóng.
+- GET `/api/administrator/access`: administrator-only `{operationsRead,auditRead,cvRead}`. HR không có quyền; không kế thừa `/api/admin/*`.
+- GET `/api/administrator/processing` và `/api/administrator/audit`: `?limit=1..100&cursor=...`, default25; trả `{items,cursor}`. Cursor bounded1500 chars, scope server cố định, GSI eventual; ordering theo adapter, không hứa newest-first/global counts. Tasks projection chỉ metadata/safe error, không nguồn CV/JD, object keys/lease/PII. Audit projection actor ID/action/resource/time/reason; không raw note.
+- POST `/api/administrator/cv-versions/:id/file`: cần administrator permission `cv:read`, JSON `{reason:'support-request'|'security-investigation'}`; ghi audit access-intent trước đọc bytes. Audit không ghi được thì lỗi và không đọc file. PDF attachment filename cố định/no-store/nosniff/sandbox. Không có endpoint sửa/xóa audit/cấp role. Session/origin/throttle vẫn bắt buộc.
+
+Bootstrap Administrator chỉ local qua JD_OPERATOR_EMAIL/PASSWORD, optional JD_OPERATOR_CV_READ=true khi tạo mới. Không nâng role/quyền account cũ. Không dùng credentials HR/AWS cho operator; không có demo admin login.

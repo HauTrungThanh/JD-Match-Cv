@@ -210,7 +210,9 @@ export function CandidateWorkspace({ account, page, jobs, jobId, applications, a
     .filter((job) => matchesJobFilters(job, jobFilters))
   const filtering = Boolean(search) || hasJobFilters(jobFilters)
   function clearSearch() { setQuery(''); setJobFilters(emptyJobFilters) }
-  const job = jobs.find((entry) => entry.id === jobId)
+  const appliedJob = applications.find((entry) => entry.jobId === jobId)
+  const useSnapshot = detailBackLink?.href === '#ung-vien/don-da-nop'
+  const job = (useSnapshot ? appliedJob?.jobSnapshot : undefined) ?? jobs.find((entry) => entry.id === jobId) ?? appliedJob?.jobSnapshot
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -258,6 +260,7 @@ export function CandidateWorkspace({ account, page, jobs, jobId, applications, a
       </>}
       {page === 'detail' && <>
         <a className="job-back-link" href={detailBackLink?.href ?? '#viec-lam'}><ArrowLeft size={17} aria-hidden="true" />{detailBackLink?.label ?? 'Về danh sách việc làm'}</a>
+        {useSnapshot && appliedJob && <p className="history-notice">{appliedJob.jobSnapshot ? 'Nội dung JD được lưu tại thời điểm bạn nộp hồ sơ.' : 'Đơn cũ chưa lưu bản JD lúc nộp. Nội dung bên dưới là tin hiện tại nếu còn hiển thị.'}</p>}
         {job ? (
           <JobDetail key={job.id} job={job} account={account} application={applications.find((entry) => entry.jobId === job.id)}
             onApply={onApply} onSignIn={onSignIn} onViewApplications={() => onNavigate('applications')} />
@@ -269,7 +272,7 @@ export function CandidateWorkspace({ account, page, jobs, jobId, applications, a
           {applicationError ? <p className="form-error" role="alert">{applicationError}</p> : applications.length ? (
             <ul className="application-list">
               {applications.map((entry) => {
-                const position = jobs.find((job) => job.id === entry.jobId)
+                const position = entry.jobSnapshot ?? jobs.find((job) => job.id === entry.jobId)
                 return <li className="application-item" key={entry.id}>
                   <a className="application-link" href={jobHref(entry.jobId) + '?from=applications'}>
                   <span className="job-list-icon"><FileText size={19} aria-hidden="true" /></span>

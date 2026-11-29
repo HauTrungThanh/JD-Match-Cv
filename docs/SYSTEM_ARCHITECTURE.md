@@ -20,7 +20,7 @@ flowchart LR
   H[Recruiter] --> J(Quản lý tin / rubric)
   H --> T(Quản lý công ty / HR)
   H --> S(Duyệt đơn / tải CV có quyền)
-  X[Administrator - Planned] -.-> M(Moderation / audit / processing)
+  X[Administrator local] --> M(Paged audit / processing metadata)
 ```
 
 ## Container diagram — As-Is
@@ -39,7 +39,7 @@ Local và AWS là hai môi trường lưu riêng, không tự đồng bộ. `bac
 
 ## Component diagram — To-Be, refactor dần
 
-Phase2 đã tách `backend/documents/*`: contracts/legacy planner, CV service, bounded PDF extraction, structured vi/en parsers, ingestion và JD drafts. CV và parsed JSON private, metadata CAS/transact lưu qua adapters hiện có. Library upload/parse hiện đồng bộ request; chưa có generalized ProcessingTask. Public screening rubric vẫn domain riêng với PDF bounds dùng chung. Sơ đồ bên dưới giữ nhãn Planned cho task queue/taxonomy/matching mới.
+Phase2 tách `backend/documents/*`: versioned CV/private JD contracts, ingest/parser và Draft. Phase3 có durable ProcessingTask/local isolated worker/recovery và taxonomy. Phase5 thêm history/profile/lifecycle/administrator modules, giữ modular monolith và adapters. Cloud document worker mới chưa tích hợp. Rubric cũ giữ nguyên; không mở rộng fit ranking theo ADR0010.
 
 ```mermaid
 flowchart TD
@@ -47,9 +47,9 @@ flowchart TD
   HTTP --> APP[Application services]
   APP --> DOM[Domain: workflow / eligibility / score policies]
   APP --> STORE[Store adapters đang có]
-  APP --> TASK[Processing tasks - Planned]
-  TASK --> WORK[Worker adapters - Planned extensions]
-  WORK --> PARSE[Parser / taxonomy / matching modules]
+  APP --> TASK[Durable processing tasks local]
+  TASK --> WORK[Local worker + isolated parser thread]
+  WORK --> PARSE[Parser / taxonomy modules]
   PARSE --> DOM
   WORK --> STORE
 ```
@@ -76,7 +76,7 @@ sequenceDiagram
   else Async
     A->>A: pending + rubric snapshot
   end
-  A->>S: Atomic create application + lock rubric (CAS)
+  A->>S: Atomic create application/public JD snapshot + check job or lock rubric (CAS)
   S-->>A: Saved hoặc conflict
   A-->>C: 201 public application / 409 conflict
   opt Async stream INSERT
@@ -106,3 +106,7 @@ flowchart LR
 ```
 
 Hiện có `npm test` và `npm run build`; chưa có lint hay CI. Pipeline deploy tham chiếu không được copy sang app.
+
+## Phase5 privacy boundary
+
+Candidate structured profile được lưu additive/CAS, chỉ owner đọc/ghi và không sửa CV PDF. HR history/note tenant-scoped; candidate chỉ xem status và snapshot JD công khai lúc nộp. Job Closed/Archived giữ ứng tuyển cũ nhưng không nhận đơn mới. Administrator local riêng đọc metadata đã redacted; CV read mặc định tắt và cần audit durable trước lấy bytes. Audit scope records có TTL90 ngày/page adapter, không thêm table/GSI. Chi tiết ADR0011–0013 và PHASE_5_REPORT.

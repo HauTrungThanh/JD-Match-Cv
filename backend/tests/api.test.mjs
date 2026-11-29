@@ -219,8 +219,9 @@ test('guest browse, candidate submission, and admin ownership against the actual
     await t.test('simultaneous status changes reject a stale write instead of overwriting the winner', { timeout: 5000 }, async () => {
       const key = 'application:' + application.id
       const stored = await store.get(key)
-      // Set up an intermediate state in this isolated temporary database only.
-      assert.equal(await store.update(key, { ...stored, status: 'Đang xem xét' }, stored), true)
+      // Synthetic legacy intermediate state has no recorded history. Do not pair a
+      // past status with the terminal history created by the preceding subtest.
+      assert.equal(await store.update(key, { ...stored, status: 'Đang xem xét', statusHistoryVersion: undefined, statusHistory: undefined }, stored), true)
       const { promise: bothRead, resolve: releaseReads } = Promise.withResolvers()
       let reads = 0
       const handler = createApi({

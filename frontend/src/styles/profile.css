@@ -56,6 +56,23 @@
 .profile-upload-picker { display: inline-flex; align-items: center; justify-self: start; gap: 8px; min-height: 44px; padding: 7px 12px; border: 1px solid var(--field-edge); border-radius: 6px; background: var(--paper); color: var(--ink); font-size: .9375rem; font-weight: 660; cursor: pointer; }
 .profile-upload-picker svg { color: var(--accent); }
 .profile-upload-picker:hover { border-color: var(--accent); background: var(--surface); }
+.professional-profile-editor { gap: 15px; margin-top: 22px; }
+.professional-profile-fields { display: grid; gap: 15px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.professional-profile-editor > .profile-card-heading { margin-bottom: 0; }
+.professional-profile-editor .form-field { min-width: 0; }
+.professional-profile-editor input, .professional-profile-editor textarea { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid var(--field-edge); border-radius: 7px; background: var(--paper); color: var(--ink); font: inherit; }
+.professional-profile-editor textarea { resize: vertical; line-height: 1.45; }
+.professional-profile-editor input:focus-visible, .professional-profile-editor textarea:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 24%, transparent); outline-offset: 1px; border-color: var(--accent); }
+.professional-profile-editor small { color: var(--quiet); font-size: .82rem; line-height: 1.4; }
+.professional-profile-group { display: grid; gap: 13px; min-width: 0; margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 9px; }
+.professional-profile-group legend { padding: 0 5px; color: var(--ink); font-weight: 720; }
+.professional-profile-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; min-width: 0; padding: 12px; border-radius: 7px; background: var(--surface); }
+.professional-profile-row + .professional-profile-row { border-top: 1px solid var(--line); }
+.professional-profile-wide { grid-column: 1 / -1; }
+.professional-remove { grid-column: 1 / -1; justify-self: start; min-height: 36px; }
+.professional-add { justify-self: start; min-height: 40px; }
+.professional-preferences { grid-template-columns: 1fr; }
+@media (max-width: 500px) { .professional-profile-row { grid-template-columns: minmax(0, 1fr); padding: 10px; } .professional-profile-wide, .professional-remove { grid-column: auto; } }
 .recommendation-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 .recommendation-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 0; }
 .recommendation-list li + li { border-top: 1px solid var(--line); }

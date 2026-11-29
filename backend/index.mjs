@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { createApi, bootstrapAdmin, bootstrapDemoCandidate, maxBodyBytes } from './api.mjs'
+import { createApi, bootstrapAdmin, bootstrapAdministrator, bootstrapDemoCandidate, maxBodyBytes } from './api.mjs'
 import { resendPasswordReset } from './auth/reset-delivery.mjs'
 import { additionalDemoJobs } from './demo-jobs.mjs'
 import { demoCompanies } from './demo-companies.mjs'
@@ -54,6 +54,11 @@ async function saveDemoReset({ email, link }) {
 
 const seedJobs = values.demo ? [...starterJobs, ...additionalDemoJobs] : starterJobs
 const recruiter = await bootstrapAdmin(store, { ...await localAdmin(), seedJobs, seedCompanies: values.demo ? demoCompanies : [] })
+if (process.env.JD_OPERATOR_EMAIL || process.env.JD_OPERATOR_PASSWORD) {
+  if (!process.env.JD_OPERATOR_EMAIL || !process.env.JD_OPERATOR_PASSWORD) throw new Error('Cần cấu hình cả email và mật khẩu quản trị hệ thống.')
+  await bootstrapAdministrator(store, { email: process.env.JD_OPERATOR_EMAIL, password: process.env.JD_OPERATOR_PASSWORD,
+    allowCvRead: process.env.JD_OPERATOR_CV_READ === 'true' })
+}
 const options = {
   documentProcessing: {},
   sendPasswordReset: resendPasswordReset({ apiKey: process.env.JD_RESET_EMAIL_KEY, from: process.env.JD_RESET_EMAIL_FROM }),

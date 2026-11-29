@@ -28,10 +28,10 @@ function publicCompany(company) {
   }
 }
 
-async function companyGroups(store) {
+async function companyGroups(store, includeInactive = false) {
   const grouped = new Map()
   for (const job of await store.list('jobs')) {
-    if (job.state !== undefined && job.state !== 'Published') continue
+    if (!includeInactive && job.state !== undefined && job.state !== 'Published') continue
     const name = nameFor(job)
     if (!name) continue
     const id = idFor(name)
@@ -44,7 +44,7 @@ async function companyGroups(store) {
 }
 
 export async function listCompanies(store, account) {
-  const companies = await Promise.all((await companyGroups(store)).map(async (group) => {
+  const companies = await Promise.all((await companyGroups(store, Boolean(account))).map(async (group) => {
     // Read profile metadata by primary key so a newly saved logo is immediately visible.
     const profile = await store.get('company:' + group.id)
     const managed = profile ? hasCompanyAccess(profile, account) : group.owners.size === 1 && group.owners.has(account?.id)
@@ -62,7 +62,7 @@ export async function claimCompany(store, name, account) {
     if (!hasCompanyAccess(current, account)) fail(403, 'Bạn không có quyền quản lý công ty này.')
     return current
   }
-  const legacy = (await companyGroups(store)).find((company) => company.id === id)
+  const legacy = (await companyGroups(store, true)).find((company) => company.id === id)
   if (legacy && (legacy.owners.size !== 1 || !legacy.owners.has(account.id))) {
     fail(403, 'Công ty này đang được quản lý bởi một tài khoản khác.')
   }

@@ -8,6 +8,10 @@ Build/package tools may create ignored `dist/` and `.aws-build/`; these are loca
 
 ## No cloud mutation without new approval
 
+### Operator local (Phase5)
+
+`JD_OPERATOR_EMAIL`/`JD_OPERATOR_PASSWORD` là biến môi trường tùy chọn cho bootstrap Administrator mới; mật khẩu tối thiểu12 ký tự. Không commit giá trị hoặc dùng credentials AWS. `JD_OPERATOR_CV_READ=true` chỉ cấp quyền riêng lúc tạo mới, mặc định không có. Account email đã tồn tại role khác bị từ chối, không tự nâng quyền account cũ. Đăng nhập app vào `#quan-tri`; không demo Administrator. Thiết lập này chưa được kết nối provisioning cloud và không cấp quyền deploy.
+
 Before any deploy/seed/backfill/IAM/template update or cloud load test, provide concrete review item:
 
 1. Diff and service/resource list (create/update/delete), region/account/profile identity without secrets.

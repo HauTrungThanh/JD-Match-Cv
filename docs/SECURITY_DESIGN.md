@@ -8,7 +8,8 @@ As-Is findings from source review, not penetration test. CV contains PII. Threat
 | CV/logo object | IDOR, public leakage | private S3/local; candidate owner + cv/version relationship; company scope for HR; no-store PDF/JSON, PDF nosniff/sandbox | no independent malware scan; retained versions not hard delete |
 | Private rubric/evidence | candidate exposure | public-job allowlist, public application projection, privateApplication only owned HR route | every future endpoint needs projection test |
 | Company tenant | HR cross-tenant | hasCompanyAccess/ownedJob and CAS versions | audit all new operations; role prefix admin is HR, not global admin |
-| Upload/parser | polyglot/parser bomb/OCR abuse | PDF extension/type/signature +3MiB; page40/text120000/image16MP bounds; eval disabled; parsed JSON private | no CPU/memory process isolation/hard timeout or malware scan; OCR/native tools future risks |
+| Upload/parser | polyglot/parser bomb/OCR abuse | PDF bounds/eval disabled; Phase3 local isolated worker thread with timeout15s, durable lease/retry and safe errors | not OS memory sandbox/malware scan; cloud document worker not integrated |
+| Operator/CV | role escalation, unlogged PII access | separate administrator, public signup denied, explicit cv:read, reason enum and audit before bytes; no role update API | operator bootstrap local only; no immutable external audit store or production pen test |
 | Recommendation | unintended processing/data leak | explicit opt-in false, default CV requirement, public projection, deadline eligibility; Draft excluded | request reparses file, reads all jobs, lacks cache |
 | Logging | CV/credential leakage | worker logs only event + record identifier in failure handler | review API logs; no raw errors/text/tokens/phone/email |
 | AWS identity | privilege escalation/cost | FunctionURL app auth; scoped per-path object permissions and table index | no live policy scan in this task; alarms no SNS action |
@@ -24,3 +25,5 @@ Backend authorization on every resource. Candidate must own CV/application/profi
 ## Data lifecycle questions before migration
 
 Define candidate deletion, withdrawn application legal retention, CV version retention, processing output/retry retention, log retention and account export. Current template has DynamoDB TTL for session/reset/rate but not comprehensive CV retention. S3 lifetime/backups and object deletion need explicit policy. Encrypt-in-transit; S3 SSE-S3 currently. Choose KMS only with key cost/access/rotation plan. Never put secret in `infra/template.yaml` source.
+
+Phase5 audit retention90 ngày dùng expires/TTL + filter query, không API sửa/xóa; không đảm bảo storage administrator không sửa DB trực tiếp. CV support audit là access-intent trước file read, không chứng minh người dùng đã đọc hết PDF. Các thao tác HR giữ private ATS history, không trộn note vào operator audit. Transaction job guard mới cần IAM ConditionCheckItem review trước rollout; không sửa IAM trong phase này.

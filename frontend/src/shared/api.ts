@@ -1,4 +1,4 @@
-import type { Account, Application, CompanyInvite, CompanyMember, CompanyProfile, CvSelection, CvVersion, SavedCv, JobRecommendation, PersonalProfile, PublicJob } from './model'
+import type { Account, Application, CompanyInvite, CompanyMember, CompanyProfile, CvSelection, CvVersion, SavedCv, JobRecommendation, PersonalProfile, ProfessionalProfile, ProfessionalProfileResponse, PublicJob } from './model'
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message) }
@@ -24,7 +24,7 @@ export const api = {
   session: (signal?: AbortSignal) => call<Account | null>('/session', { signal }),
   login: (email: string, password: string, remember: boolean) => send<Account>('/auth/login', { email, password, remember }),
   authOptions: (signal?: AbortSignal) => call<{ demo: boolean }>('/auth/options', { signal }),
-  demoLogin: (role: Account['role']) => send<Account>('/auth/demo', { role }),
+  demoLogin: (role: 'candidate' | 'recruiter') => send<Account>('/auth/demo', { role }),
   forgotPassword: (email: string) => send<{ sent: boolean }>('/auth/forgot-password', { email }),
   resetPassword: (token: string, password: string) => send<{ reset: boolean }>('/auth/reset-password', { token, password }),
   register: (name: string, email: string, password: string) => send<Account>('/auth/register', { name, email, password }),
@@ -35,6 +35,9 @@ export const api = {
   profile: (signal?: AbortSignal) => call<PersonalProfile>('/profile', { signal }),
   updateProfile: (data: Pick<PersonalProfile, 'name' | 'phone' | 'positionTitle' | 'location' | 'desiredTitle' | 'recommendationsEnabled'>) =>
     send<PersonalProfile>('/profile', data, 'PATCH'),
+  professionalProfile: (signal?: AbortSignal) => call<ProfessionalProfileResponse>('/profile/professional', { signal }),
+  saveProfessionalProfile: (revision: number, profile: ProfessionalProfile) =>
+    send<ProfessionalProfileResponse>('/profile/professional', { revision, profile }, 'PATCH'),
   uploadProfileCv: (file: File) => {
     const form = new FormData()
     form.set('cv', file)

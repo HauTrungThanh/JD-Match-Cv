@@ -1,0 +1,68 @@
+
+> jd-match-cv@0.1.0 test
+> node --test backend/tests/*.test.mjs
+
+▶ guest browse, candidate submission, and admin ownership against the actual API
+  ✔ workflow policy enforces ownership, forward-only updates and idempotency (14.7569ms)
+  ✔ simultaneous status changes reject a stale write instead of overwriting the winner (13.226ms)
+  ✔ private assessments keep pending/manual states unscored and never leak through candidate APIs (40.4355ms)
+  ✔ concurrent submissions keep one application and its PDF (38.8773ms)
+  ✔ a rubric edit during the first submission triggers a review with the new version (22.8386ms)
+✔ guest browse, candidate submission, and admin ownership against the actual API (933.0043ms)
+✔ ATS history is private to authorized HR, append-only, one-way, and retry-idempotent (779.4078ms)
+✔ history migration is dry-run, idempotent, and has compare-and-set rollback (60.2067ms)
+✔ legacy advanced status keeps unknown history as a snapshot; ambiguous terminal and unknown statuses stay unchanged (2.1077ms)
+✔ transitions append actor, time, note once and reject reusing a request ID with different data (1.7794ms)
+✔ persisted workflow labels remain ordered and immutable (6.5993ms)
+✔ all 16 transitions preserve forward skips, same-state idempotency and no rollback (1.1473ms)
+✔ unknown or malformed statuses fail closed without coercion (0.764ms)
+✔ demo login is opt-in and limited to the demo accounts (326.9233ms)
+✔ remembered sessions persist and a reset link is consumed once (541.2599ms)
+✔ CV library API: private CRUD/default/version and immutable application pin (771.1228ms)
+✔ legacy reader does not migrate; competing version writes clean loser and retain winner (69.7878ms)
+✔ additive legacy dry-run, atomic migration, idempotence and exact rollback (61.7954ms)
+✔ DynamoDB builder uses same CAS and size/duplicate bounds; no AWS request (2.1147ms)
+✔ CV file failure cleans proven orphan; uncertain transaction retains bytes; committed timeout is recovered (482.4084ms)
+✔ CV/version lifetime limits enforced before file writes and rollback refuses changed records (99.9041ms)
+✔ absolute dates use DD/MM/YYYY and Vietnam calendar days (1.3182ms)
+✔ relative time counts calendar days, including midnight, month and year boundaries (0.9904ms)
+✔ missing and invalid inputs never become dates or unsafe UI strings (1.1297ms)
+✔ future days have a neutral label; future instants on today still belong to today (0.3254ms)
+✔ deadline includes the full Vietnam calendar day and normalizes ISO offsets (0.7245ms)
+✔ every sample job has independent valid dates with a deadline on or after publication (3.7982ms)
+✔ JD draft stays private; ownership, review, CAS, publish replay and date stability (708.2214ms)
+✔ concurrent draft edits and publish/create transaction never publish a stale edit or duplicate job (162.0533ms)
+✔ application and recommendation endpoints enforce the same Vietnam deadline policy (617.2057ms)
+✔ deadline includes the final millisecond of the Vietnam day for dates and ISO offsets (6.2026ms)
+✔ legacy missing deadlines stay open; malformed dates and clocks fail closed (1.6297ms)
+✔ job lifecycle is versioned, tenant scoped, terminal, and application keeps public JD snapshot (769.0213ms)
+✔ closing a previously locked job races safely with submission and cleans uncommitted upload (303.5083ms)
+✔ publication dates persist through API and seeds; deadlines validate on the server (342.5749ms)
+✔ default local server starts a separate worker and completes an uploaded synthetic CV (1882.3996ms)
+✔ upload atomically queues real Pending task; status is private and file usable before processing (288.2625ms)
+✔ producer database conflict rolls back CV and task together and removes proven unused files (126.8917ms)
+✔ durable task dedupe, concurrent claim, stale fencing, backoff and bounded dead letter (132.7492ms)
+✔ completion is atomic with domain changes and duplicate delivery cannot rewrite result (43.2612ms)
+✔ actual isolated CV/JD parser completes API tasks; pending draft cannot edit/publish; immutable source retained (597.0163ms)
+✔ persisted queue survives worker crash and DB reopen; stale output cannot replace recovered result (228.9844ms)
+✔ worker timeout, transient output failure, missing source and exhausted leases recover with bounds (211.8588ms)
+✔ completion response lost after commit is recovered, and paged reconciliation advances without loading full queue (302.2316ms)
+✔ professional profile API is candidate-only, bounded, revision-safe, and preserves CV data (440.5025ms)
+✔ professional profile competing first writes use conditional create (96.1171ms)
+✔ backend rubric scores and counts match the former UI formula across all evidence states (2.9852ms)
+✔ pending and manual extraction never become numerical screening scores (1.3498ms)
+✔ invalid criteria, evidence and version drift require manual review instead of NaN or invented zero (12.0785ms)
+✔ versioned catalog resolves aliases, boundaries and ambiguity without engine edits (6.0866ms)
+✔ structured documents preserve separate required/preferred skills and exact evidence (7.0902ms)
+✔ Vietnamese and English structured text retain exact evidence and unknown != zero (26.525ms)
+✔ PDF pipeline really extracts synthetic text; unreadable/low text preserves manual state (131.8155ms)
+✔ JD fields are suggestions with evidence, never a publication decision or internal rubric (1.0676ms)
+✔ real Vietnamese PDF Unicode extraction and page bound before extraction (16.9432ms)
+ℹ tests 55
+ℹ suites 0
+ℹ pass 55
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5467.9326

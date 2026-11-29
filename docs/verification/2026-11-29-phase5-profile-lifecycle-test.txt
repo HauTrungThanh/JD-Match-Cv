@@ -1,0 +1,12 @@
+✔ job lifecycle is versioned, tenant scoped, terminal, and application keeps public JD snapshot (358.8727ms)
+✔ closing a previously locked job races safely with submission and cleans uncommitted upload (276.4788ms)
+✔ professional profile API is candidate-only, bounded, revision-safe, and preserves CV data (212.8352ms)
+✔ professional profile competing first writes use conditional create (63.0611ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 737.6106

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-29 — Phase 5 / phase-5-ats-history
+
+- Base Phase3 `b5744c8b`; không merge main/deploy. Push state/ref tại PROGRESS.
+- P40: trạng thái application có append-only `statusHistory` cùng transaction CAS; ghi actor, thời gian, ghi chú private HR và request ID để retry không nhân đôi.
+- API HR trả history trong tenant scope; candidate/public projection không nhận note hoặc history. UI HR thêm ghi chú và timeline, quy trình vẫn một chiều.
+- Legacy planner dry-run/rollback; không bịa thời gian/actor, giữ terminal `Đã kết thúc` mơ hồ không đổi và đánh dấu cần xem xét.
+- P30–P33 fit score/ranking deferred theo ADR0010; AWS/IaC/deploy không đổi.
+- P41: candidate-only structured professional profile, bounds/CAS và dữ liệu tự khai tách PDF. Form responsive dưới hồ sơ/CV, không bật recommendation.
+- P42: CAS close/archive, derived Expired, application giữ public JD snapshot; job transaction guard khi rubric đã khóa; HR giữ company management sau archive.
+- P50: Administrator role/bootstrap local riêng; metadata/error/audit UI có pagination, default không đọc CV. Quyền CV tách riêng và audit durable trước trả bytes. SQLite/DynamoDB page adapters; no new service/index/dependency.
+- Final57 tests/types/build và manual browser candidate/HR/operator đạt; package/source checks xem Phase5 report. Lint chưa cấu hình, không claim cloud hoặc model quality.
+
 ## Unreleased — Phase 3 / phase-3-processing-foundation
 
 - Base Phase2 `ac30040`, đã push/verified. Không merge main.

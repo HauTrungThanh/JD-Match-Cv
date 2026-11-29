@@ -1,4 +1,4 @@
-export type Account = { id: string; name: string; email: string; role: 'candidate' | 'recruiter' }
+export type Account = { id: string; name: string; email: string; role: 'candidate' | 'recruiter' | 'administrator' }
 export type PersonalProfile = Account & {
   phone: string
   positionTitle: string
@@ -7,6 +7,16 @@ export type PersonalProfile = Account & {
   recommendationsEnabled: boolean
   cv: { fileName: string; uploadedAt: string } | null
 }
+export type ProfessionalProfile = {
+  skills: string[]
+  experience: { title: string; company: string; startDate: string; endDate: string; description: string }[]
+  education: { institution: string; degree: string; field: string; graduationYear: string }[]
+  certifications: string[]
+  projects: { name: string; description: string }[]
+  languages: { name: string; proficiency: string }[]
+  preferences: { titles: string[]; locations: string[]; workModes: string[] }
+}
+export type ProfessionalProfileResponse = { revision: number; profile: ProfessionalProfile }
 export type JobRecommendation = { job: PublicJob; score: number; matchedTerms: string[] }
 export type CvVersion = { id: string; cvId: string; number: number; fileName: string; uploadedAt: string | null;
   processingState: 'Unprocessed' | 'Pending' | 'Processing' | 'Completed' | 'Failed'; parserVersion: string | null;
@@ -43,7 +53,8 @@ export type PublicJob = {
 }
 
 export type Criterion = { id: string; label: string; weight: number; required: boolean }
-export type Job = PublicJob & { criteria: Criterion[]; criteriaLocked: boolean; criteriaVersion: number; state?: string; jdVersion?: number }
+export type Job = PublicJob & { criteria: Criterion[]; criteriaLocked: boolean; criteriaVersion: number; state?: string;
+  effectiveState?: 'Published' | 'Expired' | 'Closed' | 'Archived' | 'Unknown'; lifecycleVersion?: number; jdVersion?: number }
 export type NewJob = Omit<PublicJob, 'id' | 'company' | 'publishedAt' | 'applicationDeadline' | 'applicationAvailability'> & {
   company: string; applicationDeadline?: string; criteria: Omit<Criterion, 'id'>[]; confirmed: boolean
 }
@@ -69,12 +80,27 @@ export type Application = {
   status: ApplicationStatus
   cvId?: string
   cvVersionId?: string
+  jobSnapshot?: PublicJob
+}
+
+export type ApplicationStatusEvent = {
+  eventType: 'status-transition' | 'legacy-snapshot'
+  previousStatus: ApplicationStatus | null
+  newStatus: ApplicationStatus
+  changedBy: string | null
+  changedByName: string | null
+  changedByRole: 'candidate' | 'recruiter' | null
+  changedAt: string | null
+  note: string | null
+  requestId: string | null
 }
 
 export type PrivateApplication = Application & {
   assessment: import('../../../backend/matching/rubric.mjs').RubricAssessment
   evidence: Evidence; manualReview: boolean; hasCv: boolean; criteriaVersion: number
   reviewState?: 'pending' | 'completed' | 'manual'
+  statusHistoryVersion: number; statusHistoryComplete: boolean; statusHistoryNeedsReview: boolean
+  statusHistory: ApplicationStatusEvent[]
 }
 
 export function errorText(error: unknown) {

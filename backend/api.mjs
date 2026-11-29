@@ -8,11 +8,14 @@ import { applicationStatuses, applicationTransition } from '../shared/applicatio
 import { applicationAvailabilityMessage, jobApplicationAvailability } from '../shared/job-eligibility.mjs'
 import { reviewPdf } from './matching/score.mjs'
 import { evaluateApplication } from './matching/rubric.mjs'
+import { appendStatusTransition, applicationHistoryVersion, initialApplicationHistory, publicStatusHistory, validStatusRequestId } from './applications/history.mjs'
 import { acceptCompanyInvite, claimCompany, CompanyError, companyIdForName, getCompanyInvite, hasCompanyAccess, inviteCompanyHr, listCompanyMembers, listCompanies, readCompanyLogo, saveCompanyLogo, saveCompanyProfile, seedCompanyProfiles } from './companies.mjs'
-import { getPersonalProfile, ProfileError, readCandidateCv, recommendJobs, saveCandidateCv, updatePersonalProfile } from './profile.mjs'
+import { getPersonalProfile, getProfessionalProfile, ProfileError, readCandidateCv, recommendJobs, saveCandidateCv, saveProfessionalProfile, updatePersonalProfile } from './profile.mjs'
 import { changeCv, DocumentError, listCvs, listCvVersions, readCvFile, readParsedCv, resolveCvVersion, uploadCv } from './documents/cvs.mjs'
 import { createJobDraft, getJobDraft, listJobDrafts, publishJobDraft, saveJobDraft } from './documents/job-drafts.mjs'
 import { taskKey, taskProjection } from './processing/tasks.mjs'
+import { jobLifecycle, transitionJob } from './jobs/lifecycle.mjs'
+import { administratorAccess, administratorCv, administratorPage } from './administrator.mjs'
 
 export const maxPdfBytes = 3 * 1024 * 1024
 export const maxBodyBytes = maxPdfBytes + 32 * 1024
@@ -61,22 +64,23 @@ function publicAccount({ id, name, email, role }) {
 
 function privateJob(job, locked = job.criteriaLocked ?? false) {
   return { ...publicJob(job), criteria: job.criteria, criteriaLocked: locked, criteriaVersion: job.criteriaVersion ?? 1,
-    state: job.state ?? 'Published', jdVersion: job.jdVersion ?? 1 }
+    state: job.state ?? 'Published', effectiveState: jobLifecycle(job), lifecycleVersion: job.lifecycleVersion ?? 1, jdVersion: job.jdVersion ?? 1 }
 }
 
 async function hasLockedCriteria(store, job) {
   return job.criteriaLocked === true || (await store.list('job:' + job.id)).length > 0
 }
 
-function publicApplication({ id, jobId, candidateId, candidateName, fileName, submittedAt, status, cvId, cvVersionId }) {
-  return { id, jobId, candidateId, candidateName, fileName, submittedAt, status, ...(cvId ? { cvId, cvVersionId } : {}) }
+function publicApplication({ id, jobId, candidateId, candidateName, fileName, submittedAt, status, cvId, cvVersionId, jobSnapshot }) {
+  return { id, jobId, candidateId, candidateName, fileName, submittedAt, status, ...(cvId ? { cvId, cvVersionId } : {}),
+    ...(jobSnapshot ? { jobSnapshot: publicJob(jobSnapshot) } : {}) }
 }
 
 function privateApplication(application, job) {
   return { ...publicApplication(application), hasCv: true, criteriaVersion: application.criteriaVersion ?? 1,
     reviewState: application.reviewState ?? (application.review?.manualReview ? 'manual' : 'completed'),
     manualReview: application.review?.manualReview === true, evidence: application.review?.evidence ?? {},
-    assessment: evaluateApplication(job, application) }
+    assessment: evaluateApplication(job, application), ...publicStatusHistory(application) }
 }
 
 function json(value, status = 200, headers = {}) {
@@ -190,6 +194,20 @@ export async function bootstrapDemoCandidate(store, { email, password }) {
   return account
 }
 
+export async function bootstrapAdministrator(store, { email, password, allowCvRead = false }) {
+  const address = emailAddress(email)
+  const existing = await store.get('user:' + address)
+  if (existing) {
+    if (existing.role !== 'administrator') throw new Error('Operator email already belongs to another role')
+    return existing
+  }
+  const account = { id: randomUUID(), email: address, name: 'Quản trị hệ thống', role: 'administrator',
+    permissions: allowCvRead === true ? ['cv:read'] : [], salt: randomBytes(16).toString('hex') }
+  account.verifier = await passwordHash(passwordText(password, 12), account.salt)
+  if (!await store.create('user:' + address, account)) throw new Error('Operator account was created concurrently; retry without changing permissions')
+  return account
+}
+
 async function requestReset(store, email, url, sendPasswordReset) {
   const account = await store.get('user:' + email)
   if (!account) return
@@ -217,7 +235,7 @@ async function resetPassword(store, token, password) {
   const accountKey = 'user:' + reset.email
   const account = await store.get(accountKey)
   if (account?.id !== reset.accountId || account.credentialVersion !== reset.credentialVersion) fail(400, invalid)
-  const nextPassword = passwordText(password, account.role === 'recruiter' ? 12 : 8)
+  const nextPassword = passwordText(password, account.role === 'candidate' ? 8 : 12)
   const salt = randomBytes(16).toString('hex')
   const verifier = await passwordHash(nextPassword, salt)
   if (reset.expires <= now()) fail(400, invalid)
@@ -368,12 +386,16 @@ async function createApplication(store, request, account, deferReview = false) {
   const bytes = Buffer.from(await pdf.arrayBuffer())
   if (bytes.subarray(0, 5).toString('ascii') !== '%PDF-') fail(400, 'Nội dung tệp không đúng định dạng PDF.')
   const fileKey = randomUUID() + '.pdf'
+  const submittedAt = new Date().toISOString()
   const application = {
     id, jobId, candidateId: account.id, candidateName: account.name,
     ...(pinned ? { schemaVersion: 2, cvId: pinned.cv.id, cvVersionId: pinned.version.id } : {}),
     fileName: pdf.name.replace(/[\u0000-\u001f\u007f/\\]/g, '_').slice(-160),
-    fileKey, submittedAt: new Date().toISOString(), status: applicationStatuses[0],
+    fileKey, submittedAt, status: applicationStatuses[0],
+    statusHistoryVersion: applicationHistoryVersion, statusHistoryComplete: true, statusHistoryNeedsReview: false,
+    statusHistory: [],
   }
+  application.statusHistory = initialApplicationHistory(application, account)
   const indexes = { scope: jobKey, secondary: 'candidate:' + account.id }
   try {
     await store.putFile(fileKey, bytes)
@@ -387,12 +409,15 @@ async function createApplication(store, request, account, deferReview = false) {
         review = deferReview ? { manualReview: true, evidence: {} } : await reviewPdf(bytes, job.criteria)
         reviewedVersion = version
       }
-      const scored = { ...application, review, criteriaVersion: version,
+      const scored = { ...application, review, criteriaVersion: version, jobSnapshot: publicJob(job),
         ...(deferReview ? { reviewState: 'pending', criteriaSnapshot: job.criteria } : {}) }
       // Extraction may finish after midnight; decide eligibility again immediately before saving.
       assertAccepting()
       // The first successful submission seals the exact rubric used to review its CV.
-      const saved = job.criteriaLocked ? await store.create(recordKey, scored, indexes) :
+      const saved = job.criteriaLocked ? await store.transact([
+        { type: 'create', key: recordKey, value: scored, indexes },
+        { type: 'check', key: jobKey, expected: job },
+      ]) :
         await store.createAndUpdate(recordKey, scored, indexes, {
           key: jobKey, expected: job, value: { ...job, criteriaLocked: true },
         })
@@ -499,6 +524,18 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
         if (!account) fail(409, 'Không thể tạo tài khoản với email này.')
         return await openSession(store, account, request, url, { status: 201 })
       }
+      if (path.startsWith('/api/administrator/')) {
+        const account = await sessionAccount(store, request, url)
+        if (!account) fail(401, 'Vui lòng đăng nhập để tiếp tục.')
+        administratorAccess(account)
+        await throttle(store, 'administrator', account.id, 60)
+        if (path === '/api/administrator/access' && method === 'GET') return json(administratorAccess(account))
+        if (path === '/api/administrator/processing' && method === 'GET') return json(await administratorPage(store, account, url, 'processing'))
+        if (path === '/api/administrator/audit' && method === 'GET') return json(await administratorPage(store, account, url, 'audit'))
+        const cv = /^\/api\/administrator\/cv-versions\/([a-f0-9-]{32,64})\/file$/.exec(path)
+        if (cv && method === 'POST') return await administratorCv(store, account, cv[1], await jsonBody(request))
+        fail(404, 'Không tìm thấy chức năng quản trị này.')
+      }
       if (path.startsWith('/api/processing-tasks/')) {
         const account = await sessionAccount(store, request, url)
         if (!account) fail(401, 'Vui lòng đăng nhập để tiếp tục.')
@@ -528,9 +565,14 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
         if (parsed && method === 'GET') return json(await readParsedCv(store, account, parsed[1], parsed[2]))
         fail(404, 'Không tìm thấy chức năng CV này.')
       }
-      if (path === '/api/profile' || path === '/api/profile/cv' || path === '/api/profile/recommendations' || path === '/api/company-invites/accept') {
+      if (path === '/api/profile' || path === '/api/profile/cv' || path === '/api/profile/recommendations' || path === '/api/profile/professional' || path === '/api/company-invites/accept') {
         const account = await sessionAccount(store, request, url)
         if (!account) fail(401, 'Vui lòng đăng nhập để tiếp tục.')
+        if (path === '/api/profile/professional' && method === 'GET') return json(await getProfessionalProfile(store, account))
+        if (path === '/api/profile/professional' && method === 'PATCH') {
+          await throttle(store, 'professional-profile', account.id, 30)
+          return json(await saveProfessionalProfile(store, await jsonBody(request), account))
+        }
         if (path === '/api/profile' && method === 'GET') return json(await getPersonalProfile(store, account))
         if (path === '/api/profile' && method === 'PATCH') {
           await throttle(store, 'profile-update', account.id, 30)
@@ -642,6 +684,12 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
             const job = await ownedJob(store, criteria[1], account)
             return json(await editCriteria(store, job, await jsonBody(request)))
           }
+          const lifecycle = /^\/api\/admin\/jobs\/([a-z0-9-]+)\/lifecycle$/.exec(path)
+          if (lifecycle && method === 'PATCH') {
+            await throttle(store, 'job-lifecycle', account.id, 30)
+            const job = await ownedJob(store, lifecycle[1], account)
+            return json(privateJob(await transitionJob(store, job, await jsonBody(request), account)))
+          }
           const applications = /^\/api\/admin\/jobs\/([a-z0-9-]+)\/applications$/.exec(path)
           if (applications && method === 'GET') {
             const job = await ownedJob(store, applications[1], account)
@@ -657,14 +705,43 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
           const detail = /^\/api\/admin\/applications\/([a-f0-9]{64})(\/cv)?$/.exec(path)
           if (detail && method === 'PATCH' && !detail[2]) {
             const { application, job } = await ownedApplication(store, detail[1], account)
-            const { status } = await jsonBody(request)
+            const data = await jsonBody(request)
+            const { status } = data
+            if (data.note !== undefined && typeof data.note !== 'string') fail(400, 'Ghi chú trạng thái không hợp lệ.')
+            const noteText = typeof data.note === 'string' ? data.note.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim() : ''
+            if (noteText.length > 500) fail(400, 'Ghi chú trạng thái tối đa 500 ký tự.')
+            const note = noteText || null
+            if (data.requestId !== undefined && !validStatusRequestId(data.requestId)) fail(400, 'Mã yêu cầu chuyển trạng thái không hợp lệ.')
+            const replay = data.requestId && application.statusHistory?.find((event) => event.requestId === data.requestId)
+            if (replay) {
+              if (replay.newStatus !== status || replay.changedBy !== account.id || replay.note !== note) fail(409, 'Mã yêu cầu này đã dùng cho một nội dung khác.')
+              return json(privateApplication(application, job))
+            }
             const transition = applicationTransition(application.status, status)
             if (transition === 'invalid-target') fail(400, 'Trạng thái không hợp lệ.')
             if (transition === 'invalid-current') fail(409, 'Trạng thái hồ sơ chưa được hỗ trợ. Tải lại hoặc liên hệ người quản trị.')
             if (transition === 'backward') fail(409, 'Không thể lùi trạng thái tuyển dụng về bước trước.')
-            if (transition === 'unchanged') return json(privateApplication(application, job))
-            const next = { ...application, status }
+            if (transition === 'unchanged') {
+              const sameRequest = data.requestId && application.statusHistory?.some((event) => event.requestId === data.requestId)
+              const sameLastEvent = application.statusHistory?.at(-1)?.newStatus === status &&
+                application.statusHistory.at(-1)?.changedBy === account.id && application.statusHistory.at(-1)?.note === note
+              if (note && !sameRequest && !sameLastEvent) fail(409, 'Ghi chú chỉ được lưu khi chuyển trạng thái.')
+              return json(privateApplication(application, job))
+            }
+            const requestId = data.requestId ?? randomUUID()
+            let history
+            try { history = appendStatusTransition(application, account, status, note, requestId) }
+            catch { fail(409, 'Lịch sử trạng thái cần được kiểm tra trước khi tiếp tục.') }
+            const next = { ...application, status, statusHistoryVersion: applicationHistoryVersion,
+              statusHistoryComplete: history.complete, statusHistoryNeedsReview: history.needsReview,
+              statusHistory: history.history }
             if (!await store.update('application:' + application.id, next, application)) {
+              const latest = await store.get('application:' + application.id)
+              const last = latest?.statusHistory?.at(-1)
+              if (latest?.status === status && (last?.requestId === requestId ||
+                  last?.changedBy === account.id && last?.newStatus === status && last?.note === note)) {
+                return json(privateApplication(latest, job))
+              }
               fail(409, 'Trạng thái hồ sơ vừa được cập nhật. Tải lại rồi thử lại.')
             }
             return json(privateApplication(next, job))

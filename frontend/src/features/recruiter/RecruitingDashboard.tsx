@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { JobLifecycleControl } from './JobLifecycleControl'
 import {
   AlertCircle, ArrowDown, ArrowLeft, ArrowUp, BriefcaseBusiness, Check,
   ChevronDown, ChevronRight, CircleHelp, FileSearch, FileText, ListChecks, MapPin, Plus, Search,
@@ -181,6 +182,28 @@ function incomingCandidate(application: PrivateApplication): Candidate {
   }
 }
 
+function statusHistoryDate(value: string | null) {
+  if (!value || !Number.isFinite(Date.parse(value))) return 'Thời điểm cũ chưa được lưu'
+  return new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(value))
+}
+
+function ApplicationHistory({ application }: { application: PrivateApplication }) {
+  return <section className="application-history-section" aria-label="Lịch sử trạng thái dành cho HR">
+    <h3>Lịch sử trạng thái</h3>
+    {application.statusHistoryNeedsReview && <p className="history-notice">Dữ liệu cũ chỉ giữ mốc trạng thái hiện tại; không có đủ lịch sử để xác nhận các bước trước.</p>}
+    {application.statusHistory.length ? <ol className="application-history">
+      {application.statusHistory.map((event, index) => <li key={`${event.requestId ?? event.eventType}-${index}`}>
+        <span className="history-marker" aria-hidden="true" />
+        <div><strong>{event.eventType === 'legacy-snapshot' ? `Trạng thái đã lưu: ${event.newStatus}` : event.newStatus}</strong>
+          <small>{event.changedByRole === 'candidate' ? 'Ứng viên' : event.changedByRole === 'recruiter' ? `HR · ${event.changedByName ?? 'tài khoản tuyển dụng'}` : 'Tác giả chưa xác định'}
+            {' · '}{statusHistoryDate(event.changedAt)}</small>
+          {event.note && <p>Ghi chú nội bộ: {event.note}</p>}
+        </div>
+      </li>)}
+    </ol> : <p className="history-notice">Tin chưa có dữ liệu lịch sử trạng thái.</p>}
+  </section>
+}
+
 export default function RecruitingDashboard({ account, onPublished, onSignOut }: {
   account: Account
   onPublished: (job: Job) => void
@@ -199,6 +222,7 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
   const [query, setQuery] = useState('')
   const [ascending, setAscending] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [statusNote, setStatusNote] = useState('')
   const [statusError, setStatusError] = useState('')
   const criteriaDialog = useRef<HTMLDialogElement>(null)
   const detailPanel = useRef<HTMLElement>(null)
@@ -253,8 +277,9 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
     setStatusError('')
     setSavingStatus(true)
     try {
-      const next = await adminApi.updateStatus(id, status)
+      const next = await adminApi.updateStatus(id, status, statusNote.trim())
       setLoaded((current) => current ? { ...current, items: current.items.map((item) => item.id === id ? next : item) } : current)
+      setStatusNote('')
     } catch (error) {
       setStatusError(errorText(error))
     } finally {
@@ -264,6 +289,7 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
 
   function showCandidate(candidateId: string) {
     setStatusError('')
+    setStatusNote('')
     setSelectedId(candidateId)
     if (window.matchMedia('(max-width: 1080px)').matches) {
       requestAnimationFrame(() => {
@@ -288,6 +314,7 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
     setQuery('')
     setAscending(false)
     setSelectedId(null)
+    setStatusNote('')
   }
 
   function changeFilter(nextFilter: Filter) {
@@ -360,6 +387,9 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
             </div>
           </header>
 
+          <JobLifecycleControl key={job.id} job={job} onUpdated={(next) => {
+            setAvailableJobs((current) => current.map((entry) => entry.id === next.id ? next : entry))
+          }} />
           <div className="ranking-layout">
             <section className="panel ranking-panel" aria-labelledby="ranking-title">
               <div className="panel-heading">
@@ -453,6 +483,12 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
                     <ApplicationStatusStepper value={selectedApplication.status} disabled={savingStatus}
                       onChange={(status) => updateStatus(selectedApplication.id, status)} />
                   </div>
+                  <label className="form-field status-note-field">Ghi chú nội bộ · chỉ HR xem
+                    <textarea rows={3} maxLength={500} value={statusNote} disabled={savingStatus}
+                      onChange={(event) => setStatusNote(event.target.value)} placeholder="Ghi chú cho lần chuyển trạng thái tiếp theo (tùy chọn)." />
+                    <small>{statusNote.length}/500 ký tự</small>
+                  </label>
+                  <ApplicationHistory application={selectedApplication} />
                   <p className="application-feedback" aria-live="polite">
                     {statusError || `Ứng viên thấy trạng thái: ${selectedApplication.status}.`}
                   </p>

@@ -1,0 +1,15 @@
+Command: node --test backend/tests/application-history.test.mjs backend/tests/application-history-api.test.mjs
+Scope: synthetic local ATS history cases only; no AWS calls.
+
+✔ ATS history is private to authorized HR, append-only, one-way, and retry-idempotent
+✔ history migration is dry-run, idempotent, and has compare-and-set rollback
+✔ legacy advanced status keeps unknown history as a snapshot; ambiguous terminal and unknown statuses stay unchanged
+✔ transitions append actor, time, note once and reject reusing a request ID with different data
+
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+
+The full suite was not run for Phase5. No browser E2E/accessibility audit was run.

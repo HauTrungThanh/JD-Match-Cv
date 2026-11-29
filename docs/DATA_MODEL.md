@@ -12,13 +12,20 @@ SQLite: `records(key PRIMARY KEY, scope, secondary, value JSON string, expires)`
 | `rate:<hash>` | limit/counter/expiry (AWS) | Throttle; local dùng bảng rate_limits |
 | `company:<hash normalized name>` | ownerId, memberIds/memberEmails, logo, profileVersion, industry/description/size/address/website | scope companies; company membership ở server; tên là định danh hiện tại, rename cần thiết kế migration |
 | `company-invite:<token hash>` | companyId, inviterId, email, expiresAt | TTL 7ngày, email phải khớp, nhận xong xóa |
-| `job:<id>` | ownerId, company, public fields, criteria, criteriaVersion/Locked, dates | scope jobs; unique generated id; chưa lifecycle Draft/Closed |
-| `application:<hash(candidateId/jobId)>` | candidateId/jobId, fileKey/name, submittedAt, status, review, criteriaVersion; snapshot/pending khi async | scope `job:<id>`; secondary `candidate:<id>`; unique candidate+job; CAS khi đổi status |
-| `candidate-profile:<id>` | accountId, resume compatibility pointer, defaultCvId, schemaVersion2, cvCount, updatedAt | scope candidate-profiles; default CV pointer; legacy single CV reader không ghi |
+| `job:<id>` | ownerId, company, public fields, criteria, criteriaVersion/Locked, dates, state, lifecycleVersion, lifecycleChangedAt/By | scope jobs; legacy missing state=Published; Closed/Archived terminal; Expired derived |
+| `application:<hash(candidateId/jobId)>` | candidateId/jobId, fileKey/name, submittedAt, status, review, criteriaVersion; `statusHistoryVersion`, `statusHistory[]`, completeness/review flags | scope `job:<id>`; secondary `candidate:<id>`; unique candidate+job; status/history cùng một CAS write |
+| `candidate-profile:<id>` | accountId, resume compatibility pointer, defaultCvId, schemaVersion2, cvCount, updatedAt, professionalProfile, professionalProfileRevision | scope candidate-profiles; owner-only structured fields CAS additive; legacy single CV reader không ghi |
+| `audit:<UTC time>:<uuid>` | actorId/Role, action, resourceType/Id, reason enum, at, expiresAt | scope audit-events; append-only API; TTL90 ngày + query filtering, không raw PII/source/notes |
 
 Files local ở uploads; AWS `cv/` và `logos/`, private. Dates public ISO 8601 hoặc null, formatter VN. Deadline nhập YYYY-MM-DD được chuẩn hóa cuối ngày Asia/Ho_Chi_Minh. Không đổi publishedAt khi chỉnh rubric. F01 không thay field/key/index/schema nào.
 
-Phase1/F02–F03 không đổi persistence schema. Public applicationAvailability và HR assessment là derived response fields, không ghi đè dates/review/application records. Assessment ghi algorithmVersion/criteriaVersion ở response; persistence MatchingResult/Run còn thuộc Phase4.
+Phase1/F02–F03 không đổi persistence schema. Public applicationAvailability và HR assessment là derived response fields, không ghi đè dates/review/application records. Assessment ghi algorithmVersion/criteriaVersion ở response.
+
+P40 bổ sung `statusHistoryVersion=1` và tối đa 8 event trong cùng application record. Event gồm `eventType`, `previousStatus`, `newStatus`, `changedBy`, `changedByName`, `changedByRole`, `changedAt`, `note` (tối đa500 ký tự) và `requestId`. Event tạo cùng application lúc nộp; transition/history cập nhật atomic qua CAS. Ghi chú và history chỉ trả private HR API; candidate projection chỉ trả trạng thái hiện tại. Không thêm table/GSI. Legacy history dry-run plan có inverse CAS rollback; trạng thái kết thúc mơ hồ không bị sửa, snapshot thiếu dữ liệu được đánh dấu incomplete/needs-review; không backfill database thật/cloud.
+
+P41 structured profile gồm skills[], experience[{title,company,startDate,endDate,description}], education[{institution,degree,field,graduationYear}], certifications[], projects[{name,description}], languages[{name,proficiency}], preferences{titles[],locations[],workModes[]}. Không tự suy diễn dữ liệu thiếu, không ghi đè resume/CV versions. P42 application mới pin jobSnapshot public-only cùng transaction, không backfill snapshot lịch sử cho legacy. Lifecycle CAS giữ publishedAt và criteria.
+
+Role administrator thêm vào user record, permissions[] mặc định rỗng; cv:read là quyền tách riêng do local bootstrap cấp lúc tạo. Không có public role creation/elevation. Audit scope query có page adapter SQLite/DynamoDB, không scan hoặc thêm GSI. Cloud IAM ConditionCheckItem/TTL delivery chưa xác minh; task này không gọi AWS.
 
 ## Logical ERD — As-Is
 
@@ -53,7 +60,7 @@ Danh sách dưới là mô hình logic đích; CV/CVVersion/ParsedDocument và D
 | ParsedDocument | versionId + parserVersion; owner/tenant inherited | Status, normalized fields, unknown reasons, warnings/evidence; raw text lớn ở private object store |
 | Job + ParsedJD | jobId + jdVersion, companyId, state, confirmedBy/At | Draft riêng private; public list chỉ Published và eligible; version không tự đổi ngày đăng |
 | ProcessingTask | taskId; idempotency key inputHash+version+taskType | State/attempts/lease/nextAttempt/errorCode; lookup owner+type, backlog; raw lỗi không lộ PII |
-| MatchingResult / Run | cvVersionId+jdVersion+algorithmVersion+configHash | HR job rank hoặc candidate-owned public results; consent và source snapshot; stable tie breaker |
+| MatchingResult / Run | cvVersionId+jdVersion+algorithmVersion+configHash | Historical proposed shape only; fit-score/rank implementation deferred by ADR0010 |
 | SkillTaxonomy | catalogVersion + canonicalSkillId | Alias/category/ngôn ngữ; engine không hardcode catalog |
 | StatusHistory / Audit | eventId, resourceId, actorId, occurredAt | Append-only per application/resource; atomic with status update; note private, access scoped |
 | Conversation / Message | conversationId, participants, tenant/application | Chỉ participants; cursor theo thời gian, dedupe send |

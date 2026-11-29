@@ -1,0 +1,94 @@
+
+> jd-match-cv@0.1.0 test
+> node --test backend/tests/*.test.mjs
+
+▶ guest browse, candidate submission, and admin ownership against the actual API
+  ✔ workflow policy enforces ownership, forward-only updates and idempotency (12.8594ms)
+  ✖ simultaneous status changes reject a stale write instead of overwriting the winner (5.5791ms)
+  ✔ private assessments keep pending/manual states unscored and never leak through candidate APIs (32.7694ms)
+  ✔ concurrent submissions keep one application and its PDF (31.2748ms)
+  ✔ a rubric edit during the first submission triggers a review with the new version (26.5819ms)
+✖ guest browse, candidate submission, and admin ownership against the actual API (715.4866ms)
+✔ ATS history is private to authorized HR, append-only, one-way, and retry-idempotent (566.3312ms)
+✔ history migration is dry-run, idempotent, and has compare-and-set rollback (40.4233ms)
+✔ legacy advanced status keeps unknown history as a snapshot; ambiguous terminal and unknown statuses stay unchanged (0.4948ms)
+✔ transitions append actor, time, note once and reject reusing a request ID with different data (1.0258ms)
+✔ persisted workflow labels remain ordered and immutable (2.0614ms)
+✔ all 16 transitions preserve forward skips, same-state idempotency and no rollback (0.5254ms)
+✔ unknown or malformed statuses fail closed without coercion (0.3322ms)
+✔ demo login is opt-in and limited to the demo accounts (236.7708ms)
+✔ remembered sessions persist and a reset link is consumed once (467.7535ms)
+✔ CV library API: private CRUD/default/version and immutable application pin (583.3567ms)
+✔ legacy reader does not migrate; competing version writes clean loser and retain winner (65.2563ms)
+✔ additive legacy dry-run, atomic migration, idempotence and exact rollback (35.5575ms)
+✔ DynamoDB builder uses same CAS and size/duplicate bounds; no AWS request (1.4331ms)
+✔ CV file failure cleans proven orphan; uncertain transaction retains bytes; committed timeout is recovered (349.0965ms)
+✔ CV/version lifetime limits enforced before file writes and rollback refuses changed records (87.3318ms)
+✔ absolute dates use DD/MM/YYYY and Vietnam calendar days (1.5183ms)
+✔ relative time counts calendar days, including midnight, month and year boundaries (0.4894ms)
+✔ missing and invalid inputs never become dates or unsafe UI strings (0.7025ms)
+✔ future days have a neutral label; future instants on today still belong to today (0.3245ms)
+✔ deadline includes the full Vietnam calendar day and normalizes ISO offsets (0.2834ms)
+✔ every sample job has independent valid dates with a deadline on or after publication (2.4372ms)
+✔ JD draft stays private; ownership, review, CAS, publish replay and date stability (647.4641ms)
+✔ concurrent draft edits and publish/create transaction never publish a stale edit or duplicate job (147.031ms)
+✔ application and recommendation endpoints enforce the same Vietnam deadline policy (504.5308ms)
+✔ deadline includes the final millisecond of the Vietnam day for dates and ISO offsets (5.5012ms)
+✔ legacy missing deadlines stay open; malformed dates and clocks fail closed (0.6034ms)
+✔ job lifecycle is versioned, tenant scoped, terminal, and application keeps public JD snapshot (636.3915ms)
+✔ closing a previously locked job races safely with submission and cleans uncommitted upload (298.4009ms)
+✔ publication dates persist through API and seeds; deadlines validate on the server (292.0725ms)
+✔ default local server starts a separate worker and completes an uploaded synthetic CV (1694.4538ms)
+✔ upload atomically queues real Pending task; status is private and file usable before processing (187.5709ms)
+✔ producer database conflict rolls back CV and task together and removes proven unused files (60.9302ms)
+✔ durable task dedupe, concurrent claim, stale fencing, backoff and bounded dead letter (124.85ms)
+✔ completion is atomic with domain changes and duplicate delivery cannot rewrite result (81.809ms)
+✔ actual isolated CV/JD parser completes API tasks; pending draft cannot edit/publish; immutable source retained (536.3286ms)
+✔ persisted queue survives worker crash and DB reopen; stale output cannot replace recovered result (221.6925ms)
+✔ worker timeout, transient output failure, missing source and exhausted leases recover with bounds (209.1689ms)
+✔ completion response lost after commit is recovered, and paged reconciliation advances without loading full queue (266.5895ms)
+✔ professional profile API is candidate-only, bounded, revision-safe, and preserves CV data (394.2831ms)
+✔ professional profile competing first writes use conditional create (89.9855ms)
+✔ backend rubric scores and counts match the former UI formula across all evidence states (1.4151ms)
+✔ pending and manual extraction never become numerical screening scores (0.8224ms)
+✔ invalid criteria, evidence and version drift require manual review instead of NaN or invented zero (16.0455ms)
+✔ versioned catalog resolves aliases, boundaries and ambiguity without engine edits (3.6808ms)
+✔ structured documents preserve separate required/preferred skills and exact evidence (16.6796ms)
+✔ Vietnamese and English structured text retain exact evidence and unknown != zero (15.9395ms)
+✔ PDF pipeline really extracts synthetic text; unreadable/low text preserves manual state (113.2212ms)
+✔ JD fields are suggestions with evidence, never a publication decision or internal rubric (1.068ms)
+✔ real Vietnamese PDF Unicode extraction and page bound before extraction (12.2595ms)
+ℹ tests 55
+ℹ suites 0
+ℹ pass 53
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5054.9736
+
+✖ failing tests:
+
+test at backend\tests\api.test.mjs:219:13
+✖ simultaneous status changes reject a stale write instead of overwriting the winner (5.5791ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  -   200,
+      409,
+  +   409
+    ]
+
+      at TestContext.<anonymous> (file:///C:/Users/ADMIN/Documents/ChatGPT/Jd%20match%20cv/JD-Match-Cv/backend/tests/api.test.mjs:241:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (file:///C:/Users/ADMIN/Documents/ChatGPT/Jd%20match%20cv/JD-Match-Cv/backend/tests/api.test.mjs:219:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 409, 409 ],
+    expected: [ 200, 409 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

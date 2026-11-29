@@ -60,6 +60,8 @@ flowchart TD
 
 ## Should-have
 
+Implementation gate: P30a–P33b are deferred by [ADR0010](adr/0010-no-automated-fit-ranking.md); they are not an active implementation phase. The original Master Prompt remains preserved in PROJECT_SPEC.
+
 | ID | Phạm vi | Depends | Acceptance criteria |
 |---|---|---|---|
 | P22a | DOCX extraction local | P21 | ZIP expansion/size/path safety; vi/en fixtures và warnings; không thêm OCR cùng task |

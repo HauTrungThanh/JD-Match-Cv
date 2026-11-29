@@ -7,6 +7,7 @@ import type { Account, JobRecommendation, PersonalProfile } from '../../shared/m
 import { CompanyLogo } from '../../shared/CompanyLogo'
 import { TopBar } from '../../shared/TopBar'
 import { CvLibrary } from './CvLibrary'
+import { ProfessionalProfileEditor } from './ProfessionalProfileEditor'
 import '../../styles/profile.css'
 
 export function ProfilePage({ account, onSignOut, onAccountUpdated }: {
@@ -70,11 +71,11 @@ export function ProfilePage({ account, onSignOut, onAccountUpdated }: {
   return <div className="app public-site profile-site">
     <TopBar account={account} onSignOut={onSignOut} />
     <main className="public-content profile-content">
-      <a className="job-back-link" href={isCandidate ? '#viec-lam' : '#hr'}><ArrowLeft size={17} aria-hidden="true" />
-        {isCandidate ? 'Về việc làm' : 'Về quản lý tuyển dụng'}</a>
+      <a className="job-back-link" href={isCandidate ? '#viec-lam' : account.role === 'administrator' ? '#quan-tri' : '#hr'}><ArrowLeft size={17} aria-hidden="true" />
+        {isCandidate ? 'Về việc làm' : account.role === 'administrator' ? 'Về vận hành hệ thống' : 'Về quản lý tuyển dụng'}</a>
       <header className="profile-page-heading">
         <span className="profile-heading-icon"><UserRound size={23} aria-hidden="true" /></span>
-        <div><p className="eyebrow">Tài khoản {isCandidate ? 'ứng viên' : 'nhà tuyển dụng'}</p>
+        <div><p className="eyebrow">Tài khoản {isCandidate ? 'ứng viên' : account.role === 'administrator' ? 'quản trị hệ thống' : 'nhà tuyển dụng'}</p>
           <h1>Hồ sơ cá nhân</h1>
           <p>Quản lý thông tin riêng của bạn. Thông tin này tách biệt với hồ sơ công ty.</p></div>
       </header>
@@ -93,7 +94,7 @@ export function ProfilePage({ account, onSignOut, onAccountUpdated }: {
               <input name="desiredTitle" defaultValue={profile.desiredTitle} maxLength={100} placeholder="Ví dụ: Frontend Developer" /></label>
             <label className="form-field">Địa điểm mong muốn
               <input name="location" defaultValue={profile.location} maxLength={120} placeholder="Ví dụ: TP. Hồ Chí Minh hoặc làm từ xa" /></label>
-          </> : <label className="form-field">Chức danh HR
+          </> : account.role === 'recruiter' && <label className="form-field">Chức danh HR
             <input name="positionTitle" defaultValue={profile.positionTitle} maxLength={100} placeholder="Ví dụ: Talent Acquisition Specialist" /></label>}
           {isCandidate && <section className="profile-setting" aria-labelledby="recommendation-setting-title">
             <div><h3 id="recommendation-setting-title"><Sparkles size={17} aria-hidden="true" />Gợi ý việc làm theo CV</h3>
@@ -125,6 +126,7 @@ export function ProfilePage({ account, onSignOut, onAccountUpdated }: {
           </section>}
         </aside>}
       </div>}
+      {!loading && isCandidate && profile && <ProfessionalProfileEditor />}
     </main>
   </div>
 }

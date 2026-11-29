@@ -15,6 +15,8 @@ export const adminApi = {
   inviteCompanyHr: (companyId: string, email: string) =>
     send<CompanyInvite>(`/admin/companies/${encodeURIComponent(companyId)}/members`, { email }),
   jobs: (signal?: AbortSignal) => call<Job[]>('/admin/jobs', { signal }),
+  transitionJob: (job: Job, state: 'Closed' | 'Archived') =>
+    send<Job>(`/admin/jobs/${encodeURIComponent(job.id)}/lifecycle`, { state, lifecycleVersion: job.lifecycleVersion ?? 1 }, 'PATCH'),
   publish: (job: NewJob) => send<Job>('/admin/jobs', job),
   drafts: (signal?: AbortSignal) => call<JobDraft[]>('/admin/job-drafts', { signal }),
   draft: (id: string) => call<JobDraft>(`/admin/job-drafts/${id}`),
@@ -30,7 +32,8 @@ export const adminApi = {
     call<{ job: Job; items: PrivateApplication[] }>(`/admin/jobs/${encodeURIComponent(jobId)}/applications?withJob=1`, { signal }),
   updateCriteria: (jobId: string, criteriaVersion: number, criteria: Omit<Criterion, 'id'>[]) =>
     send<Job>(`/admin/jobs/${encodeURIComponent(jobId)}/criteria`, { criteriaVersion, criteria }, 'PATCH'),
-  updateStatus: (applicationId: string, status: ApplicationStatus) =>
-    send<PrivateApplication>(`/admin/applications/${encodeURIComponent(applicationId)}`, { status }, 'PATCH'),
+  updateStatus: (applicationId: string, status: ApplicationStatus, note: string) =>
+    send<PrivateApplication>(`/admin/applications/${encodeURIComponent(applicationId)}`,
+      { status, note, requestId: crypto.randomUUID() }, 'PATCH'),
   cvPath: (applicationId: string) => `/api/admin/applications/${encodeURIComponent(applicationId)}/cv`,
 }

@@ -19,6 +19,7 @@ import './styles/workspace.css'
 import './styles/public.css'
 
 const RecruitingDashboard = lazy(() => import('./features/recruiter/RecruitingDashboard'))
+const AdministratorDashboard = lazy(() => import('./features/administrator/AdministratorDashboard'))
 const readRoute = () => window.location.hash.slice(1) || 'trang-chu'
 
 function App() {
@@ -43,7 +44,7 @@ function App() {
   const showJobList = page === 'viec-lam' || page === 'ung-vien'
   const showApplications = page === 'ung-vien/don-da-nop' && account?.role === 'candidate'
   const needsCatalog = showJobList || showJobDetail || showApplications || page === 'cong-ty' || Boolean(companyRoute)
-  const protectedPage = page === 'hr' || page === 'ung-vien/don-da-nop' || page === 'ho-so-ca-nhan'
+  const protectedPage = page === 'hr' || page === 'quan-tri' || page === 'ung-vien/don-da-nop' || page === 'ho-so-ca-nhan'
   const showAuth = page === 'dang-nhap' || page === 'dang-ky' || (!account && protectedPage)
   const sourceCompany = parameters.get('company')
   const detailBackLink = parameters.get('from') === 'applications' && account?.role === 'candidate'
@@ -132,7 +133,7 @@ function App() {
       onAuthenticated={(session) => {
         setAccount(session)
         const destination = loginJobId ? jobHref(loginJobId).slice(1) : 'viec-lam'
-        navigate(page === 'ho-so-ca-nhan' ? page : session.role === 'recruiter' ? 'hr' : page === 'ung-vien/don-da-nop' ? page : destination)
+        navigate(session.role === 'administrator' ? 'quan-tri' : page === 'ho-so-ca-nhan' ? page : session.role === 'recruiter' ? 'hr' : page === 'ung-vien/don-da-nop' ? page : destination)
       }} />
   }
 
@@ -145,6 +146,11 @@ function App() {
   if (page === 'ho-so-ca-nhan' && account) {
     return <ProfilePage account={account} onSignOut={signOut}
       onAccountUpdated={(updated) => setAccount((current) => current?.id === updated.id ? { ...current, ...updated } : current)} />
+  }
+
+  if (page === 'quan-tri') {
+    if (account?.role !== 'administrator') return <><TopBar account={account} onSignOut={signOut} /><main className="public-content"><p role="alert">Bạn không có quyền quản trị hệ thống.</p></main></>
+    return <Suspense fallback={<p className="public-content" role="status">Đang mở quản trị…</p>}><AdministratorDashboard account={account} onSignOut={signOut} /></Suspense>
   }
 
   if (page === 'cong-ty' || companyRoute) {

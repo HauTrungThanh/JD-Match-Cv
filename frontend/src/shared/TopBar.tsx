@@ -19,13 +19,14 @@ export function TopBar({ account, onSignOut }: { account?: Account | null; onSig
         <a href="#cong-ty" aria-current={page === 'cong-ty' ? 'page' : page.startsWith('cong-ty/') ? 'location' : undefined}>Công ty</a>
         {account?.role === 'candidate' && <a href="#ung-vien/don-da-nop" aria-current={page === 'ung-vien/don-da-nop' ? 'page' : undefined}>Đơn đã nộp</a>}
         {account?.role === 'recruiter' && <a href="#hr" aria-current={page === 'hr' ? 'page' : undefined}>Quản lý tuyển dụng</a>}
+        {account?.role === 'administrator' && <a href="#quan-tri" aria-current={page === 'quan-tri' ? 'page' : undefined}>Vận hành hệ thống</a>}
       </nav>
       {account ? (
         <div className="account-tools">
           <a className="profile-avatar-link" href="#ho-so-ca-nhan" aria-label="Mở hồ sơ cá nhân"
             title="Hồ sơ cá nhân" aria-current={page === 'ho-so-ca-nhan' ? 'page' : undefined}><span aria-hidden="true">{initials}</span></a>
           <span className="account-identity" title={account.name}><strong>{account.name}</strong>
-            <small>{account.role === 'recruiter' ? 'Nhà tuyển dụng' : 'Ứng viên'}</small>
+            <small>{account.role === 'administrator' ? 'Quản trị hệ thống' : account.role === 'recruiter' ? 'Nhà tuyển dụng' : 'Ứng viên'}</small>
           </span>
           <button className="sign-out" type="button" onClick={onSignOut}>
             <LogOut size={16} aria-hidden="true" />Đăng xuất
