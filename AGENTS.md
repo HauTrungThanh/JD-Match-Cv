@@ -2,7 +2,7 @@
 
 ## Đọc trước khi sửa
 
-0. Đọc `docs/INTERMEDIATE_SPEC_V2.md`, `docs/PROJECT_SCOPE.md`, `docs/ROADMAP.md`, `docs/SYSTEM_AUDIT.md` và ADR0019. V2 là phạm vi nghiệm thu hiện tại; PROJECT_SPEC giữ Master/Future. `main@46b4cdc` là Basic backup do người dùng xác nhận, không merge hoặc chỉnh main.
+0. Đọc `docs/INTERMEDIATE_SPEC_V2.md`, `docs/PROJECT_SCOPE.md`, `docs/ROADMAP.md`, `docs/SYSTEM_AUDIT.md`, ADR0019 và ADR0021. V2 là phạm vi nghiệm thu hiện tại; PROJECT_SPEC giữ Master/Future. Người dùng duyệt cập nhật main ngày30/11/2026 để bàn giao; Basic `46b4cdc` giữ tại `backup/basic-before-intermediate`, không sửa nhánh backup.
 1. Đọc `docs/README.md`, `docs/PROJECT_SPEC.md` (gồm phụ lục 27), `docs/PROGRESS.md`.
 2. Đọc `docs/REFACTORING_PLAN.md`, `docs/adr/README.md` và ADR liên quan, `docs/CHANGELOG.md`.
 3. Đọc tài liệu kiến trúc, data model, API và module liên quan; kiểm tra code thực tế cùng `git status --short`.
@@ -37,5 +37,5 @@ V2 ngày30/11 bổ sung: các remote mutations (push/đổi remote/release), ki�
 - Hoàn thành toàn bộ task và acceptance criteria của phase, kiểm thử local, cập nhật progress/changelog rồi commit tại local. Quy trình cũ từng cho phép push từng phase; V2 hiện yêu cầu xác nhận remote mutation trước push.
 - Commit mô tả đúng thay đổi, ví dụ `docs(architecture): document system audit and phase roadmap`; không thêm tác giả/co-author giả.
 - Giữ thay đổi của phase tiếp theo khỏi commit phase hiện tại. Kiểm tra staged diff và các workflow deploy trước push; không commit secrets/CV thật.
-- Không tự merge vào main, không force push. Phase tiếp theo kế thừa phase đã hoàn thành và ghi base branch rõ trong PROGRESS; sau này có thể review/merge lần lượt.
+- Main chỉ cập nhật khi người dùng yêu cầu trực tiếp; lần bàn giao30/11/2026 được duyệt theo ADR0021. Không force push hoặc sửa backup Basic. Các lần push/main sau vẫn cần yêu cầu/phê duyệt mới. Phase tiếp theo kế thừa phase đã hoàn thành và ghi base branch rõ trong PROGRESS.
 - Nếu không push được vì quyền/network/auth, giữ commit local, báo lỗi chính xác; không báo đã push.

@@ -24,5 +24,6 @@ Không sửa lịch sử quyết định để che migration. Quyết định th
 | [0018-delivery-scope-and-aws-service-inventory.md](0018-delivery-scope-and-aws-service-inventory.md) | Accepted phạm vi, cloud Proposed | NLP dự kiến, AWS gọn, phân biệt cấu hình/ghi nhận cũ/live và roadmap tổng thể0–7 |
 | [0019-intermediate-v2-reconciliation.md](0019-intermediate-v2-reconciliation.md) | Accepted audit/scope, major changes Proposed | Main là Basic backup, V2 thay phạm vi deferred rule matching, DB decision, checkpoint và stability fixes; cloud/migration vẫn gate |
 | [0020-numbered-pages-and-profile-views.md](0020-numbered-pages-and-profile-views.md) | Accepted local | Tổng trang SQLite và hồ sơ mặc định xem, HR read-only theo đơn; không migration hoặc cloud rollout |
+| [0021-main-handoff-checkpoint.md](0021-main-handoff-checkpoint.md) | Accepted theo yêu cầu người dùng | Main nhận checkpoint bàn giao; Basic giữ backup riêng, không force push hoặc deploy AWS |
 
 ADR mới gồm: bối cảnh, lựa chọn, phương án khác, tác động dữ liệu/API/security/cost, migration/rollback và bằng chứng nghiệm thu.

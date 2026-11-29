@@ -1,5 +1,9 @@
 # Tiến độ — nguồn chủ
 
+## Mốc bàn giao main — người dùng duyệt30/11/2026
+
+Người dùng yêu cầu push đầy đủ vào main để gửi code cho bạn. [ADR0021](adr/0021-main-handoff-checkpoint.md) thay giới hạn main bất biến cho lần bàn giao này: giữ Basic tại `backup/basic-before-intermediate@46b4cdc`, main nhận lịch sử Intermediate cùng R54/R55 (`74afb4c`). Không force push, không deploy hoặc nghiệm thu toàn bộ Phase0–7. README thêm clone/chạy demo không cần AWS; CI non-deploy theo dõi main. Kiểm tra local gần nhất77tests/lint/types/build và source guard đạt; Git remote refs phải được đối chiếu sau push. Các dòng “chưa push/main giữ nguyên” phía dưới là trạng thái lịch sử tại thời điểm từng task.
+
 ## Task R55 — thông báo đầu hồ sơ và giao diện sáng/tối, 30/11/2026
 
 Nhánh `intermediate/phase-5-recruitment-ui`, tiếp nối R54. VERIFIED local: chuyển NotificationPreferences trước nội dung hồ sơ/CV; TopBar thêm nút sáng/tối lưu localStorage, mặc định theo máy khi chưa chọn. Token CSS tối cho nền/chữ/nút/viền/native controls và thẻ đăng nhập, giữ thương hiệu/ảnh/logo.

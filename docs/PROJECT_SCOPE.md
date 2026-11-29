@@ -6,7 +6,7 @@ Cập nhật30/11/2026. Nguồn yêu cầu: [INTERMEDIATE_SPEC_V2](INTERMEDIATE_
 
 | Cấp | Nguồn / trạng thái | Quy tắc |
 |---|---|---|
-| Basic | `main@46b4cdc364d4c6ca5a45c35833592233874ee34b`; người dùng xác nhận main chính là backup | Giữ nguyên; không merge/rebase/reset/seed vào bản này. Commit chứa code gốc, không chứng minh toàn bộ cloud đã kiểm thử |
+| Basic | `backup/basic-before-intermediate@46b4cdc364d4c6ca5a45c35833592233874ee34b`; tách mốc main cũ theo yêu cầu bàn giao30/11/2026 | Giữ nguyên backup; không merge/rebase/reset/seed vào bản này. Main nhận checkpoint hiện tại theo ADR0021; commit Basic không chứng minh toàn bộ cloud đã kiểm thử |
 | Intermediate | Nhánh `intermediate/phase-0-reconciliation` kế thừa code local mới nhất `287ba94` và giữ9file tài liệu chưa commit | Nghiệm thu chính; sửa nhỏ sau checkpoint, từng task có AC; cloud/migration cần duyệt |
 | Master | PROJECT_SPEC và sơ đồ nghiên cứu cũ | Future Development; không đưa AI/NLP/enterprise vào Definition of Done hiện tại |
 

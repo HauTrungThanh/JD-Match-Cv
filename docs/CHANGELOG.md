@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-30 — bàn giao checkpoint lên main theo yêu cầu
+
+- Giữ Basic46b4cdc tại nhánh backup riêng, main nhận lịch sử Intermediate và giao diện R54/R55 theo ADR0021; không force push hoặc deploy AWS.
+- Cập nhật hướng dẫn clone/chạy demo và chính sách main hiện hành; CI kiểm tra main với quyền contents:read, không AWS credentials/OIDC/deploy. Đây là checkpoint bàn giao, không phải tuyên bố toàn bộ roadmap đã hoàn thành.
+
 ## 2026-11-30 — R55 / thông báo đầu hồ sơ và sáng/tối
 
 - Chuyển Thông báo tuyển dụng lên đầu nội dung hồ sơ. Upload CV/gợi ý vẫn ngoài form sửa, HR vẫn chỉ xem thông tin.

@@ -4,7 +4,20 @@
 
 ## Intermediate V2 — phạm vi bàn giao
 
-`main@46b4cdc` giữ nguyên làm Basic backup. Nhánh `intermediate/phase-6-aws-rollout` kế thừa audit và UI mới; đã [triển khai AWS theo phạm vi được duyệt30/11](docs/AWS_ROLLOUT_2026-11-30.md), không push/merge main. Stack/hash/public canary đạt; authenticated CV/HR/worker cloud chưa nghiệm thu end-to-end. V2 ưu tiên tuyển dụng hoàn chỉnh và rule-based matching không training; NLP/semantic/ML nâng cao nằm trong Future Development.
+Theo yêu cầu bàn giao ngày30/11/2026, `main` nhận checkpoint hiện tại, gồm CV library, hồ sơ xem/sửa, phân trang, thông báo và sáng/tối. Basic `46b4cdc364d4c6ca5a45c35833592233874ee34b` giữ tại `backup/basic-before-intermediate`; xem [ADR0021](docs/adr/0021-main-handoff-checkpoint.md). Đây là bản đang phát triển, chưa nghiệm thu toàn bộ Intermediate. Bản AWS vẫn ở [rollout đã duyệt30/11](docs/AWS_ROLLOUT_2026-11-30.md), chưa có các chỉnh sửa R54/R55; authenticated CV/HR/worker cloud chưa nghiệm thu end-to-end. NLP/semantic/ML nâng cao nằm trong Future Development.
+
+### Chạy nhanh sau khi nhận code
+
+Cài Node.js22.13+; bản này đã kiểm tra bằng22.23.5. Không cần tài khoản AWS để chạy local:
+
+```powershell
+git clone --branch main https://github.com/HauTrungThanh/JD-Match-Cv.git
+cd JD-Match-Cv
+npm.cmd ci --ignore-scripts
+npm.cmd run demo
+```
+
+Mở [http://127.0.0.1:4175/](http://127.0.0.1:4175/), chọn **Đăng nhập → Ứng viên demo / Nhà tuyển dụng demo**. Demo tự tạo dữ liệu giả và tài khoản riêng trên máy nhận; CV/database/credentials từ máy tác giả không nằm trong Git. `npm run check` chạy lint, TypeScript, test và build; kết quả local gần nhất77tests đạt tại [R55](docs/verification/2026-11-30-r55-ui.md). GitHub Actions chỉ kiểm tra/đóng gói local, không triển khai AWS.
 
 Website công khai: https://rzknkxhn4fzh7jyinbmeckhtba0mwxmp.lambda-url.ap-southeast-1.on.aws/
 
