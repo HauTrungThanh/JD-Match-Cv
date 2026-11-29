@@ -1,5 +1,16 @@
 # Tiến độ — nguồn chủ
 
+## Task giao diện R52 — 30/11/2026
+
+Nhánh `intermediate/phase-5-recruitment-ui`, base audit `236f6f5`. Người dùng ưu tiên task giao diện nhỏ thuộc Phase5; không coi các Phase1–4 hoặc toàn bộ Phase5 đã hoàn thành. Local-only, main và AWS giữ nguyên; chưa push.
+
+- R52a (VERIFIED local): mỗi đơn thành thẻ riêng, cách 20px; nút trao đổi gọn bên phải, nội dung tối đa 760px, tăng khoảng cách tin nhắn. Browser synthetic kiểm tra mở/đóng, hiển thị/gửi tin và desktop/mobile; quyền/receipt/dedupe được suite hiện có kiểm tra.
+- R52b (VERIFIED local): mỗi CV một thẻ, nhóm tên/default, loại tệp/phiên bản/ngày, trạng thái và thao tác. Đổi tên thu gọn, lịch sử/phân tích mở khi cần. Browser kiểm tra ba CV PDF/DOCX, hai phiên bản, rename qua API, đổi/default khôi phục, tên dài trên mobile; không đổi quyền file hay contract.
+- R52c (VERIFIED local): tìm vị trí theo từ khóa không dấu và lọc công ty, đếm kết quả/xóa lọc/empty state; giữ tin đang xem đến khi chọn tin khác. Browser kiểm tra 54→2→0 tin và demo shortcut tại4175. Bổ sung auth regression: HR thật chỉ thấy tin được cấp quyền trên server thường lẫn demo; đơn công ty khác404, demo không thấy công ty HR thật.
+- R52d (VERIFIED local): `npm.cmd run check` đạt75tests/0fail, lint/types/build; chạy lại Node22.23.5 đạt. Browser375/768/1280, dữ liệu giả, console0errors/warnings ở phiên fixture; không fullE2E/WCAG/cloud test. [Báo cáo và hiện trạng](verification/2026-11-30-r52-ui.md), [log Node22](verification/2026-11-30-r52-check-node22.txt), [DOM observations](verification/2026-11-30-r52-browser.json). Hạ tầng đối chiếu template và biên bản29/11, không AWS calls/deploy/remote mutation.
+
+Chỉ R52a–d hoàn tất; không nghiệm thu toàn bộ Phase5. Không đổi schema, API routes, ATS, dependency hoặc IAM. Main giữ `46b4cdc`; nhánh local nêu trên, chưa push.
+
 ## Intermediate V2 — hiện tại30/11/2026
 
 Nhánh `intermediate/phase-0-reconciliation`, base `287ba942372ceab6e855f1e2e4f2c73fc5936687`. Người dùng xác nhận main là Basic backup; local và read-only remote main cùng`46b4cdc`. Không merge main. [PROJECT_SCOPE](PROJECT_SCOPE.md), [ROADMAP0–7](ROADMAP.md), [SYSTEM_AUDIT](SYSTEM_AUDIT.md), [ADR0019](adr/0019-intermediate-v2-reconciliation.md) là context hiện hành. Các mốc/nhãn deferred/phase numbers cũ phía dưới giữ lịch sử, không thay phạm vi V2.

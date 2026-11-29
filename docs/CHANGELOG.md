@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-30 — R52 / bố cục đơn, thư viện CV và bộ lọc vị trí HR
+
+- Thẻ đơn tách khoảng cách; trao đổi thu gọn bên phải, giới hạn chiều rộng và giãn tin nhắn. Không đổi luồng gửi/đọc hay phân quyền hội thoại.
+- CV library chia từng thẻ, tên/default/metadata/trạng thái/thao tác theo nhóm; đổi tên thu gọn, lịch sử và phân tích mở khi cần. Tái dùng API private/immutable versions và icon/CSS tokens hiện có.
+- HR tìm vị trí theo từ khóa không dấu và công ty trong danh sách API đã cấp quyền; hiển thị số lượng, xóa bộ lọc, empty state và tin đang xem ngoài bộ lọc. Không tự đổi tin khi lọc hoặc thay route/API thật bằng demo.
+- Auth regression kiểm tra HR thật trên cả server thường và demo-enabled; chặn đọc đơn công ty khác và không cấp công ty HR thật cho demo. Final75tests/0fail, lint/types/build trên Node22.23.5; browser synthetic375/768/1280 và bản demo chính4175. Bằng chứng tại [R52 report](verification/2026-11-30-r52-ui.md).
+- Không schema/dependency/service/IAM/template/AWS change, không merge main hoặc push. R52 là task con của Phase5, không phải toàn bộ Intermediate đã hoàn thành.
+
 ## 2026-11-30 — Intermediate V2 / Phase0 audit và stability fixes
 
 - Checkpoint Git bundle/main+HEAD và9docs pending, main46b4cdc được người dùng xác nhận Basic backup và read-only remote SHA xác minh. Nhánh mới intermediate/phase-0-reconciliation kế thừa287ba94; không merge/main/cloud mutation.

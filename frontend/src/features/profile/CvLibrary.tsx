@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { FileText, Upload } from 'lucide-react'
+import { Download, Eye, FileText, Upload } from 'lucide-react'
 import { api } from '../../shared/api'
 import { errorText } from '../../shared/model'
 import type { CvVersion, SavedCv } from '../../shared/model'
@@ -84,30 +84,37 @@ export function CvLibrary({ onChanged }: { onChanged: () => Promise<void> }) {
     {notice && <p className="profile-success" role="status">{notice}</p>}
     {pending && <p role="status">CV đang được phân tích. Bạn vẫn có thể tải tệp gốc và ứng tuyển. <button className="text-button" type="button" disabled={busy} onClick={() => void action(async () => {}, 'Đã cập nhật trạng thái CV.')}>Cập nhật trạng thái</button></p>}
     {!loading && !items.length && <p className="cv-empty">Thêm CV PDF hoặc DOCX đầu tiên để dùng lại khi ứng tuyển.</p>}
-    <ul className="cv-library-list">{items.map((cv) => <li key={cv.id}>
-      <form onSubmit={(event) => {
-        event.preventDefault()
-        const name = String(new FormData(event.currentTarget).get('name') ?? '').trim()
-        void action(() => api.changeCv(cv, { name }), 'Đã đổi tên CV.')
-      }} className="cv-name-form">
-        <label className="form-field">Tên CV<input key={cv.name} name="name" defaultValue={cv.name} required maxLength={160} disabled={busy} /></label>
-        <button className="text-button" type="submit" disabled={busy}>Lưu tên</button>
-      </form>
-      <div className="cv-library-meta"><span>Bản {cv.currentVersion.number} · {formatVietnamDate(cv.currentVersion.uploadedAt)}</span>
-        {cv.isDefault && <strong>Mặc định</strong>}</div>
-      <small className="profile-file-help">{processingLabel[cv.currentVersion.processingState]}</small>
+    <ul className="cv-library-list">{items.map((cv) => <li key={cv.id} aria-labelledby={`cv-name-${cv.id}`}>
+      <div className="cv-entry-heading"><FileText size={20} aria-hidden="true" /><h3 id={`cv-name-${cv.id}`}>{cv.name}</h3>
+        {cv.isDefault && <strong className="cv-default-badge">Mặc định</strong>}</div>
+      <div className="cv-library-meta"><span>{cv.currentVersion.fileName.toLowerCase().endsWith('.docx') ? 'DOCX' : 'PDF'} · Bản {cv.currentVersion.number}</span>
+        <time dateTime={cv.currentVersion.uploadedAt ?? undefined}>{formatVietnamDate(cv.currentVersion.uploadedAt)}</time></div>
+      {cv.name !== cv.currentVersion.fileName && <p className="cv-source-file">Tệp: {cv.currentVersion.fileName}</p>}
+      <p className="cv-processing">{processingLabel[cv.currentVersion.processingState]}</p>
       <div className="cv-library-actions">
-        <a className="text-button" href={cvFileUrl(cv.id, cv.currentVersionId)} target="_blank" rel="noreferrer">{documentAction(cv.currentVersion.fileName)}</a>
-        <a className="text-button" href={cvFileUrl(cv.id, cv.currentVersionId) + '?download=1'}>Tải xuống</a>
-        {!cv.isDefault && <button className="text-button" type="button" disabled={busy} onClick={() => void action(() => api.changeCv(cv, { isDefault: true }), 'Đã đặt CV mặc định.')}>Đặt mặc định</button>}
+        <a className="outline-button" href={cvFileUrl(cv.id, cv.currentVersionId)} target="_blank" rel="noreferrer"><Eye size={15} aria-hidden="true" />{documentAction(cv.currentVersion.fileName)}</a>
+        <a className="outline-button" href={cvFileUrl(cv.id, cv.currentVersionId) + '?download=1'}><Download size={15} aria-hidden="true" />Tải xuống</a>
         <label className="profile-upload-picker"><Upload size={15} aria-hidden="true" />Thêm phiên bản
           <input className="visually-hidden" type="file" accept={documentAccept} disabled={busy} aria-label={`Thêm phiên bản cho ${cv.name}`}
             onChange={(event) => { upload(event.target.files?.[0], cv); event.currentTarget.value = '' }} /></label>
+      </div>
+      <div className="cv-library-tools">
+        {!cv.isDefault && <button className="text-button" type="button" disabled={busy} onClick={() => void action(() => api.changeCv(cv, { isDefault: true }), 'Đã đặt CV mặc định.')}>Đặt mặc định</button>}
         <button className="text-button" type="button" disabled={busy} aria-expanded={expanded === cv.id} onClick={() => setExpanded(expanded === cv.id ? null : cv.id)}>Lịch sử phiên bản</button>
         <button className="text-button" type="button" disabled={busy} aria-expanded={analysis === cv.id} onClick={() => setAnalysis(analysis === cv.id ? null : cv.id)}>Dữ liệu phân tích</button>
       </div>
       {expanded === cv.id && <Versions cv={cv} />}
       {analysis === cv.id && <ParsedCvDetails key={cv.currentVersionId + cv.currentVersion.processingState} cvId={cv.id} versionId={cv.currentVersionId} />}
+      <details className="cv-name-editor"><summary>Đổi tên CV</summary>
+        <form onSubmit={(event) => {
+          event.preventDefault()
+          const name = String(new FormData(event.currentTarget).get('name') ?? '').trim()
+          void action(() => api.changeCv(cv, { name }), 'Đã đổi tên CV.')
+        }} className="cv-name-form">
+          <label className="form-field">Tên CV<input key={cv.name} name="name" defaultValue={cv.name} required maxLength={160} disabled={busy} /></label>
+          <button className="outline-button" type="submit" disabled={busy}>Lưu tên</button>
+        </form>
+      </details>
       <details className="cv-remove"><summary>Xóa khỏi thư viện</summary><p>CV sẽ ẩn khỏi thư viện. Các phiên bản và CV trong đơn đã nộp vẫn được giữ riêng tư.</p>
         <button className="outline-button" type="button" disabled={busy} onClick={() => void action(() => api.removeCv(cv), 'Đã xóa CV khỏi thư viện.')}>Xác nhận xóa khỏi thư viện</button></details>
     </li>)}</ul>

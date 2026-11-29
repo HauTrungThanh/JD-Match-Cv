@@ -163,12 +163,17 @@
 .job-submission small { color: var(--quiet); }
 .job-submission .outline-button { width: 100%; }
 
+.applied-panel { border: 0; background: transparent; }
+.applied-panel .application-list { display: grid; gap: 20px; }
 .applied-panel .application-list > .application-item {
   display: grid;
   grid-template-columns: minmax(280px, .9fr) minmax(0, 1.4fr);
   align-items: center;
   gap: 12px 28px;
-  padding: 10px 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
 }
 .application-link {
   display: grid;
@@ -190,7 +195,7 @@
 @media (max-width: 900px) {
   .job-card > .company-logo { grid-row: 1; }
   .job-card-footer { grid-column: 1 / -1; }
-  .applied-panel .application-list > .application-item { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
+  .applied-panel .application-list > .application-item { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }
   .application-progress-view { padding: 0 14px 14px; }
 }
 @media (max-width: 730px) {

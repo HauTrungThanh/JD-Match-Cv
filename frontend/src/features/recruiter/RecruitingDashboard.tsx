@@ -212,6 +212,8 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
   onSignOut: () => void
 }) {
   const [availableJobs, setAvailableJobs] = useState<Job[]>([])
+  const [positionQuery, setPositionQuery] = useState('')
+  const [companyFilter, setCompanyFilter] = useState('')
   const [jobId, setJobId] = useState('')
   const [posting, setPosting] = useState(false)
   const [loadingJobs, setLoadingJobs] = useState(true)
@@ -230,6 +232,10 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
   const detailPanel = useRef<HTMLElement>(null)
   const searchInput = useRef<HTMLInputElement>(null)
   const job = availableJobs.find((entry) => entry.id === jobId) ?? availableJobs[0]
+  const managedCompanies = [...new Set(availableJobs.flatMap((entry) => entry.company ? [entry.company] : []))].sort((a, b) => a.localeCompare(b, 'vi'))
+  const positionKey = searchKey(positionQuery.trim())
+  const filteredJobs = availableJobs.filter((entry) => (!companyFilter || entry.company === companyFilter) &&
+    searchKey(`${entry.title} ${entry.company ?? ''} ${entry.location} ${entry.department}`).includes(positionKey))
   const currentId = job?.id
   const applications = loaded && loaded.id === currentId ? loaded.items : []
   const allCandidates = job ? applications.map(incomingCandidate) : []
@@ -332,6 +338,7 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
         {posting ? (
           <PostJobForm onCancel={() => setPosting(false)} onPublished={(entry) => {
             setAvailableJobs((current) => [entry, ...current])
+            setPositionQuery(''); setCompanyFilter('')
             changeJob(entry.id)
             setPosting(false)
             onPublished(entry)
@@ -356,14 +363,28 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
       <div className="app-body">
         <nav className="role-nav" aria-labelledby="positions-heading">
           <h2 id="positions-heading">Vị trí tuyển dụng</h2>
+          <div className="role-filters">
+            <label className="form-field">Tìm vị trí
+              <input type="search" aria-label="Tìm vị trí tuyển dụng" placeholder="Chức danh, địa điểm…" maxLength={160}
+                value={positionQuery} onChange={(event) => setPositionQuery(event.target.value)} /></label>
+            <label className="form-field">Công ty quản lý
+              <select value={companyFilter} onChange={(event) => setCompanyFilter(event.target.value)}>
+                <option value="">Tất cả công ty</option>
+                {managedCompanies.map((company) => <option key={company} value={company}>{company}</option>)}
+              </select></label>
+            <div className="role-filter-count"><p role="status">{filteredJobs.length}/{availableJobs.length} vị trí</p>
+              {(positionQuery || companyFilter) && <button className="text-button" type="button" onClick={() => { setPositionQuery(''); setCompanyFilter('') }}>Xóa bộ lọc vị trí</button>}</div>
+          </div>
           <div className="role-nav-list">
-            {availableJobs.map((entry) => (
+            {filteredJobs.map((entry) => (
               <button key={entry.id} type="button" className="role-button"
                 aria-pressed={entry.id === job.id} onClick={() => changeJob(entry.id)}>
                 <BriefcaseBusiness size={17} aria-hidden="true" /><span>{entry.title}</span><small>{loaded?.id === entry.id ? loaded.items.length : ''}</small>
               </button>
             ))}
+            {!filteredJobs.length && <p className="role-filter-note">Không có vị trí phù hợp. Thử từ khóa hoặc công ty khác.</p>}
           </div>
+          {!filteredJobs.some((entry) => entry.id === job.id) && <p className="role-filter-note">Vị trí đang xem nằm ngoài bộ lọc.</p>}
         </nav>
 
         <main className="main-content" id="main" tabIndex={-1}>

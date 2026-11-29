@@ -1,0 +1,14 @@
+
+> jd-match-cv@0.1.0 check
+> npm run lint && npm run check:types && npm test && npm run build
+
+
+> jd-match-cv@0.1.0 lint
+> eslint backend shared scripts frontend/src eslint.config.mjs --max-warnings=0
+
+
+> jd-match-cv@0.1.0 check:types
+> tsc --noEmit
+
+frontend/src/features/profile/CvLibrary.tsx(91,15): error TS2322: Type 'string | null' is not assignable to type 'string | undefined'.
+  Type 'null' is not assignable to type 'string | undefined'.

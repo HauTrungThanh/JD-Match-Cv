@@ -1,0 +1,100 @@
+{
+  "date": "2026-11-30",
+  "scope": "Local synthetic fixtures only; no AWS calls.",
+  "checks": [
+    "CV rename saved through API",
+    "CV default changed and restored",
+    "PDF version history lists two versions",
+    "Parsed CV view opens and closes",
+    "Candidate conversation synthetic messages rendered",
+    "HR combined keyword/company filter returns 2/54",
+    "Empty filter returns 0/54 without changing selected job",
+    "Selected job changes only on explicit position click"
+  ],
+  "observations": [
+    {
+      "view": "cv-library-mobile",
+      "pageWidth": 360,
+      "width": 375,
+      "cards": [
+        {
+          "left": 29.80000114440918,
+          "right": 330.19999504089355,
+          "scrollWidth": 299,
+          "title": "Hồ sơ Backend · Python, API và dữ liệu",
+          "width": 300.3999938964844
+        },
+        {
+          "left": 29.80000114440918,
+          "right": 330.19999504089355,
+          "scrollWidth": 299,
+          "title": "Hồ sơ thiết kế sản phẩm",
+          "width": 300.3999938964844
+        },
+        {
+          "left": 29.80000114440918,
+          "right": 330.19999504089355,
+          "scrollWidth": 299,
+          "title": "CV phân tích dữ liệu với tên dài để kiểm tra xuống dòng trên màn hình điện thoại",
+          "width": 300.3999938964844
+        }
+      ]
+    },
+    {
+      "view": "applications-conversation-mobile",
+      "pageWidth": 360,
+      "width": 375
+    },
+    {
+      "view": "hr-combined-filter",
+      "navigation": "Vị trí tuyển dụng\nTìm vị trí\nCông ty quản lý\nTất cả công ty\nBản Đồ Mây Travel\nCánh Buồm Logistics\nMạch số Studio\nMầm Xanh Commerce\nNếp Design\nSao Khuê Analytics\nTia Nắng Health\nVòm Nhà Fintech\n\n2/54 vị trí\n\nXóa bộ lọc vị trí\nFrontend Developer Intern\nFrontend Engineer\n\nVị trí đang xem nằm ngoài bộ lọc.",
+      "selectionPreserved": true
+    },
+    {
+      "view": "hr-empty-filter",
+      "text": "Vị trí tuyển dụng\nTìm vị trí\nCông ty quản lý\nTất cả công ty\nBản Đồ Mây Travel\nCánh Buồm Logistics\nMạch số Studio\nMầm Xanh Commerce\nNếp Design\nSao Khuê Analytics\nTia Nắng Health\nVòm Nhà Fintech\n\n0/54 vị trí\n\nXóa bộ lọc vị trí\n\nKhông có vị trí phù hợp. Thử từ khóa hoặc công ty khác.\n\nVị trí đang xem nằm ngoài bộ lọc."
+    },
+    {
+      "view": "hr-mobile",
+      "pageWidth": 360,
+      "width": 375,
+      "controls": [
+        {
+          "height": 48,
+          "label": "Tìm vị trí tuyển dụng",
+          "left": 14,
+          "right": 175
+        },
+        {
+          "height": 48,
+          "label": "Tất cả công tyBản Đồ Mây TravelCánh Buồm LogisticsMạch số St",
+          "left": 185,
+          "right": 346
+        },
+        {
+          "height": 36,
+          "label": "Xóa bộ lọc vị trí",
+          "left": 74.5374984741211,
+          "right": 166.0500030517578
+        },
+        {
+          "height": 51.60000228881836,
+          "label": "Frontend Developer Intern1",
+          "left": 14,
+          "right": 177.5
+        },
+        {
+          "height": 51.60000228881836,
+          "label": "Frontend Engineer",
+          "left": 182.5,
+          "right": 346
+        }
+      ]
+    },
+    {
+      "view": "hr-tablet",
+      "pageWidth": 753,
+      "width": 768
+    }
+  ]
+}

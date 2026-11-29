@@ -1,14 +1,26 @@
 .profile-content { padding-top: 28px; }
 .cv-library-list, .cv-versions ul { list-style: none; padding: 0; margin: 0; }
-.cv-library-list > li { display: grid; gap: 12px; padding: 20px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.cv-library-list { display: grid; gap: 18px; }
+.cv-library-list > li { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 9px; min-width: 0; }
+.cv-entry-heading { display: flex; flex-wrap: wrap; align-items: start; gap: 8px; }
+.cv-entry-heading > svg { flex-shrink: 0; color: var(--accent); margin-top: 2px; }
+.cv-entry-heading h3 { flex: 1 1 140px; min-width: 0; font-size: 1rem; line-height: 1.45; overflow-wrap: anywhere; }
+.cv-default-badge { color: var(--accent); background: var(--accent-surface); border-radius: 5px; padding: 3px 7px; font-size: .8rem; }
+.cv-source-file { color: var(--quiet); font-size: .85rem; line-height: 1.5; overflow-wrap: anywhere; }
+.cv-processing { font-size: .875rem; color: var(--quiet); }
 .cv-name-form { display: flex; gap: 12px; align-items: end; }
 .cv-name-form .form-field { flex: 1; min-width: 0; }
-.cv-name-form .text-button { flex-shrink: 0; min-height: 44px; }
-.cv-library-meta, .cv-library-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.cv-name-form .outline-button { flex-shrink: 0; min-height: 44px; }
+.cv-library-meta, .cv-library-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
 .cv-library-meta { font-size: .86rem; color: var(--quiet); }
-.cv-library-meta strong { color: var(--accent); background: var(--accent-surface); border-radius: 5px; padding: 3px 7px; }
-.cv-library-actions .text-button { min-height: 36px; }
-.cv-library-actions .profile-upload-picker { font-size: .85rem; min-height: 36px; }
+.cv-library-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cv-library-actions > a, .cv-library-actions .profile-upload-picker { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px; font-size: .875rem; text-align: center; }
+.cv-library-actions .profile-upload-picker { grid-column: 1 / -1; justify-self: stretch; }
+.cv-library-tools .text-button { min-height: 40px; font-size: .875rem; }
+.cv-name-editor summary { width: fit-content; min-height: 40px; padding-block: 10px; color: var(--accent); font-size: .875rem; cursor: pointer; }
+.cv-name-editor form { padding-top: 8px; }
+.profile-upload-picker:focus-within { outline: 2px solid var(--focus); outline-offset: 3px; }
+.profile-upload-picker:has(input:disabled) { opacity: .65; cursor: wait; }
 .cv-versions { border-left: 2px solid var(--accent-edge); padding-left: 14px; }
 .cv-versions li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: .9rem; }
 .cv-versions li span { min-width: 0; overflow-wrap: anywhere; }

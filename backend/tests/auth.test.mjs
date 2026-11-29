@@ -44,6 +44,22 @@ test('demo login is opt-in and limited to the demo accounts', async () => {
       const session = response.headers.get('set-cookie').split(';', 1)[0]
       assert.equal((await request(demo, '/admin/jobs', undefined, session)).status, role === 'recruiter' ? 200 : 403)
     }
+    const regularJob = { ...starterJobs[0], id: 'regular-hr-backend', company: 'Synthetic Independent Company' }
+    const regular = await bootstrapAdmin(store, { email: 'regular-hr@example.invalid', password, seedJobs: [regularJob] })
+    const login = await request(plain, '/auth/login', { email: regular.email, password })
+    assert.equal(login.status, 200)
+    const session = login.headers.get('set-cookie').split(';', 1)[0]
+    for (const handler of [plain, demo]) {
+      const jobs = await (await request(handler, '/admin/jobs', undefined, session)).json()
+      assert.deepEqual(jobs.map((job) => job.id), [regularJob.id], 'regular HR sees only authorized jobs, even on demo-enabled server')
+      assert.equal((await request(handler, `/admin/jobs/${starterJobs[0].id}/applications`, undefined, session)).status, 404)
+      assert.equal((await request(handler, `/admin/jobs/${regularJob.id}/applications`, undefined, session)).status, 200)
+    }
+    const demoLogin = await request(demo, '/auth/demo', { role: 'recruiter' })
+    const demoSession = demoLogin.headers.get('set-cookie').split(';', 1)[0]
+    const demoJobs = await (await request(demo, '/admin/jobs', undefined, demoSession)).json()
+    assert.equal(demoJobs.length, starterJobs.length)
+    assert.equal(demoJobs.some((job) => job.id === regularJob.id), false, 'demo login does not grant access to another HR company')
   } finally {
     store.close()
     await rm(directory, { recursive: true, force: true })
