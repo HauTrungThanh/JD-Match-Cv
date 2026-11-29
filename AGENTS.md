@@ -26,7 +26,7 @@
 
 ## Kiểm thử local
 
-Node.js >=22.13. `npm.cmd test`; `npm.cmd run build` có TypeScript check. Chưa có lint script; không báo lint passed. Test dùng thư mục tạm, dữ liệu giả. Kiểm tra packaging local khi thêm import backend/shared. Không dùng runtime local thay Lambda metrics hoặc chi phí AWS.
+Node.js >=22.13. `npm.cmd run check` chạy lint, TypeScript, test và build; `npm.cmd run check:security` là source guard giới hạn. CI non-deploy tại `.github/workflows/local-quality.yml`; kết quả remote phải xác minh riêng. Test dùng thư mục tạm, dữ liệu giả. Kiểm tra packaging local khi thêm import backend/shared. Không dùng runtime local thay Lambda metrics hoặc chi phí AWS.
 
 ## Git theo phase — người dùng duyệt ngày 29/11/2026
 

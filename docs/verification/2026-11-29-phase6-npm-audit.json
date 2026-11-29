@@ -1,0 +1,22 @@
+{
+  "scope": "All npm dependencies including development; advisory database snapshot, not a full security audit",
+  "checkedOn": "2026-11-29",
+  "registry": "https://registry.npmjs.org/",
+  "vulnerabilities": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "dependencies": {
+    "prod": 38,
+    "dev": 160,
+    "optional": 53,
+    "peer": 0,
+    "peerOptional": 0,
+    "total": 197
+  },
+  "sourceFile": ".local/readiness/npm-audit-all.json"
+}

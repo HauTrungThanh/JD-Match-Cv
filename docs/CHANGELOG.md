@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-29 — Phase 6 / phase-6-local-quality-and-readiness
+
+- Base Phase5 `ff6e8247`, đã push/ref verified. Giữ main và AWS nguyên trạng.
+- Thêm ESLint10/TypeScript ESLint chỉ dev, `lint`, `check:types`, `check`, source guard có unit test; sửa3 unused bindings, không mass-format.
+- GitHub Actions non-deploy, Node22.23.5/lockfile, contents:read, no OIDC/secrets/AWS commands. Local60 tests/lint/types/build đạt; remote CI chưa xác minh.
+- npm advisory audit toàn dependencies0; source guard chỉ signature/path giới hạn, không phải pentest hoặc full secret scan.
+- Measurement runner dùng payload confirmed chung có local API rehearsal/PDF128KiB; không chạy AWS runner/preflight.
+- Cloud proposal ghi diff ConditionCheckItem, chưa tích hợp document worker/operator cloud, rollback/stop/cleanup, giá công khai Singapore và công thức giả định. Không sửa infra/template.yaml, không tạo usage đo hay hóa đơn AWS. ADR0014.
+
 ## 2026-11-29 — Phase 5 / phase-5-ats-history
 
 - Base Phase3 `b5744c8b`; không merge main/deploy. Push state/ref tại PROGRESS.

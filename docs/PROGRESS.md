@@ -1,6 +1,6 @@
 # Tiến độ — nguồn chủ
 
-Cập nhật 29/11/2026, Asia/Ho_Chi_Minh. Phát triển/kiểm thử local, push từng phase sau nghiệm thu theo ADR0005. Chưa gọi AWS hoặc deploy. Nhánh đang làm: `phase-5-ats-history`, base `phase-3-processing-foundation@b5744c8bebb451f940341920730f7ce15de86554`.
+Cập nhật 29/11/2026, Asia/Ho_Chi_Minh. Phát triển/kiểm thử local, push từng phase sau nghiệm thu theo ADR0005. Chưa gọi AWS account hoặc deploy. Nhánh đang làm: `phase-6-local-quality-and-readiness`, base `phase-5-ats-history@ff6e8247b7e12bf69d76e1d16b69df22d06d7aae`.
 
 Phase 0 đã push và xác minh remote ref trùng `f4aa64c029def8251abdafee01ec60c7d3411a89`. Phase 1 đã push và xác minh remote ref trùng `9cb5ba6da4983c4e9ed3cac714a10e050d9f6239`. Phase2 đã push và xác minh remote ref `ac300408cf7c19a7c62ebfbcde38945914a27085`. Phase3 đã push và xác minh remote ref `b5744c8bebb451f940341920730f7ce15de86554`. Main vẫn `46b4cdc364d4c6ca5a45c35833592233874ee34b`, chưa merge.
 
@@ -22,12 +22,15 @@ Phase 0 đã push và xác minh remote ref trùng `f4aa64c029def8251abdafee01ec6
 | P30a–P33b | DEFERRED | Không triển khai hệ thống chấm điểm/xếp hạng độ phù hợp ứng viên; xem ADR0010. Không đo accuracy hay tạo nhãn giả |
 | P40a | VERIFIED (local) | Planner additive, trạng thái kết thúc mơ hồ không backfill; dry-run/idempotence/rollback trong [ATS tests](verification/2026-11-29-phase5-ats-test.txt) |
 | P40b | VERIFIED (local) | Scoped private history/note, CAS/replay,57 final tests và manual browser; xem Phase5 report |
-| P41 | VERIFIED (API/build local) | Hồ sơ tự khai private candidate-only, bounds/CAS/competing create và bảo toàn CV; 2 tests trong profile-lifecycle log; browser chưa kiểm tra |
-| P42 | VERIFIED (API/build local) | Published/Closed/Archived + derived Expired; version/ownership, application snapshot, close/apply race cleanup; 2 tests trong profile-lifecycle log |
+| P41 | VERIFIED (local) | Hồ sơ tự khai private candidate-only, bounds/CAS/competing create và bảo toàn CV; API và browser save/reload, Phase5 report |
+| P42 | VERIFIED (local) | Published/Closed/Archived + derived Expired; version/ownership, application snapshot, close/apply race cleanup; API và browser Phase5 |
 | P50a/P50b | VERIFIED (local) | Role riêng, paged redacted operations/audit UI; CV permission+audit gate;2 tests riêng và browser |
-| P60/P70/P80 | TODO / phụ thuộc task | Acceptance criteria tại REFACTORING_PLAN; không coi thiết kế là chức năng |
+| P61a/P61b | VERIFIED local / CI configured | ESLint/types/full60 tests/build, source guard/advisory audit0; remote CI chưa được xác minh; Phase6 report |
+| P70a | VERIFIED proposal/rehearsal local | Payload shared local API test, IAM diff và rollout/rollback/cost assumptions; SAM/IAM/cloud runtime chưa kiểm chứng; ADR0014 |
+| P70b | AWAITING NEW APPROVAL | Không deploy; cloud worker/operator integration và SAM validation còn gap |
+| P22/P51/P60/P62/P80 | TODO / phụ thuộc task | Acceptance criteria tại REFACTORING_PLAN; không coi thiết kế là chức năng |
 
-Structured parser/CV versions/JD drafts/taxonomy/durable document queue, ATS history, candidate fields, job lifecycle và Administrator API/UI đã có local. Matching score/ranking hoãn theo ADR0010. OCR/DOCX, notifications/messages, cursor jobs/lint/CI/CDN và cloud proposal chưa hoàn thành.
+Structured parser/CV versions/JD drafts/taxonomy/durable document queue, ATS history, candidate fields, job lifecycle và Administrator API/UI đã có local. Matching score/ranking hoãn theo ADR0010. Lint/CI non-deploy và cloud proposal đã có Phase6. OCR/DOCX, notifications/messages, cursor jobs/CDN chưa hoàn thành; cloud rollout chưa được duyệt mới.
 
 ## Nghiệm thu Phase2
 
@@ -80,8 +83,12 @@ Test integration dùng dữ liệu giả và temporary SQLite/files, dọn sau k
 
 ## Những gì chưa kiểm chứng
 
-Automated browser E2E/toàn bộ thiết bị/accessibility, actual AWS state/IAM/event source delivery/quota, billed duration/memory, Billing/Cost Explorer, 500 hay10k concurrent users, model ground truth/metrics. Manual responsive samples Phase2 có trong báo cáo. Lint chưa cấu hình. Chưa deploy thay đổi local. Lỗi dữ liệu legacy status chưa có migration, API từ chối thay vì tự đoán; ATS mới là task P40 riêng.
+Automated browser E2E/toàn bộ thiết bị/accessibility, actual AWS state/IAM/event source delivery/quota, billed duration/memory, Billing/Cost Explorer, 500 hay10k concurrent users, model ground truth/metrics. Manual responsive samples Phase2/5 có trong báo cáo. Lint local đạt từ Phase6; CI remote cần evidence riêng. Chưa deploy thay đổi local. Legacy ATS chỉ có planner/test, chưa chạy migration dữ liệu thật.
 
 ## Phase5 hiện tại
 
-`phase-5-ats-history` kế thừa Phase3 đã push. P40/P41/P42/P50 hoàn tất local; tests/build/browser/package evidence tại report. P30–P33 deferred theo ADR0010. Dùng dữ liệu synthetic; local-only gate giữ nguyên. Không tự merge main. Should-have và cloud readiness tiếp tục nhánh riêng sau push Phase5.
+`phase-5-ats-history` đã push và xác minh remote ref `ff6e8247b7e12bf69d76e1d16b69df22d06d7aae`. P40/P41/P42/P50 hoàn tất local; tests/build/browser/package evidence tại report. P30–P33 deferred theo ADR0010. Dùng dữ liệu synthetic; local-only gate giữ nguyên. Không tự merge main.
+
+## Phase6 hiện tại
+
+P61a/P61b/P70a hoàn tất phạm vi local. [Báo cáo Phase6](PHASE_6_REPORT.md), [cloud proposal](CLOUD_READINESS.md) và [ADR0014](adr/0014-local-quality-and-cloud-readiness.md). 60 tests, lint/types/build đạt; npm audit toàn dependency0 advisory. Remote CI chưa có bằng chứng run. P70b chờ duyệt; không đổi template/IAM/stack. Các Should-have khác tiếp tục phase riêng. Push/ref ghi sau commit, không tự merge main.

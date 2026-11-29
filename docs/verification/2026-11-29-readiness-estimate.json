@@ -1,0 +1,96 @@
+{
+  "test100": {
+    "basis": "Planning assumptions only; not measured usage, an AWS bill or a spending cap",
+    "region": "ap-southeast-1",
+    "pricesCheckedAt": "2026-11-29T15:59:52.615Z",
+    "currency": "USD",
+    "assumptions": {
+      "applications": 100,
+      "apiInvocations": 250,
+      "workerInvocations": 100,
+      "memoryGb": 0.5,
+      "assumedApiBilledSeconds": 2,
+      "assumedWorkerBilledSeconds": 3,
+      "readUnitsIncludingIndexesAndTransactions": 5000,
+      "writeUnitsIncludingIndexesAndTransactions": 2000,
+      "pdfBytes": 131072,
+      "s3Puts": 100,
+      "s3Gets": 100,
+      "s3GbMonths": 0.01220703125,
+      "dynamoGbMonthsIncludingIndexes": 0.01,
+      "logIngestGb": 0.01,
+      "retainedLogGbMonths": 0.0023333333333333335,
+      "standardAlarmCount": 3,
+      "alarmMonths": 1,
+      "getMetricDataMetrics": 100
+    },
+    "breakdownUsd": {
+      "lambdaCompute": 0.00666668,
+      "lambdaRequests": 0.00007,
+      "dynamoRequests": 0.0021325,
+      "dynamoStorage": 0.0028499999999999997,
+      "s3Requests": 0.00054,
+      "s3Storage": 0.00030517578125,
+      "logIngestAndStorage": 0.007069999999999999,
+      "standardAlarms": 0.30000000000000004,
+      "metricCollection": 0.001
+    },
+    "modeledSubtotalUsd": 0.32063435578125005,
+    "excluded": [
+      "Internet transfer and static assets",
+      "SQS failure destination traffic",
+      "Logs Insights queries",
+      "SAM package bucket and old artifacts",
+      "CloudFront/WAF/API Gateway/new worker infrastructure",
+      "Account-shared resources, existing data, repeated runs/retries, growing retained versions",
+      "Taxes, discounts, credits and Free Tier"
+    ]
+  },
+  "projection1000PerMonth": {
+    "basis": "Planning assumptions only; not measured usage, an AWS bill or a spending cap",
+    "region": "ap-southeast-1",
+    "pricesCheckedAt": "2026-11-29T15:59:52.615Z",
+    "currency": "USD",
+    "assumptions": {
+      "applications": 1000,
+      "apiInvocations": 2500,
+      "workerInvocations": 1000,
+      "memoryGb": 0.5,
+      "assumedApiBilledSeconds": 2,
+      "assumedWorkerBilledSeconds": 3,
+      "readUnitsIncludingIndexesAndTransactions": 50000,
+      "writeUnitsIncludingIndexesAndTransactions": 20000,
+      "pdfBytes": 131072,
+      "s3Puts": 1000,
+      "s3Gets": 1000,
+      "s3GbMonths": 0.1220703125,
+      "dynamoGbMonthsIncludingIndexes": 0.1,
+      "logIngestGb": 0.1,
+      "retainedLogGbMonths": 0.023333333333333334,
+      "standardAlarmCount": 3,
+      "alarmMonths": 1,
+      "getMetricDataMetrics": 100
+    },
+    "breakdownUsd": {
+      "lambdaCompute": 0.0666668,
+      "lambdaRequests": 0.0007,
+      "dynamoRequests": 0.021325,
+      "dynamoStorage": 0.028499999999999998,
+      "s3Requests": 0.0054,
+      "s3Storage": 0.0030517578125,
+      "logIngestAndStorage": 0.0707,
+      "standardAlarms": 0.30000000000000004,
+      "metricCollection": 0.001
+    },
+    "modeledSubtotalUsd": 0.49734355781250006,
+    "excluded": [
+      "Internet transfer and static assets",
+      "SQS failure destination traffic",
+      "Logs Insights queries",
+      "SAM package bucket and old artifacts",
+      "CloudFront/WAF/API Gateway/new worker infrastructure",
+      "Account-shared resources, existing data, repeated runs/retries, growing retained versions",
+      "Taxes, discounts, credits and Free Tier"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+node:internal/fs/promises:1424
+  return await PromisePrototypeThen(
+         ^
+
+Error: ENOENT: no such file or directory, access 'C:\Users\ADMIN\Documents\ChatGPT\Jd match cv\JD-Match-Cv\docs\verification\2026-11-29-phase6-foundation.txt'
+    at async access (node:internal/fs/promises:1424:10)
+    at async file:///C:/Users/ADMIN/Documents/ChatGPT/Jd%20match%20cv/JD-Match-Cv/scripts/check-local-foundation.mjs:51:5 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'access',
+  path: 'C:\\Users\\ADMIN\\Documents\\ChatGPT\\Jd match cv\\JD-Match-Cv\\docs\\verification\\2026-11-29-phase6-foundation.txt'
+}
+
+Node.js v26.13.0

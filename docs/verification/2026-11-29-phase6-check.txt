@@ -1,0 +1,122 @@
+
+> jd-match-cv@0.1.0 check
+> npm run lint && npm run check:types && npm test && npm run build
+
+
+> jd-match-cv@0.1.0 lint
+> eslint backend shared scripts frontend/src eslint.config.mjs --max-warnings=0
+
+
+> jd-match-cv@0.1.0 check:types
+> tsc --noEmit
+
+
+> jd-match-cv@0.1.0 test
+> node --test backend/tests/*.test.mjs
+
+✔ Administrator is separate from HR, operations are paged/redacted, and CV access requires permission plus durable audit (611.6626ms)
+✔ DynamoDB paging query has a fixed scope, bounded page and validated opaque LastEvaluatedKey without AWS calls (0.8805ms)
+▶ guest browse, candidate submission, and admin ownership against the actual API
+  ✔ workflow policy enforces ownership, forward-only updates and idempotency (17.6783ms)
+  ✔ simultaneous status changes reject a stale write instead of overwriting the winner (9.4776ms)
+  ✔ private assessments keep pending/manual states unscored and never leak through candidate APIs (38.8959ms)
+  ✔ concurrent submissions keep one application and its PDF (32.7063ms)
+  ✔ a rubric edit during the first submission triggers a review with the new version (29.4296ms)
+✔ guest browse, candidate submission, and admin ownership against the actual API (764.1042ms)
+✔ ATS history is private to authorized HR, append-only, one-way, and retry-idempotent (581.678ms)
+✔ history migration is dry-run, idempotent, and has compare-and-set rollback (46.6468ms)
+✔ legacy advanced status keeps unknown history as a snapshot; ambiguous terminal and unknown statuses stay unchanged (0.4549ms)
+✔ transitions append actor, time, note once and reject reusing a request ID with different data (0.8436ms)
+✔ persisted workflow labels remain ordered and immutable (2.0027ms)
+✔ all 16 transitions preserve forward skips, same-state idempotency and no rollback (0.3556ms)
+✔ unknown or malformed statuses fail closed without coercion (0.2639ms)
+✔ demo login is opt-in and limited to the demo accounts (220.6271ms)
+✔ remembered sessions persist and a reset link is consumed once (519.8899ms)
+✔ CV library API: private CRUD/default/version and immutable application pin (663.446ms)
+✔ legacy reader does not migrate; competing version writes clean loser and retain winner (70.3369ms)
+✔ additive legacy dry-run, atomic migration, idempotence and exact rollback (41.1948ms)
+✔ DynamoDB builder uses same CAS and size/duplicate bounds; no AWS request (1.9426ms)
+✔ CV file failure cleans proven orphan; uncertain transaction retains bytes; committed timeout is recovered (332.9087ms)
+✔ CV/version lifetime limits enforced before file writes and rollback refuses changed records (100.6757ms)
+✔ absolute dates use DD/MM/YYYY and Vietnam calendar days (1.9479ms)
+✔ relative time counts calendar days, including midnight, month and year boundaries (0.4825ms)
+✔ missing and invalid inputs never become dates or unsafe UI strings (0.4713ms)
+✔ future days have a neutral label; future instants on today still belong to today (0.1836ms)
+✔ deadline includes the full Vietnam calendar day and normalizes ISO offsets (0.2245ms)
+✔ every sample job has independent valid dates with a deadline on or after publication (1.6177ms)
+✔ JD draft stays private; ownership, review, CAS, publish replay and date stability (656.041ms)
+✔ concurrent draft edits and publish/create transaction never publish a stale edit or duplicate job (160.1937ms)
+✔ application and recommendation endpoints enforce the same Vietnam deadline policy (575.3338ms)
+✔ deadline includes the final millisecond of the Vietnam day for dates and ISO offsets (4.2489ms)
+✔ legacy missing deadlines stay open; malformed dates and clocks fail closed (0.8337ms)
+✔ job lifecycle is versioned, tenant scoped, terminal, and application keeps public JD snapshot (673.3995ms)
+✔ closing a previously locked job races safely with submission and cleans uncommitted upload (299.2002ms)
+✔ publication dates persist through API and seeds; deadlines validate on the server (241.9018ms)
+✔ cloud experiment payload rehearses against local API with synthetic PDF, private projection and one-way status (498.9041ms)
+✔ default local server starts a separate worker and completes an uploaded synthetic CV (1730.8073ms)
+✔ upload atomically queues real Pending task; status is private and file usable before processing (202.4653ms)
+✔ producer database conflict rolls back CV and task together and removes proven unused files (66.8812ms)
+✔ durable task dedupe, concurrent claim, stale fencing, backoff and bounded dead letter (62.9967ms)
+✔ completion is atomic with domain changes and duplicate delivery cannot rewrite result (54.9376ms)
+✔ actual isolated CV/JD parser completes API tasks; pending draft cannot edit/publish; immutable source retained (603.7098ms)
+✔ persisted queue survives worker crash and DB reopen; stale output cannot replace recovered result (206.6945ms)
+✔ worker timeout, transient output failure, missing source and exhausted leases recover with bounds (223.2645ms)
+✔ completion response lost after commit is recovered, and paged reconciliation advances without loading full queue (304.1818ms)
+✔ professional profile API is candidate-only, bounded, revision-safe, and preserves CV data (441.5055ms)
+✔ professional profile competing first writes use conditional create (100.7481ms)
+✔ planning formula uses explicit assumptions, includes fixed alarms and never claims measured billing (7.2497ms)
+✔ backend rubric scores and counts match the former UI formula across all evidence states (2.174ms)
+✔ pending and manual extraction never become numerical screening scores (1.0029ms)
+✔ invalid criteria, evidence and version drift require manual review instead of NaN or invented zero (12.5622ms)
+✔ versioned catalog resolves aliases, boundaries and ambiguity without engine edits (3.9393ms)
+✔ structured documents preserve separate required/preferred skills and exact evidence (5.8338ms)
+✔ source guard detects synthetic signatures and private paths without returning secret values (3.3212ms)
+✔ Vietnamese and English structured text retain exact evidence and unknown != zero (17.5369ms)
+✔ PDF pipeline really extracts synthetic text; unreadable/low text preserves manual state (107.8854ms)
+✔ JD fields are suggestions with evidence, never a publication decision or internal rubric (1.1919ms)
+✔ real Vietnamese PDF Unicode extraction and page bound before extraction (10.8975ms)
+ℹ tests 60
+ℹ suites 0
+ℹ pass 60
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5141.8931
+
+> jd-match-cv@0.1.0 build
+> tsc --noEmit && vite build frontend --base ./ --outDir ../dist --emptyOutDir && node scripts/compress-static.mjs
+
+vite v6.4.6 building for production...
+transforming...
+✓ 1649 modules transformed.
+rendering chunks...
+computing gzip size...
+../dist/index.html                                           0.98 kB │ gzip:  0.54 kB
+../dist/assets/jobs-workplace-960-BtqPetXw.webp             22.04 kB
+../dist/assets/companies-team-960-Bz6VUrlg.webp             47.21 kB
+../dist/assets/jobs-workplace-1920-Die_p7TO.webp            60.80 kB
+../dist/assets/home-interview-mobile-720-3YQzs0yT.webp      61.96 kB
+../dist/assets/home-interview-960-D1mDbxoP.webp             65.55 kB
+../dist/assets/office-team-720-CtoR2iM0.webp                81.98 kB
+../dist/assets/companies-team-1600-B42B6rXT.webp            97.52 kB
+../dist/assets/home-interview-mobile-1080-DHXdLKxK.webp    116.38 kB
+../dist/assets/jobs-workplace-3200-Dx-bMJiM.webp           129.78 kB
+../dist/assets/jobs-workplace-4000-DfDil-uz.webp           187.81 kB
+../dist/assets/home-interview-1920-BRgya5Xx.webp           187.99 kB
+../dist/assets/home-interview-mobile-1440-JSc4jqwh.webp    190.31 kB
+../dist/assets/office-team-1280-C2QqKi9L.webp              194.29 kB
+../dist/assets/companies-team-3200-Bz0lfhhr.webp           264.03 kB
+../dist/assets/office-team-1920-BRwaba_l.webp              353.90 kB
+../dist/assets/home-interview-3200-kFeq0MsO.webp           440.29 kB
+../dist/assets/home-interview-4000-y2LQE4iQ.webp           679.70 kB
+../dist/assets/office-team-3200-lfxRARWi.webp              840.85 kB
+../dist/assets/office-team-4000-ChCU0TT0.webp            1,235.81 kB
+../dist/assets/AdministratorDashboard-CQoLS7uS.css           2.00 kB │ gzip:  0.75 kB
+../dist/assets/RecruitingDashboard-CAos9J3V.css              6.63 kB │ gzip:  1.46 kB
+../dist/assets/index-DoSxHi3_.css                           69.04 kB │ gzip: 13.52 kB
+../dist/assets/AdministratorDashboard-CzsvMfkw.js            7.45 kB │ gzip:  2.90 kB
+../dist/assets/RecruitingDashboard-ChDcBlTB.js              57.36 kB │ gzip: 16.09 kB
+../dist/assets/index-mHOZXVop.js                           321.91 kB │ gzip: 94.95 kB
+✓ built in 1.61s
+Precompressed static text assets: Brotli and gzip; private API responses excluded.

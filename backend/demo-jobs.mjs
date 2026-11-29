@@ -1523,7 +1523,7 @@ const entryRoles = [
 ]
 
 const entryJobs = entryRoles.map(({ company: name, criteria, benefits: roleBenefits, ...role }) => {
-  const { roles, benefits, ...employer } = employers.find((entry) => entry.company === name)
+  const { roles: _roles, benefits, ...employer } = employers.find((entry) => entry.company === name)
   return {
     ...employer, ...role, experience: 'Không yêu cầu kinh nghiệm', overtime: 'Không yêu cầu',
     benefits: [...benefits, ...roleBenefits],

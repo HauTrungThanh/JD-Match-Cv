@@ -17,5 +17,6 @@ Không sửa lịch sử quyết định để che migration. Quyết định th
 | [0011-append-only-application-history.md](0011-append-only-application-history.md) | Accepted (local) | Status history inline, scoped HR projection, CAS append, safe legacy plan |
 | [0012-professional-profile-and-job-lifecycle.md](0012-professional-profile-and-job-lifecycle.md) | Accepted (local) | Private candidate fields, CAS job lifecycle, submission snapshot/transaction |
 | [0013-administrator-operations-audit.md](0013-administrator-operations-audit.md) | Accepted (local) | Separate operator role, bounded/redacted pages, explicit CV permission and audit gate |
+| [0014-local-quality-and-cloud-readiness.md](0014-local-quality-and-cloud-readiness.md) | Accepted (local) | Lint/types/security/CI non-deploy; cloud proposal và rollout gate |
 
 ADR mới gồm: bối cảnh, lựa chọn, phương án khác, tác động dữ liệu/API/security/cost, migration/rollback và bằng chứng nghiệm thu.

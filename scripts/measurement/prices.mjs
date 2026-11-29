@@ -63,6 +63,7 @@ const result = {
     logIngestGb: rate('AmazonCloudWatch', 'DataProcessing-Bytes'),
     logStorageGbMonth: rate('AmazonCloudWatch', 'TimedStorage-ByteHrs'),
     metricDataMetric: rate('AmazonCloudWatch', 'CW:GMD-Metrics'),
+    standardAlarmMonth: rate('AmazonCloudWatch', 'CW:AlarmMonitorUsage'),
   },
 }
 await save(resolve(root, config.out, 'prices.json'), result)

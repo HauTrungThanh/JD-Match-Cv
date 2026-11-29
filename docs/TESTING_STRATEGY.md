@@ -4,7 +4,7 @@
 
 - `npm.cmd test`: Node built-in tests under `backend/tests/*.test.mjs`, local temp SQLite/files; no personal CV.
 - `npm.cmd run build`: `tsc --noEmit`, Vite production bundle, Brotli/gzip asset generation.
-- No `lint` script, no ESLint/Prettier test and no project `.github` CI at audit baseline.
+- Từ Phase6: `npm.cmd run lint`, `npm.cmd run check:types`, `npm.cmd run check` gộp lint/types/test/build; `npm.cmd run check:security` source guard giới hạn. CI non-deploy trong `.github/workflows/local-quality.yml`; remote run cần kiểm chứng riêng.
 - These do not test browser E2E, Lambda, AWS, measured cost, concurrent AWS load or model quality.
 
 Sau build và đóng gói offline local, chạy `node scripts/check-local-foundation.mjs` để kiểm tra tài liệu chủ, section27, liên kết file Markdown (không truy cập web), relative runtime imports và hash source/artifact, import API/shared policy. Script không khởi tạo handler Lambda hoặc gọi AWS. Nó không thay SAM validation, kiểm tra dependency động hay browser E2E.
@@ -32,7 +32,9 @@ Master Prompt yêu cầu kiểm thử từng task. Chỉ báo passed cho kiểm 
 
 ## Baseline and current task
 
-Phase3 final automated API/unit suite47 tests, type/build/package checks and manual in-app-browser verification use synthetic data in ignored `.local/phase-3-browser-data`, never cloud or existing local user DB. Exact results [PROGRESS](PROGRESS.md), report [PHASE_3_REPORT](PHASE_3_REPORT.md). Manual browser checks cover pending→completed CV parsing, structured fields, Pending JD→worker complete→private Draft review; not automated E2E/accessibility audit or full device matrix. No lint configured. Real Vietnamese extraction fixture has synthetic ToUnicode map, not an external licensed font or personal PDF. Phase2 prior browser test/report retained.
+Phase3 final automated API/unit suite47 tests, type/build/package checks and manual in-app-browser verification use synthetic data in ignored `.local/phase-3-browser-data`, never cloud or existing local user DB. Exact results [PROGRESS](PROGRESS.md), report [PHASE_3_REPORT](PHASE_3_REPORT.md). Manual browser checks cover pending→completed CV parsing, structured fields, Pending JD→worker complete→private Draft review; not automated E2E/accessibility audit or full device matrix. Lint lúc Phase3 chưa cấu hình. Real Vietnamese extraction fixture has synthetic ToUnicode map, not an external licensed font or personal PDF. Phase2 prior browser test/report retained.
+
+Phase6:60 tests, lint/types/build, offline artifact checks và advisory/source guard; rehearsal payload dùng chung cloud runner nhưng chạy local API. Guard chỉ high-confidence patterns, không comprehensive secret scan/pentest; npm audit là snapshot advisory registry. Chi tiết và logs tại [Phase6 report](PHASE_6_REPORT.md). Không chạy cloud runner/preflight/collect.
 
 See `PROGRESS.md` with exact baseline test/build and post-change evidence. Local wall time/measurements never stand in for Lambda billed duration.
 

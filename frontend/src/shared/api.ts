@@ -1,4 +1,4 @@
-import type { Account, Application, CompanyInvite, CompanyMember, CompanyProfile, CvSelection, CvVersion, SavedCv, JobRecommendation, PersonalProfile, ProfessionalProfile, ProfessionalProfileResponse, PublicJob } from './model'
+import type { Account, Application, CompanyProfile, CvSelection, CvVersion, SavedCv, JobRecommendation, PersonalProfile, ProfessionalProfile, ProfessionalProfileResponse, PublicJob } from './model'
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message) }

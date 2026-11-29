@@ -4,6 +4,7 @@ import { appendFile, mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { load, options, percentile, requireValue, root, save } from './common.mjs'
+import { publicationPayload } from './scenario.mjs'
 
 const config = options({
   execute: { type: 'boolean', default: false },
@@ -104,9 +105,7 @@ try {
   }
   for (let index = 0; index < manifest.jobCount; index++) {
     const job = await request('/api/admin/jobs', { phase: 'setup', method: 'POST', cookie: hr.cookie, expected: 201,
-      json: { title: `${runId} Python developer ${index}`, company: 'Synthetic Company', department: 'Engineering', location: 'Synthetic city',
-        summary: 'Controlled synthetic load for the JD Match CV experiment.', responsibilities: ['Build Python services.'],
-        criteria: [{ label: 'Python', weight: 60, required: true }, { label: 'PostgreSQL', weight: 40, required: false }] } })
+      json: publicationPayload(runId, index) })
     jobIds.push(job.data.id)
   }
   const catalogue = (await request('/api/jobs', { phase: 'verify' })).data

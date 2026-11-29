@@ -55,7 +55,7 @@ flowchart TD
 | P42 / 5 | Job Closed/Expired/Archived lifecycle | P23,P40b | Explicit transitions/version, deadline-derived expiry, close blocks apply/recommend, preserve application JD snapshot; company ownership/concurrency/API/UI tests |
 | P50a / 5 | Role Administrator riêng và scoped policies | P40b | HR không có admin quyền; deny-by-default; quyền xem CV riêng được audit |
 | P50b / 5 | Admin processing/errors/audit UI | P50a | UI/API thật, actor/action/resource/time + redaction, pagination, access denial tests |
-| P70a / 6 | Cloud proposal và rehearsal local | P33b,P41,P42,P50b | Template diff, IAM/packaging checks, rollback, test evidence, region prices + usage assumptions; chờ duyệt |
+| P70a / 6 | Cloud proposal và rehearsal local | P41,P42,P50b; P33 deferred ADR0010/0014 | Template diff, IAM/packaging checks, rollback, test evidence, region prices + usage assumptions; chờ duyệt; không claim model evaluation |
 | P70b / 6 | Cloud rollout + bounded verification | P70a + duyệt mới | Deploy được duyệt, budget/stop conditions, measured metrics rõ; không dùng cost formula như hóa đơn |
 
 ## Should-have
