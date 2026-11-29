@@ -32,3 +32,11 @@ Trước restyle: chụp trạng thái hiện tại, nêu lỗi hierarchy/spacin
 Breakpoint hiện có chủ yếu730px navigation/layout,960px auth intro và các điều chỉnh440/460/540px; chưa ép thành framework breakpoint mới. Audit từng flow, không suy ra đã responsive toàn hệ thống chỉ từ sự tồn tại media query.
 
 Chi tiết component/API/state/skills: [FRONTEND_AUDIT](FRONTEND_AUDIT.md). Đây cũng là hướng dẫn UI/UX cho audit V2; không tạo thêm nguồn thiết kế trùng lặp.
+
+## Sáng/tối — R55, 30/11/2026
+
+Nút Moon/Sun tại TopBar dùng lucide-react, label tiếng Việt và aria-pressed, thao tác được bằng bàn phím. `tokens.css` giữ palette sáng, thêm `:root[data-theme='dark']`: canvas#121b17, paper#1c2922, ink#e1ebe4, quiet#b1c4b7, accent#83cba9. `--on-accent` dành cho chữ trên nút và trang đang chọn; giữ màu thương hiệu trên ảnh. Form đăng nhập, error, native controls/color-scheme và muted text theo tokens, không dùng filter đảo màu ảnh/logo.
+
+`frontend/public/theme.js` là script cùng origin chạy trước CSS: chỉ nhận light/dark từ localStorage key `jdmatch-theme`, fallback prefers-color-scheme của máy khi mở trang. TopBar lưu lựa chọn; storage bị chặn thì vẫn đổi được trong trang hiện tại. Không đồng bộ tài khoản/server, không cam kết theo dõi thay đổi OS hoặc tab khác ngay khi trang đang mở. Tệp `/theme.js` có đường phục vụ chính xác/no-cache trong web handler, không mở thêm wildcard hoặc nới CSP. Không dependency/service/schema mới.
+
+Thông báo tuyển dụng nằm ngay sau tiêu đề hồ sơ, trước hai cột thông tin và CV/gợi ý, ở cả chế độ xem/sửa; HR không nhận phần cài đặt này. [Kiểm chứng R55](verification/2026-11-30-r55-ui.md).

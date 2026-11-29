@@ -1,5 +1,19 @@
 # Tiến độ — nguồn chủ
 
+## Task R55 — thông báo đầu hồ sơ và giao diện sáng/tối, 30/11/2026
+
+Nhánh `intermediate/phase-5-recruitment-ui`, tiếp nối R54. VERIFIED local: chuyển NotificationPreferences trước nội dung hồ sơ/CV; TopBar thêm nút sáng/tối lưu localStorage, mặc định theo máy khi chưa chọn. Token CSS tối cho nền/chữ/nút/viền/native controls và thẻ đăng nhập, giữ thương hiệu/ảnh/logo.
+
+Node22.23.5 lint/types/77tests/build đạt; thêm kiểm tra bootstrap với7trường hợp stored/system/invalid/blocked storage. Browser xác minh dark reload/navigation, keyboard light toggle, profile view/edit, login, jobs và HR; bounds320/417/768/1656CSSpx không tràn. Asset theme.js200/no-cache/CSP giữ nguyên. [Báo cáo](verification/2026-11-30-r55-ui.md), [log](verification/2026-11-30-r55-check.txt). Local preview4175 đã khởi động lại; chưa push/deploy/AWS calls/main, không nghiệm thu toàn bộ Phase5.
+
+## Task R54 — CV và gợi ý nằm ngoài phần sửa thông tin, 30/11/2026
+
+Nhánh `intermediate/phase-5-recruitment-ui`. Yêu cầu mới điều chỉnh UX R53: ứng viên quản lý CV/gợi ý ngay ở chế độ xem; HR chỉ xem thông tin nghề nghiệp tại trang hồ sơ. Chỉ local; chưa push/deploy.
+
+- R54 VERIFIED local: giữ form cá nhân/nghề nghiệp trong cột thông tin; thư viện CV và công tắc/gợi ý là mục riêng, hiển thị cả khi xem/sửa. Công tắc dùng dữ liệu đã lưu, không gửi bản nháp; form lưu giữ thiết lập gợi ý hiện tại. Có trạng thái đang tải/lỗi/thiếu CV/tắt/chưa có kết quả.
+- Trang hồ sơ HR bỏ khối tải CV; link CV gốc theo đơn vẫn ở quản lý tuyển dụng. Không sửa API/quyền/schema/dependency/hạ tầng. HR không thấy thư viện hoặc cài đặt của ứng viên.
+- Node22.23.5 lint/types/76tests/build đạt; bổ sung assertion API bật/tắt không đổi hồ sơ nghề nghiệp/thư viện. Browser dữ liệu giả1280/768/375: xem/sửa, toggle với draft, hủy/reload, gợi ý, HR info-only và link CV theo đơn; không tràn ngang, console0error/warn. [Báo cáo](verification/2026-11-30-r54-ui.md), [log](verification/2026-11-30-r54-check.txt). Không nghiệm thu toàn bộ Phase5 hoặc cloud.
+
 ## W60–W62 / cập nhật AWS đã duyệt, 30/11/2026
 
 Nhánh `intermediate/phase-6-aws-rollout`, base `intermediate/phase-5-recruitment-ui@5f3bf15`. Người dùng đã duyệt kế hoạch cụ thể sau kiểm thử và dự toán. Đã cập nhật cloud theo W62 dưới; các phần ngoài phạm vi vẫn cần phê duyệt riêng.

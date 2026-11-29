@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-30 — R55 / thông báo đầu hồ sơ và sáng/tối
+
+- Chuyển Thông báo tuyển dụng lên đầu nội dung hồ sơ. Upload CV/gợi ý vẫn ngoài form sửa, HR vẫn chỉ xem thông tin.
+- Thêm nút sáng/tối có label/bàn phím trên TopBar; lưu lựa chọn tại trình duyệt, fallback theo máy lúc mở trang. CSS tokens tối, native color-scheme, màu chữ nút/phân trang và thẻ đăng nhập đồng bộ; không dependency hoặc đổi navigation.
+- Script cùng origin khôi phục theme trước CSS, asset `/theme.js` được phục vụ theo exact allowlist/no-cache; CSP giữ nguyên. Local lint/types/77tests/build và browser kiểm tra đạt; [R55 report](verification/2026-11-30-r55-ui.md). Chưa deploy/push.
+
+## 2026-11-30 — R54 / tách quản lý CV khỏi chỉnh sửa thông tin
+
+- Hồ sơ ứng viên luôn có thư viện/upload CV và việc làm gợi ý ở mục riêng; nút chỉnh sửa chỉ mở form thông tin cá nhân/nghề nghiệp. Công tắc opt-in lưu độc lập bằng thông tin đã lưu, không ghi bản nháp; lưu hồ sơ không tắt nhầm gợi ý.
+- Trang hồ sơ HR chỉ hiện thông tin nghề nghiệp; tải CV đã nộp tại quản lý ứng viên của tin tuyển dụng. Giữ endpoint/phân quyền và immutable CV theo đơn; xóa CSS khối CV HR không còn dùng.
+- Lint/types/76tests/build và browser synthetic desktop/tablet/mobile đạt. [Bằng chứng R54](verification/2026-11-30-r54-ui.md). Chỉ local, chưa push/deploy; không thay data model/service hoặc coi bản AWS đã cập nhật.
+
 ## 2026-11-30 — W62 / triển khai AWS theo phạm vi được duyệt
 
 - Cập nhật hai Lambda và API ConditionCheckItem trên đúng bảng; change set chỉ3Modify, không replacement/service/index/config/seed/migration. Stack UPDATE_COMPLETE, SHA256 hai gói khớp release đã kiểm thử. [Biên bản](AWS_ROLLOUT_2026-11-30.md).

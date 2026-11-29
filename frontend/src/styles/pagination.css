@@ -6,8 +6,8 @@
 .job-pagination { flex-wrap: wrap; }
 .job-pagination button { display: grid; place-items: center; min-width: 44px; height: 44px; padding: 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); font: inherit; font-weight: 650; cursor: pointer; }
 .job-pagination button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-.job-pagination button[aria-current="page"] { border-color: var(--accent); background: var(--accent); color: white; }
-.job-pagination button[aria-current="page"]:hover { color: white; }
+.job-pagination button[aria-current="page"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.job-pagination button[aria-current="page"]:hover { color: var(--on-accent); }
 .job-pagination button:disabled { opacity: .4; cursor: default; }
 .pagination-gap { display: grid; width: 20px; place-items: center; color: var(--quiet); }
 @media (max-width: 730px) {

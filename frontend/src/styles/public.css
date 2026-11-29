@@ -1,4 +1,6 @@
 .topbar { gap: 20px; }
+.topbar-tools { display: flex; align-items: center; justify-content: end; gap: 12px; min-width: 0; }
+.theme-toggle { flex: 0 0 44px; }
 .brand { color: var(--ink); text-decoration: none; flex: 0 0 auto; }
 .top-links { display: flex; align-items: center; gap: 20px; margin-inline-end: auto; }
 .top-links a {
@@ -150,6 +152,7 @@
   .admin-job-actions { width: 100%; justify-content: flex-start; }
   .jobs-hero, .public-content, .public-footer { width: calc(100% - 24px); }
   .topbar { column-gap: 10px; row-gap: 0; flex-wrap: wrap; }
+  .topbar-tools { flex-wrap: wrap; gap: 8px; margin-left: auto; }
   .top-links { flex: 1 0 100%; order: 3; flex-wrap: wrap; gap: 0 16px; }
   .jobs-hero { grid-template-columns: minmax(0, 1fr); margin-block: 14px 24px; }
   .hero-copy { padding: 24px 20px; gap: 12px; }

@@ -36,7 +36,7 @@ async function serve(path, request) {
   const method = request.method
   if (method !== 'GET' && method !== 'HEAD') return new Response('Method not allowed', { status: 405 })
   const file = path === '/' ? 'index.html' :
-    /^(?:\/(?:assets|images)\/[\w.-]+|\/favicon\.svg)$/.test(path) ? path.slice(1) : ''
+    /^(?:\/(?:assets|images)\/[\w.-]+|\/(?:favicon\.svg|theme\.js))$/.test(path) ? path.slice(1) : ''
   const contentType = media[extname(file)]
   if (!file || !contentType) return new Response('Not found', { status: 404 })
   try {

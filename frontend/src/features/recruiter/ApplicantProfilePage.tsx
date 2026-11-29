@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, FileText, UserRound } from 'lucide-react'
+import { ArrowLeft, UserRound } from 'lucide-react'
 import type { Account, ApplicantProfile } from '../../shared/model'
 import { errorText } from '../../shared/model'
 import { TopBar } from '../../shared/TopBar'
-import { formatVietnamDate } from '../../../../shared/job-dates.mjs'
 import { ProfessionalProfileView } from '../profile/ProfessionalProfileView'
 import { adminApi } from './adminApi'
 import '../../styles/profile.css'
@@ -31,10 +30,6 @@ export function ApplicantProfilePage({ applicationId, account, onSignOut }: {
       {error ? <p className="form-error" role="alert">{error}</p> : !data ? <p role="status">Đang tải hồ sơ…</p> : <>
         <section className="panel profile-card profile-identity"><h2>{data.candidateName}</h2>
           <p>Hồ sơ nghề nghiệp hiện tại do ứng viên tự khai; có thể khác với thời điểm nộp đơn.</p>
-          <div className="profile-submitted-cv"><div><h3>CV đã nộp</h3><p>{data.application.fileName}</p>
-            <small>Nộp ngày {formatVietnamDate(data.application.submittedAt)}</small></div>
-            <a className="outline-button" href={adminApi.cvPath(data.application.id)}><FileText size={16} aria-hidden="true" />Tải CV đã nộp</a>
-          </div>
         </section>
         <section className="panel profile-card professional-profile-editor"><h2>Hồ sơ nghề nghiệp</h2>
           <ProfessionalProfileView profile={data.profile} />

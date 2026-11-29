@@ -60,12 +60,12 @@
 .photo-screen .brand-icon { background: var(--brand-mark); color: var(--brand-ink); }
 .photo-screen .top-links a::after { background: var(--brand-mark); }
 .photo-screen .topbar :focus-visible { outline-color: var(--brand-mark); }
-.photo-screen .topbar :is(.outline-button, .sign-out) {
+.photo-screen .topbar :is(.outline-button, .sign-out, .theme-toggle) {
   border-color: var(--brand-mark);
   background: rgb(10 33 25 / .48);
   color: var(--brand-on);
 }
-.photo-screen .topbar :is(.outline-button, .sign-out):hover { background: var(--brand-mark); color: var(--brand-ink); }
+.photo-screen .topbar :is(.outline-button, .sign-out, .theme-toggle):hover { background: var(--brand-mark); color: var(--brand-ink); }
 .auth-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, min(46%, 520px));
@@ -102,7 +102,7 @@
 .auth-data-note { margin-top: auto; padding-top: 8px; color: var(--brand-muted); font-size: .875rem; line-height: 1.4; }
 .photo-panel {
   min-width: 0;
-  border: 1px solid rgb(247 251 247 / .8);
+  border: 1px solid var(--photo-panel-edge);
   border-radius: 16px;
   background: var(--paper);
   color: var(--ink);
@@ -110,7 +110,7 @@
 }
 @supports (backdrop-filter: blur(1px)) {
   .photo-panel {
-    background: rgb(247 251 247 / .82);
+    background: var(--photo-panel-background);
     backdrop-filter: blur(8px);
   }
 }
@@ -160,7 +160,7 @@
   border: 1px solid var(--accent);
   border-radius: 6px;
   background: var(--accent);
-  color: var(--brand-on);
+  color: var(--on-accent);
   font-size: 1rem;
   font-weight: 720;
 }
@@ -181,9 +181,9 @@
 .role-choices label svg { color: var(--accent); }
 .form-error {
   padding: 6px 8px;
-  border-left: 2px solid #a43939;
-  background: #fcf0ef;
-  color: #813232;
+  border-left: 2px solid var(--danger-edge);
+  background: var(--danger-surface);
+  color: var(--danger);
   font-size: .9375rem;
   line-height: 1.3;
 }

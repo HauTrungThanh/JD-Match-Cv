@@ -65,6 +65,18 @@ test('professional profile API is candidate-only, bounded, revision-safe, and pr
     assert.equal(persisted.customLegacyField, legacy.customLegacyField)
     assert.deepEqual(persisted.professionalProfile, profile)
 
+    const savedPersonal = await (await request('/api/profile', { session: owner.session })).json()
+    const { name, phone, positionTitle, location, desiredTitle } = savedPersonal
+    for (const recommendationsEnabled of [true, false]) {
+      const toggled = await request('/api/profile', { method: 'PATCH', session: owner.session,
+        data: { name, phone, positionTitle, location, desiredTitle, recommendationsEnabled } })
+      assert.equal(toggled.status, 200)
+      const result = await toggled.json()
+      assert.equal(result.recommendationsEnabled, recommendationsEnabled)
+      assert.equal(result.name, savedPersonal.name)
+      assert.deepEqual(await store.get(key), persisted, 'recommendation setting must preserve professional profile and CV library')
+    }
+
     assert.equal((await request('/api/profile/professional', { method: 'PATCH', session: owner.session, data: { revision: 0, profile } })).status, 409,
       'stale writes must fail rather than overwrite newer profile data')
     const tooManySkills = { ...profile, skills: Array.from({ length: 41 }, (_, index) => 'Skill ' + index) }

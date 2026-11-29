@@ -15,3 +15,7 @@ Không schema/database migration, backfill dữ liệu, dependency, IAM hoặc s
 ## Migration/rollback và nghiệm thu
 
 Không thay stored JSON/schema/index; rollback code bỏ numbered capability/API và HR profile route, dữ liệu hiện có giữ nguyên. Không reset DB/main. Tests cần count/filter/last/invalid page/TTL/private projection; HR owner/member/other-company/revocation/guest/candidate denial; bản CV đã nộp giữ nguyên khi default đổi. Browser cần xem/sửa/hủy/lưu, trang cuối/filters và responsive. Trạng thái/evidence tại PROGRESS, chưa nhận hoàn tất trước khi chạy kiểm tra.
+
+## Bổ sung R54 — yêu cầu UX ngày30/11/2026
+
+Ứng viên luôn thấy thư viện/upload CV và gợi ý việc làm ngoài form thông tin, ở cả chế độ xem và sửa. Chỉ thông tin cá nhân/nghề nghiệp chuyển xem/sửa. Công tắc gợi ý opt-in lưu riêng bằng các giá trị cá nhân đã lưu, không gửi draft trong form. Trang hồ sơ HR bỏ phần CV; HR tải đúng CV của đơn tại màn hình quản lý ứng viên. Contract API vẫn tương thích, quyền kiểm tra theo từng đơn và immutable pin giữ nguyên; không migration hoặc cloud changes. Rollback chỉ các thay đổi giao diện R54, không xóa CV hay thiết lập đã lưu. Bằng chứng tại [R54 report](../verification/2026-11-30-r54-ui.md).

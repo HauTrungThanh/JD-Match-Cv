@@ -1,7 +1,16 @@
-import { FileCheck2, LogOut } from 'lucide-react'
+import { useState } from 'react'
+import { FileCheck2, LogOut, Moon, Sun } from 'lucide-react'
 import type { Account } from './model'
 
 export function TopBar({ account, onSignOut }: { account?: Account | null; onSignOut?: () => void }) {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark')
+  function toggleTheme() {
+    const theme = dark ? 'light' : 'dark'
+    document.documentElement.dataset.theme = theme
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#eef1ed' : '#121b17')
+    try { localStorage.setItem('jdmatch-theme', theme) } catch { /* Keep appearance for this page when storage is blocked. */ }
+    setDark(!dark)
+  }
   const [page, query] = window.location.hash.slice(1).split('?')
   const isJobDetail = page.startsWith('viec-lam/') || (page === 'ung-vien' && Boolean(new URLSearchParams(query).get('job')))
   const isJobList = page === 'viec-lam' || page === 'ung-vien'
@@ -21,6 +30,12 @@ export function TopBar({ account, onSignOut }: { account?: Account | null; onSig
         {account?.role === 'recruiter' && <a href="#hr" aria-current={page === 'hr' ? 'page' : undefined}>Quản lý tuyển dụng</a>}
         {account?.role === 'administrator' && <a href="#quan-tri" aria-current={page === 'quan-tri' ? 'page' : undefined}>Vận hành hệ thống</a>}
       </nav>
+      <div className="topbar-tools">
+      <button className="icon-button theme-toggle" type="button" onClick={toggleTheme}
+        aria-label={dark ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'} aria-pressed={dark}
+        title={dark ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}>
+        {dark ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
+      </button>
       {account ? (
         <div className="account-tools">
           <a className="profile-avatar-link" href="#ho-so-ca-nhan" aria-label="Mở hồ sơ cá nhân"
@@ -33,6 +48,7 @@ export function TopBar({ account, onSignOut }: { account?: Account | null; onSig
           </button>
         </div>
       ) : <a className="outline-button" href="#dang-nhap">Đăng nhập</a>}
+      </div>
     </header>
   )
 }
