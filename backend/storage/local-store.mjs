@@ -1,6 +1,7 @@
 import { mkdir, open, readFile, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { validateTransaction } from './transactions.mjs'
 
 export async function openLocalStore(directory) {
   const uploads = join(directory, 'uploads')
@@ -28,6 +29,7 @@ export async function openLocalStore(directory) {
   const update = db.prepare('UPDATE records SET value = ? WHERE key = ?')
   const compareAndUpdate = db.prepare('UPDATE records SET value = ? WHERE key = ? AND value = ?')
   const remove = db.prepare('DELETE FROM records WHERE key = ?')
+  const compareAndRemove = db.prepare('DELETE FROM records WHERE key = ? AND value = ?')
   const purge = db.prepare('DELETE FROM rate_limits WHERE expires <= unixepoch()')
   const purgeRecords = db.prepare('DELETE FROM records WHERE expires <= unixepoch()')
   const bump = db.prepare(`
@@ -36,6 +38,22 @@ export async function openLocalStore(directory) {
   `)
 
   return {
+    async transact(operations) {
+      validateTransaction(operations)
+      db.exec('BEGIN IMMEDIATE')
+      try {
+        for (const op of operations) {
+          let changed
+          if (op.type === 'create') changed = create.run(op.key, op.indexes?.scope ?? null, op.indexes?.secondary ?? null, JSON.stringify(op.value), null).changes === 1
+          else if (op.type === 'update') changed = compareAndUpdate.run(JSON.stringify(op.value), op.key, JSON.stringify(op.expected)).changes === 1
+          else if (op.type === 'remove') changed = compareAndRemove.run(op.key, JSON.stringify(op.expected)).changes === 1
+          else changed = get.get(op.key)?.value === JSON.stringify(op.expected)
+          if (!changed) { db.exec('ROLLBACK'); return false }
+        }
+        db.exec('COMMIT')
+        return true
+      } catch (error) { db.exec('ROLLBACK'); throw error }
+    },
     async get(key) {
       const row = get.get(key)
       return row ? JSON.parse(row.value) : null

@@ -1,4 +1,28 @@
 .profile-content { padding-top: 28px; }
+.cv-library-list, .cv-versions ul { list-style: none; padding: 0; margin: 0; }
+.cv-library-list > li { display: grid; gap: 12px; padding: 20px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.cv-name-form { display: flex; gap: 12px; align-items: end; }
+.cv-name-form .form-field { flex: 1; min-width: 0; }
+.cv-name-form .text-button { flex-shrink: 0; min-height: 44px; }
+.cv-library-meta, .cv-library-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.cv-library-meta { font-size: .86rem; color: var(--quiet); }
+.cv-library-meta strong { color: var(--accent); background: var(--accent-surface); border-radius: 5px; padding: 3px 7px; }
+.cv-library-actions .text-button { min-height: 36px; }
+.cv-library-actions .profile-upload-picker { font-size: .85rem; min-height: 36px; }
+.cv-versions { border-left: 2px solid var(--accent-edge); padding-left: 14px; }
+.cv-versions li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: .9rem; }
+.cv-versions li span { min-width: 0; overflow-wrap: anywhere; }
+.cv-versions small { display: block; color: var(--quiet); }
+.cv-remove { color: var(--quiet); font-size: .85rem; }
+.cv-remove summary { cursor: pointer; padding: 6px 0; }
+.cv-remove p { margin: 8px 0; line-height: 1.5; }
+.parsed-cv-details { display: grid; gap: 14px; padding: 16px; background: var(--surface); border-radius: 8px; line-height: 1.5; overflow-wrap: anywhere; }
+.parsed-cv-details dl { display: grid; gap: 12px; }
+.parsed-cv-details dt { color: var(--quiet); font-size: .85rem; }
+.parsed-cv-details dd { margin: 2px 0 0; }
+.parsed-cv-details blockquote { border-left: 2px solid var(--accent-edge); margin: 12px 0; padding-left: 12px; }
+.parsed-cv-details cite { color: var(--quiet); font-size: .85rem; }
+.parse-warnings { padding-left: 20px; color: var(--review-ink); font-size: .9rem; }
 .profile-page-heading { display: flex; align-items: center; gap: 18px; margin: 12px 0 28px; }
 .profile-heading-icon, .profile-section-icon { display: grid; flex: 0 0 auto; place-items: center; color: var(--accent); background: var(--accent-surface); }
 .profile-heading-icon { width: 54px; height: 54px; border-radius: 16px; }

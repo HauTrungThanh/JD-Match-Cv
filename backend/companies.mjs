@@ -31,6 +31,7 @@ function publicCompany(company) {
 async function companyGroups(store) {
   const grouped = new Map()
   for (const job of await store.list('jobs')) {
+    if (job.state !== undefined && job.state !== 'Published') continue
     const name = nameFor(job)
     if (!name) continue
     const id = idFor(name)

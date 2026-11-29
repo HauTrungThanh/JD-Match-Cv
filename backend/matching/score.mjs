@@ -1,4 +1,4 @@
-import { extractText } from 'unpdf'
+import { pdfPages } from '../documents/pdf.mjs'
 
 function normalize(text) {
   return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replaceAll('đ', 'd')
@@ -6,8 +6,7 @@ function normalize(text) {
 
 export async function reviewPdf(bytes, criteria) {
   try {
-    const { text } = await extractText(new Uint8Array(bytes), { mergePages: false })
-    const pages = Array.isArray(text) ? text : [text]
+    const pages = await pdfPages(bytes)
     if (pages.join(' ').trim().length < 30) return { manualReview: true, evidence: {} }
 
     const evidence = {}

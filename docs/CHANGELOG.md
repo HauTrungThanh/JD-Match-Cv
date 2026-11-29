@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased — Phase 1 / phase-1-business-rules
+## Unreleased — Phase 2 / phase-2-document-management
+
+- Base Phase1 `9cb5ba6`, đã push/verified; không merge main.
+- P10: additive schemaVersion2 document contracts, deterministic legacy migration planner/conditional rollback; generalized bounded CAS transactions for SQLite and offline DynamoDB builder. No real database migration or cloud mutation.
+- P20: candidate CV library/default/rename/private preview/immutable versions and application pin; tombstone retention, count bounds, conditional writes and safe cleanup on known failures.
+- P21: bounded PDF extraction shared by library/screening/recommendation, vi/en structured parser with evidence/warnings/unknowns, private JSON persistence and candidate view. No OCR/trained model/accuracy claim.
+- P23: private text/PDF JD drafts, save/reopen/review, exact-version confirmed publication in transaction, duplicate replay and date stability. Manual publication now requires confirmed:true; frontend and fixtures updated.
+- Green CSS/navigation retained; new feature components integrated. Final local tests36; manual browser candidate/HR flows and responsive samples checked. Detailed evidence/limitations in PHASE_2_REPORT and PROGRESS. No AWS deployment or new dependencies.
+
+## 2026-11-29 — Phase 1 / phase-1-business-rules
 
 - Base: Phase 0 commit `f4aa64c029def8251abdafee01ec60c7d3411a89`, đã push và xác minh remote. Main chưa merge/thay đổi.
 - F01: shared forward-only workflow, immutable labels, unknown state409, idempotency/ownership/concurrent CAS tests.

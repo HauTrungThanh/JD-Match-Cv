@@ -25,6 +25,13 @@ const runtimeModules = [
   'backend/matching/score.mjs',
   'backend/matching/rubric.mjs',
   'backend/storage/aws-store.mjs',
+  'backend/storage/transactions.mjs',
+  'backend/documents/contracts.mjs',
+  'backend/documents/cvs.mjs',
+  'backend/documents/pdf.mjs',
+  'backend/documents/structured.mjs',
+  'backend/documents/ingestion.mjs',
+  'backend/documents/job-drafts.mjs',
 ]
 
 function assertWithinProject(path, label) {

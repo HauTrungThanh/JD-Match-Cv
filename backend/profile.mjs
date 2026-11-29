@@ -1,7 +1,7 @@
-import { randomUUID } from 'node:crypto'
-import { extractText } from 'unpdf'
+import { pdfPages } from './documents/pdf.mjs'
 import { publicJob } from './public-job.mjs'
 import { jobApplicationAvailability } from '../shared/job-eligibility.mjs'
+import { uploadCv } from './documents/cvs.mjs'
 
 export const maxProfileCvBytes = 3 * 1024 * 1024
 
@@ -22,10 +22,6 @@ function cleanPhone(value) {
   const phone = cleanText(value ?? '', 'Số điện thoại', 30)
   if (phone && !/^[+()\d.\s-]{6,30}$/.test(phone)) fail(400, 'Số điện thoại chỉ được chứa số và ký tự + ( ) . -')
   return phone
-}
-
-function safeFileName(value) {
-  return value.replace(/[\u0000-\u001f\u007f/\\]/g, '_').slice(-160) || 'cv.pdf'
 }
 
 export async function getPersonalProfile(store, account) {
@@ -62,33 +58,8 @@ export async function updatePersonalProfile(store, data, account) {
 }
 
 export async function saveCandidateCv(store, request, account) {
-  if (!request.headers.get('content-type')?.toLowerCase().startsWith('multipart/form-data;')) {
-    fail(415, 'Tải CV bằng tệp PDF.')
-  }
-  let form
-  try { form = await request.formData() } catch { fail(400, 'Không thể đọc tệp CV.') }
-  const file = form.get('cv')
-  if (!(file instanceof File) || !file.name.toLowerCase().endsWith('.pdf') || !file.size) fail(400, 'Chọn một tệp PDF có nội dung.')
-  if (file.size > maxProfileCvBytes) fail(413, 'CV PDF tối đa 3 MB.')
-  const bytes = Buffer.from(await file.arrayBuffer())
-  if (bytes.subarray(0, 5).toString('ascii') !== '%PDF-') fail(400, 'Nội dung tệp không đúng định dạng PDF.')
-
-  const key = profileKey(account.id)
-  const current = await store.get(key)
-  const fileKey = account.id + '-' + randomUUID() + '.pdf'
-  const resume = { fileKey, fileName: safeFileName(file.name), uploadedAt: new Date().toISOString() }
-  const next = { ...(current ?? {}), accountId: account.id, resume, updatedAt: new Date().toISOString() }
-  await store.putFile(fileKey, bytes)
-  let saved = false
-  try {
-    saved = current ? await store.update(key, next, current) : await store.create(key, next, { scope: 'candidate-profiles' })
-    if (!saved) fail(409, 'CV vừa được cập nhật. Tải lại trang rồi thử lại.')
-  } catch (error) {
-    await store.removeFile(fileKey).catch(() => {})
-    throw error
-  }
-  if (current?.resume?.fileKey) await store.removeFile(current.resume.fileKey).catch(() => {})
-  return { fileName: resume.fileName, uploadedAt: resume.uploadedAt }
+  const cv = await uploadCv(store, request, account)
+  return { fileName: cv.currentVersion.fileName, uploadedAt: cv.currentVersion.uploadedAt }
 }
 
 export async function readCandidateCv(store, account) {
@@ -137,8 +108,7 @@ export async function recommendJobs(store, account) {
   let resumeText
   try {
     const file = await store.getFile(profile.resume.fileKey)
-    const result = await extractText(new Uint8Array(file.bytes), { mergePages: true })
-    resumeText = Array.isArray(result.text) ? result.text.join(' ') : result.text
+    resumeText = (await pdfPages(file.bytes)).join(' ')
   } catch {
     fail(422, 'Không đọc được nội dung CV. Hãy tải bản PDF có thể chọn và sao chép văn bản.')
   }
@@ -146,7 +116,7 @@ export async function recommendJobs(store, account) {
   if (resumeTerms.size < 3) fail(422, 'CV chưa có đủ văn bản để gợi ý việc làm.')
   const desiredTerms = tokens(account.desiredTitle ?? '')
   const jobs = await store.list('jobs')
-  return jobs.filter((job) => jobApplicationAvailability(job).accepting).map((job) => {
+  return jobs.filter((job) => (job.state === undefined || job.state === 'Published') && jobApplicationAvailability(job).accepting).map((job) => {
     return recommendationFor(publicJob(job), resumeTerms, desiredTerms)
   }).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score).slice(0, 8)
 }

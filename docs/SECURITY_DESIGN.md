@@ -5,11 +5,11 @@ As-Is findings from source review, not penetration test. CV contains PII. Threat
 | Asset | Threat | Current control seen | Gap / next verification |
 |---|---|---|---|
 | Session/password | theft, brute force, fixation | scrypt salt/verifier, opaque hash session, HttpOnly Secure `__Host-` on https, same-origin mutations, throttle, credentialVersion | no external pen test; rate limit persistence/cloud isolation |
-| CV/logo object | IDOR, public leakage | private S3/local; session + owner/company validation; no-store attachment; path/role scopes | signature/size only; malware/page/decompression controls absent |
+| CV/logo object | IDOR, public leakage | private S3/local; candidate owner + cv/version relationship; company scope for HR; no-store PDF/JSON, PDF nosniff/sandbox | no independent malware scan; retained versions not hard delete |
 | Private rubric/evidence | candidate exposure | public-job allowlist, public application projection, privateApplication only owned HR route | every future endpoint needs projection test |
 | Company tenant | HR cross-tenant | hasCompanyAccess/ownedJob and CAS versions | audit all new operations; role prefix admin is HR, not global admin |
-| Upload/parser | polyglot/parser bomb/OCR abuse | PDF extension + `%PDF-` + 3MiB; logo image checks | content not scanned; extraction bounds and SSRF/native tools future risks |
-| Recommendation | unintended processing/data leak | explicit opt-in default false, profile CV requirement, publicJob projection | request reparses file, all jobs, lacks eligibility/cache |
+| Upload/parser | polyglot/parser bomb/OCR abuse | PDF extension/type/signature +3MiB; page40/text120000/image16MP bounds; eval disabled; parsed JSON private | no CPU/memory process isolation/hard timeout or malware scan; OCR/native tools future risks |
+| Recommendation | unintended processing/data leak | explicit opt-in false, default CV requirement, public projection, deadline eligibility; Draft excluded | request reparses file, reads all jobs, lacks cache |
 | Logging | CV/credential leakage | worker logs only event + record identifier in failure handler | review API logs; no raw errors/text/tokens/phone/email |
 | AWS identity | privilege escalation/cost | FunctionURL app auth; scoped per-path object permissions and table index | no live policy scan in this task; alarms no SNS action |
 

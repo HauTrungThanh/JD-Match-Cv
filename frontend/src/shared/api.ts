@@ -1,4 +1,4 @@
-import type { Account, Application, CompanyInvite, CompanyMember, CompanyProfile, JobRecommendation, PersonalProfile, PublicJob } from './model'
+import type { Account, Application, CompanyInvite, CompanyMember, CompanyProfile, CvSelection, CvVersion, SavedCv, JobRecommendation, PersonalProfile, PublicJob } from './model'
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message) }
@@ -41,12 +41,25 @@ export const api = {
     return call<{ fileName: string; uploadedAt: string }>('/profile/cv', { method: 'POST', body: form })
   },
   recommendations: (signal?: AbortSignal) => call<JobRecommendation[]>('/profile/recommendations', { signal }),
+  cvs: (signal?: AbortSignal) => call<SavedCv[]>('/cvs', { signal }),
+  cvVersions: (id: string, signal?: AbortSignal) => call<CvVersion[]>(`/cvs/${id}/versions`, { signal }),
+  parsedCv: (cvId: string, versionId: string, signal?: AbortSignal) => call<{ processingState: string; errorCode: string | null;
+    document: import('../../../backend/documents/structured.mjs').ParsedCv | null }>(`/cvs/${cvId}/versions/${versionId}/parsed`, { signal }),
+  uploadCv: (file: File, current?: SavedCv) => {
+    const form = new FormData()
+    form.set('cv', file)
+    if (current) form.set('revision', String(current.revision))
+    return call<SavedCv>(current ? `/cvs/${current.id}/versions` : '/cvs', { method: 'POST', body: form })
+  },
+  changeCv: (cv: SavedCv, change: { name?: string; isDefault?: true }) => send<SavedCv>(`/cvs/${cv.id}`, { ...change, revision: cv.revision }, 'PATCH'),
+  removeCv: (cv: SavedCv) => send<{ removed: boolean }>(`/cvs/${cv.id}`, { revision: cv.revision }, 'DELETE'),
   logout: () => send<null>('/auth/logout', {}),
   applications: (signal?: AbortSignal) => call<Application[]>('/applications', { signal }),
-  apply: (jobId: string, file: File) => {
+  apply: (jobId: string, selection: File | CvSelection) => {
     const form = new FormData()
     form.set('jobId', jobId)
-    form.set('cv', file)
+    if (selection instanceof File) form.set('cv', selection)
+    else { form.set('cvId', selection.cvId); form.set('cvVersionId', selection.cvVersionId) }
     return call<Application>('/applications', { method: 'POST', body: form })
   },
 }

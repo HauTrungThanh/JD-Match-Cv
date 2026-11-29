@@ -1,6 +1,16 @@
 # CV parsing — As-Is và To-Be
 
-## As-Is
+## As-Is — Phase2 local P20/P21
+
+Thư viện nhiều CV có versions bất biến; upload PDF thực sự chạy unpdf2, lưu JSON structured riêng tư cùng parserVersion `cv-sections-v1`, source/evidence offsets trên normalizedText và số trang. Endpoint parsed chỉ candidate owner. CV mẫu tiếng Việt Unicode có ToUnicode và PDF ASCII tiếng Anh đã qua extraction tests; đây là fixtures tổng hợp, chưa đánh giá nhiều cột/scan hay precision/recall trên corpus thật.
+
+Parser nhận diện headings vi/en, NFC, loại control chars/deduplicate section tokens; contact/name chỉ khi có nội dung ghi rõ. Skills/tools, experience ranges, declared years (không xác minh), education/certificates/projects/languages; thiếu/null giữ unknown, không suy ra0 năm. Không có age/gender/race/religion/photo trong structured fields. Raw normalizedText có thể chứa PII, chỉ ở private object, không log/trả qua public API. Mỗi version giữ file gốc; parser lỗi/scan/ít chữ trả Failed + safe errorCode, HR vẫn xem PDF trong đơn. Legacy versions là Unprocessed cho đến upload phiên bản mới; không backfill thật.
+
+Giới hạn PDF3MiB/40pages/120000chars, parsed JSON1.5MiB, image decode16MP và isEvalSupported=false. Kiểm tra pages trước fan-out. Không có sandbox/malware scanner/CPU hard timeout; durable isolated recovery thuộc Phase3. Ingestion hiện đồng bộ request, UI chờ response thật; không giả trạng thái async. No OCR/DOCX. Cần Phase3 taxonomy trước chuẩn hóa aliases, Phase4 trước tính tổng/relevant experience/matching.
+
+Bằng chứng: [32 test pass](verification/2026-11-29-p21-test.txt), [types/build](verification/2026-11-29-p21-build.txt). Không có AWS measurements/model accuracy claims.
+
+## Luồng screening hiện giữ nguyên
 
 ```mermaid
 flowchart LR
@@ -18,7 +28,7 @@ flowchart LR
   F --> M[HR xem PDF gốc]
 ```
 
-Pipeline được kích hoạt bởi ứng tuyển; đây chưa phải CV parser lưu dữ liệu cấu trúc. `reviewPdf` trích văn bản từng lần; không OCR, DOCX, malware scan, section/schema parser. Upload CV profile chỉ lưu PDF. Report của candidate không trả rubric nội bộ. Async review lỗi có retry của stream và recovery script cho application pending; chưa tổng quát thành ProcessingTask hay test đầy đủ crash cases.
+Screening được kích hoạt bởi ứng tuyển, giữ heuristic rubric có sẵn và không lấy structured parser làm bằng chứng năng lực tự động. `reviewPdf` và recommendation dùng chung bounded extraction, hiện vẫn trích từng lần. Thư viện profile có structured JSON riêng ở phần trên. Report candidate không trả rubric nội bộ. Stream review lỗi có retry và recovery cho application pending; chưa tổng quát thành ProcessingTask hay test đầy đủ crash cases.
 
 ## To-Be, chia tasks P20/P21/P22/P25
 

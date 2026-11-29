@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowLeft, BriefcaseBusiness, FileText, MapPin, Sparkles, Upload, UserRound } from 'lucide-react'
+import { ArrowLeft, BriefcaseBusiness, MapPin, Sparkles, UserRound } from 'lucide-react'
 import { api } from '../../shared/api'
 import { errorText, jobHref } from '../../shared/model'
 import type { Account, JobRecommendation, PersonalProfile } from '../../shared/model'
 import { CompanyLogo } from '../../shared/CompanyLogo'
 import { TopBar } from '../../shared/TopBar'
+import { CvLibrary } from './CvLibrary'
 import '../../styles/profile.css'
-
-const dateFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium' })
 
 export function ProfilePage({ account, onSignOut, onAccountUpdated }: {
   account: Account
@@ -19,7 +18,6 @@ export function ProfilePage({ account, onSignOut, onAccountUpdated }: {
   const [recommendations, setRecommendations] = useState<JobRecommendation[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const isCandidate = account.role === 'candidate'
@@ -69,17 +67,6 @@ export function ProfilePage({ account, onSignOut, onAccountUpdated }: {
     finally { setSaving(false) }
   }
 
-  async function upload(file?: File) {
-    if (!file) return
-    setUploading(true); setError(''); setSuccess('')
-    try {
-      const cv = await api.uploadProfileCv(file)
-      setProfile((current) => current ? { ...current, cv } : current)
-      setSuccess('Đã cập nhật CV riêng tư trong hồ sơ.')
-    } catch (failure) { setError(errorText(failure)) }
-    finally { setUploading(false) }
-  }
-
   return <div className="app public-site profile-site">
     <TopBar account={account} onSignOut={onSignOut} />
     <main className="public-content profile-content">
@@ -123,20 +110,7 @@ export function ProfilePage({ account, onSignOut, onAccountUpdated }: {
         </form>
 
         {isCandidate && <aside className="profile-side-column">
-          <section className="panel profile-card cv-card" aria-labelledby="cv-card-title">
-            <div className="profile-card-heading"><span className="profile-section-icon"><FileText size={19} aria-hidden="true" /></span>
-              <div><h2 id="cv-card-title">CV của bạn</h2><p>PDF riêng tư, chỉ bạn mới xem được tại hồ sơ.</p></div></div>
-            {profile.cv ? <div className="cv-current"><FileText size={20} aria-hidden="true" /><div><strong>{profile.cv.fileName}</strong>
-              <small>Đã tải lên {dateFormat.format(new Date(profile.cv.uploadedAt))}</small></div>
-              <a className="text-button" href="/api/profile/cv">Tải xuống</a></div> :
-              <p className="cv-empty">Tải CV lên để lưu hồ sơ và bật gợi ý việc làm.</p>}
-            <label className="logo-upload-picker profile-upload-picker"><Upload size={18} aria-hidden="true" />
-              {uploading ? 'Đang tải CV…' : profile.cv ? 'Thay CV PDF' : 'Tải CV PDF'}
-              <input className="visually-hidden" type="file" accept="application/pdf,.pdf" disabled={uploading}
-                aria-label="Tải CV PDF lên hồ sơ" onChange={(event) => { void upload(event.target.files?.[0]); event.currentTarget.value = '' }} />
-            </label>
-            <small className="profile-file-help">PDF tối đa 3 MB. Chọn tệp PDF có thể đọc được nội dung để nhận gợi ý.</small>
-          </section>
+          <CvLibrary onChanged={async () => { setProfile(await api.profile()) }} />
           {profile.recommendationsEnabled && <section className="panel profile-card recommendation-card" aria-labelledby="recommendations-title">
             <div className="profile-card-heading"><span className="profile-section-icon"><Sparkles size={19} aria-hidden="true" /></span>
               <div><h2 id="recommendations-title">Việc làm gợi ý</h2><p>Tham khảo theo nội dung CV và JD công khai.</p></div></div>

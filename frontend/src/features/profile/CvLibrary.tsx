@@ -1,0 +1,104 @@
+import { useEffect, useState } from 'react'
+import { FileText, Upload } from 'lucide-react'
+import { api } from '../../shared/api'
+import { errorText } from '../../shared/model'
+import type { CvVersion, SavedCv } from '../../shared/model'
+import { formatVietnamDate } from '../../../../shared/job-dates.mjs'
+import { ParsedCvDetails } from './ParsedCvDetails'
+
+export const cvFileUrl = (cvId: string, versionId: string) => `/api/cvs/${cvId}/versions/${versionId}/file`
+const processingLabel: Record<CvVersion['processingState'], string> = {
+  Unprocessed: 'Chưa phân tích', Completed: 'Đã phân tích', Failed: 'Cần kiểm tra thủ công',
+}
+
+function Versions({ cv }: { cv: SavedCv }) {
+  const [versions, setVersions] = useState<CvVersion[]>([])
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
+  useEffect(() => {
+    const controller = new AbortController()
+    api.cvVersions(cv.id, controller.signal).then((items) => { if (!controller.signal.aborted) setVersions(items) }).catch((failure) => {
+      if (!controller.signal.aborted) setError(errorText(failure))
+    }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    return () => controller.abort()
+  }, [cv.id, cv.revision])
+  return <div className="cv-versions">
+    {loading && <p role="status">Đang tải phiên bản…</p>}
+    {error && <p className="form-error" role="alert">{error}</p>}
+    <ul>{versions.map((v) => <li key={v.id}>
+      <span>Bản {v.number} · {formatVietnamDate(v.uploadedAt)}<small>{v.fileName}</small></span>
+      <a className="text-button" href={cvFileUrl(cv.id, v.id)} target="_blank" rel="noreferrer">Xem PDF</a>
+    </li>)}</ul>
+  </div>
+}
+
+export function CvLibrary({ onChanged }: { onChanged: () => Promise<void> }) {
+  const [items, setItems] = useState<SavedCv[]>([])
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [expanded, setExpanded] = useState<string | null>(null)
+  const [analysis, setAnalysis] = useState<string | null>(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    api.cvs(controller.signal).then((rows) => { if (!controller.signal.aborted) setItems(rows) }).catch((failure) => {
+      if (!controller.signal.aborted) setError(errorText(failure))
+    }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    return () => controller.abort()
+  }, [])
+
+  async function action(work: () => Promise<unknown>, message: string) {
+    setBusy(true); setError(''); setNotice('')
+    try {
+      await work()
+      setItems(await api.cvs())
+      await onChanged()
+      setNotice(message)
+    } catch (failure) { setError(errorText(failure)) }
+    finally { setBusy(false) }
+  }
+  function upload(file?: File, cv?: SavedCv) {
+    if (file) void action(() => api.uploadCv(file, cv), cv ? 'Đã lưu phiên bản mới. Đơn đã nộp giữ nguyên CV cũ.' : 'Đã thêm CV vào thư viện.')
+  }
+  return <section className="panel profile-card cv-library" aria-labelledby="cv-library-title" aria-busy={busy}>
+    <div className="profile-card-heading"><span className="profile-section-icon"><FileText size={19} aria-hidden="true" /></span>
+      <div><h2 id="cv-library-title">Thư viện CV</h2><p>Chọn đúng CV cho từng cơ hội.</p></div></div>
+    <p className="profile-file-help">CV mặc định dùng cho gợi ý việc làm khi bạn bật tính năng này. Đơn đã nộp luôn giữ đúng phiên bản lúc ứng tuyển.</p>
+    {loading && <p role="status">Đang tải thư viện…</p>}
+    {error && <p className="form-error" role="alert">{error}</p>}
+    {notice && <p className="profile-success" role="status">{notice}</p>}
+    {!loading && !items.length && <p className="cv-empty">Thêm CV PDF đầu tiên để dùng lại khi ứng tuyển.</p>}
+    <ul className="cv-library-list">{items.map((cv) => <li key={cv.id}>
+      <form onSubmit={(event) => {
+        event.preventDefault()
+        const name = String(new FormData(event.currentTarget).get('name') ?? '').trim()
+        void action(() => api.changeCv(cv, { name }), 'Đã đổi tên CV.')
+      }} className="cv-name-form">
+        <label className="form-field">Tên CV<input key={cv.name} name="name" defaultValue={cv.name} required maxLength={160} disabled={busy} /></label>
+        <button className="text-button" type="submit" disabled={busy}>Lưu tên</button>
+      </form>
+      <div className="cv-library-meta"><span>Bản {cv.currentVersion.number} · {formatVietnamDate(cv.currentVersion.uploadedAt)}</span>
+        {cv.isDefault && <strong>Mặc định</strong>}</div>
+      <small className="profile-file-help">{processingLabel[cv.currentVersion.processingState]}</small>
+      <div className="cv-library-actions">
+        <a className="text-button" href={cvFileUrl(cv.id, cv.currentVersionId)} target="_blank" rel="noreferrer">Xem PDF</a>
+        <a className="text-button" href={cvFileUrl(cv.id, cv.currentVersionId) + '?download=1'}>Tải xuống</a>
+        {!cv.isDefault && <button className="text-button" type="button" disabled={busy} onClick={() => void action(() => api.changeCv(cv, { isDefault: true }), 'Đã đặt CV mặc định.')}>Đặt mặc định</button>}
+        <label className="profile-upload-picker"><Upload size={15} aria-hidden="true" />Thêm phiên bản
+          <input className="visually-hidden" type="file" accept="application/pdf,.pdf" disabled={busy} aria-label={`Thêm phiên bản cho ${cv.name}`}
+            onChange={(event) => { upload(event.target.files?.[0], cv); event.currentTarget.value = '' }} /></label>
+        <button className="text-button" type="button" disabled={busy} aria-expanded={expanded === cv.id} onClick={() => setExpanded(expanded === cv.id ? null : cv.id)}>Lịch sử phiên bản</button>
+        <button className="text-button" type="button" disabled={busy} aria-expanded={analysis === cv.id} onClick={() => setAnalysis(analysis === cv.id ? null : cv.id)}>Dữ liệu phân tích</button>
+      </div>
+      {expanded === cv.id && <Versions cv={cv} />}
+      {analysis === cv.id && <ParsedCvDetails key={cv.currentVersionId} cvId={cv.id} versionId={cv.currentVersionId} />}
+      <details className="cv-remove"><summary>Xóa khỏi thư viện</summary><p>CV sẽ ẩn khỏi thư viện. Các phiên bản và CV trong đơn đã nộp vẫn được giữ riêng tư.</p>
+        <button className="outline-button" type="button" disabled={busy} onClick={() => void action(() => api.removeCv(cv), 'Đã xóa CV khỏi thư viện.')}>Xác nhận xóa khỏi thư viện</button></details>
+    </li>)}</ul>
+    <label className="profile-upload-picker"><Upload size={18} aria-hidden="true" />{busy ? 'Đang lưu…' : 'Thêm CV PDF'}
+      <input className="visually-hidden" type="file" accept="application/pdf,.pdf" disabled={busy} aria-label="Thêm CV PDF vào thư viện"
+        onChange={(event) => { upload(event.target.files?.[0]); event.currentTarget.value = '' }} /></label>
+    <small className="profile-file-help">PDF tối đa 3 MB. Tối đa 20 CV, 20 phiên bản mỗi CV; CV đã ẩn vẫn được tính vào giới hạn lưu trữ.</small>
+  </section>
+}

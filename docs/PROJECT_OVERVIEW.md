@@ -25,7 +25,8 @@ Nền tảng tuyển dụng tiếng Việt: khách xem tin/công ty; ứng viên
 - `publishedAt` do server tạo, giữ khi sửa tiêu chí; deadline ISO theo ngày Việt Nam; card/detail dùng chung dữ liệu và date utility.
 - Khóa rubric bằng transaction khi nhận đơn đầu tiên; application ID xác định chống nộp trùng và lưu criteria version/snapshot khi async.
 - ATS một chiều bốn trạng thái; cùng bước idempotent, cho phép nhảy bước tiến. Chưa có lịch sử thay đổi.
-- Recommendation opt-in mặc định tắt; dùng CV và JD công khai. Một CV profile hiện được thay thế khi upload mới.
+- Recommendation opt-in mặc định tắt; dùng CV mặc định và JD công khai. Phase2 có nhiều CV/immutable versions, private preview/structured data và lựa chọn bản khi ứng tuyển.
+- Phase2 text/PDF JD tạo Draft riêng tenant; HR lưu/kiểm tra/confirm exact revision rồi transaction publish. Nhập tay cũng cần xác nhận; giữ ngày đăng.
 - Demo 54 tin, 8 công ty giả; không phải dữ liệu thị trường hoặc ground truth ML.
 
 ## Giới hạn và nợ kỹ thuật đã thấy trong source
@@ -34,8 +35,8 @@ Nền tảng tuyển dụng tiếng Việt: khách xem tin/công ty; ứng viên
 2. Phase1/F03 đưa weighted rubric score/required counts/component points về backend pure domain và private API; chưa persist MatchingResult/Run theo chuẩn hybrid.
 3. Recommendation GET vẫn tải/parse lại CV, đọc toàn bộ jobs và chưa cache. Phase1/F02 đã loại deadline expired/invalid và chặn nộp đơn ở server/UI.
 4. Jobs API trả tất cả; pagination/filter phía client, GSI adapter tự đọc hết pages. Chưa đủ bằng chứng phục vụ hàng nghìn người đồng thời.
-5. PDF-only tối đa 3 MiB; chưa DOCX/OCR, CV version, parsed data hay task lifecycle tổng quát. Signature check không thay malware scanning.
-6. Chưa JD upload/Draft lifecycle, taxonomy, Administrator, messaging, notifications hoặc persistent audit trail.
+5. PDF-only tối đa3MiB/40pages/120000chars, structured heuristic vi/en có evidence/warnings/null unknown; chưa DOCX/OCR hay task lifecycle tổng quát. Bounds không thay malware scan hoặc CPU sandbox.
+6. JD Draft/publish đã có; Closed/Expired/Archived persisted lifecycle, taxonomy, Administrator, messaging, notifications và audit trail còn theo roadmap.
 7. Worker stream có retry và CAS; chưa có test local trực tiếp worker/recovery. Worker usage chưa được instrument đủ trong benchmark AWS.
 8. Local test không xác minh IAM, stream delivery, queue retention hay billing. Alarm trong template chưa có SNS action để gửi thông báo.
 

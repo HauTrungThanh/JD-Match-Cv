@@ -46,7 +46,7 @@ test('publication dates persist through API and seeds; deadlines validate on the
     const login = await request('/api/auth/login', credentials)
     assert.equal(login.status, 200)
     session = login.headers.get('set-cookie').split(';')[0]
-    const data = { ...sample, applicationDeadline: vietnamDateInput(new Date().toISOString()) }
+    const data = { ...sample, confirmed: true, applicationDeadline: vietnamDateInput(new Date().toISOString()) }
     const before = Date.now()
     const response = await request('/api/admin/jobs', data)
     assert.equal(response.status, 201)

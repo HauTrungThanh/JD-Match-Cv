@@ -1,5 +1,5 @@
 import { call, send } from '../../shared/api'
-import type { ApplicationStatus, CompanyInfo, CompanyMember, CompanyProfile, CompanyInvite, Criterion, Job, NewJob, PrivateApplication } from '../../shared/model'
+import type { ApplicationStatus, CompanyInfo, CompanyMember, CompanyProfile, CompanyInvite, Criterion, Job, JobDraft, NewJob, PrivateApplication } from '../../shared/model'
 
 export const adminApi = {
   companies: (signal?: AbortSignal) => call<CompanyProfile[]>('/admin/companies', { signal }),
@@ -16,6 +16,16 @@ export const adminApi = {
     send<CompanyInvite>(`/admin/companies/${encodeURIComponent(companyId)}/members`, { email }),
   jobs: (signal?: AbortSignal) => call<Job[]>('/admin/jobs', { signal }),
   publish: (job: NewJob) => send<Job>('/admin/jobs', job),
+  drafts: (signal?: AbortSignal) => call<JobDraft[]>('/admin/job-drafts', { signal }),
+  draft: (id: string) => call<JobDraft>(`/admin/job-drafts/${id}`),
+  createDraft: (company: string, source: File | string) => {
+    if (typeof source === 'string') return send<JobDraft>('/admin/job-drafts', { company, text: source })
+    const form = new FormData()
+    form.set('company', company); form.set('jd', source)
+    return call<JobDraft>('/admin/job-drafts', { method: 'POST', body: form })
+  },
+  saveDraft: (draft: JobDraft, fields: JobDraft['fields']) => send<JobDraft>(`/admin/job-drafts/${draft.id}`, { revision: draft.revision, fields }, 'PATCH'),
+  publishDraft: (draft: JobDraft, confirmed: boolean) => send<Job>(`/admin/job-drafts/${draft.id}/publish`, { revision: draft.revision, confirmed }),
   review: (jobId: string, signal?: AbortSignal) =>
     call<{ job: Job; items: PrivateApplication[] }>(`/admin/jobs/${encodeURIComponent(jobId)}/applications?withJob=1`, { signal }),
   updateCriteria: (jobId: string, criteriaVersion: number, criteria: Omit<Criterion, 'id'>[]) =>

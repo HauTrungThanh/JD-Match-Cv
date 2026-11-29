@@ -39,6 +39,8 @@ Local và AWS là hai môi trường lưu riêng, không tự đồng bộ. `bac
 
 ## Component diagram — To-Be, refactor dần
 
+Phase2 đã tách `backend/documents/*`: contracts/legacy planner, CV service, bounded PDF extraction, structured vi/en parsers, ingestion và JD drafts. CV và parsed JSON private, metadata CAS/transact lưu qua adapters hiện có. Library upload/parse hiện đồng bộ request; chưa có generalized ProcessingTask. Public screening rubric vẫn domain riêng với PDF bounds dùng chung. Sơ đồ bên dưới giữ nhãn Planned cho task queue/taxonomy/matching mới.
+
 ```mermaid
 flowchart TD
   UI[Feature UI + API client] --> HTTP[Route / request validation / auth]
@@ -62,9 +64,12 @@ sequenceDiagram
   participant A as API
   participant S as Store
   participant W as Async worker (nếu bật)
-  C->>A: POST /api/applications (jobId + PDF)
+  C->>A: POST /api/applications (jobId + PDF hoặc CV version)
   A->>A: Session, role, limits, PDF validation
   A->>S: Read job / existing application
+  opt Chọn CV đã lưu
+    A->>S: Verify candidate owner + immutable version, read source PDF
+  end
   A->>S: Put private file
   alt Local synchronous review
     A->>A: Extract text + evidence

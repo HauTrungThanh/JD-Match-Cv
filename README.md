@@ -23,6 +23,7 @@ backend/
   lambda.mjs        Điểm vào AWS Lambda
   review-worker.mjs Xử lý CV nền từ DynamoDB Streams
   matching/         Trích văn bản PDF và đối chiếu tiêu chí
+  documents/        CV versions, private structured PDF và JD drafts có xác nhận
   storage/          SQLite và tệp cục bộ, hoặc DynamoDB và S3
   tests/            Kiểm thử tích hợp API
 infra/              Mẫu triển khai AWS SAM
@@ -54,7 +55,9 @@ HR sửa hồ sơ doanh nghiệp tại **Quản lý tuyển dụng → Thông ti
 
 HR đổi logo tại **Quản lý tuyển dụng → Logo công ty**: chọn công ty mình quản lý, chọn ảnh PNG/JPG/WebP tối đa 5 MB, xem trước rồi lưu. Ảnh được giữ nguyên tỉ lệ và căn giữa trong PNG vuông 512 × 512 px. Máy chủ kiểm tra ảnh và quyền sở hữu trước khi lưu; logo dùng chung cho trang công ty và các tin của công ty đó. Công ty chưa có ảnh dùng chữ viết tắt với màu riêng. Dữ liệu logo cục bộ nằm trong `uploads/logos/` của thư mục dữ liệu đang chạy.
 
-Avatar tròn cạnh tên tài khoản mở **Hồ sơ cá nhân**. HR cập nhật tên, số điện thoại và chức danh; ứng viên cập nhật thông tin cá nhân, vị trí và địa điểm mong muốn, tải CV PDF riêng tư tối đa 3 MB. Gợi ý việc làm mặc định tắt và cần có CV trước khi bật. Gợi ý hiện dùng từ khóa trong CV và nội dung JD công khai, không sử dụng tiêu chí chấm nội bộ; đây là gợi ý tham khảo, không phải kết quả xét tuyển.
+Avatar tròn cạnh tên tài khoản mở **Hồ sơ cá nhân**. HR cập nhật tên, số điện thoại và chức danh; ứng viên có thư viện nhiều CV riêng tư, đổi tên/đặt mặc định/thêm phiên bản và xem PDF. PDF tối đa3MB/40trang, parser trả dữ liệu có bằng chứng và cảnh báo; chưa OCR/DOCX. Khi nộp đơn có thể chọn CV đã lưu; đơn giữ đúng bản đã chọn. Xóa CV khỏi thư viện không xóa các phiên bản/đơn đã lưu. Gợi ý mặc định tắt, dùng CV mặc định và JD công khai; chưa phải kết quả xét tuyển hay hybrid model.
+
+**Quản lý tuyển dụng → Đăng tin** có nhập JD text/PDF thành bản nháp riêng tư, lưu/chỉnh sửa và mở lại. HR kiểm tra biểu mẫu, nhập tiêu chí riêng rồi tích xác nhận trước khi đăng. Backend kiểm tra quyền công ty/revision, chặn publish chưa xác nhận; không thay ngày đăng khi chỉnh rubric. API nhập tay cũng cần `confirmed:true`. Xem [contracts](docs/API_DOCUMENTATION.md) và [báo cáo Phase2](docs/PHASE_2_REPORT.md).
 
 Một công ty có thể có nhiều HR. Tại **Quản lý tuyển dụng → Quản lý HR**, tạo liên kết mời theo email, rồi gửi thủ công cho HR. Liên kết hết hạn sau 7 ngày; người nhận tạo tài khoản HR hoặc đăng nhập tài khoản HR hiện có để nhận lời mời. Thành viên có quyền dùng chung tin, tiêu chí, hồ sơ ứng tuyển, thông tin và logo của công ty; hồ sơ cá nhân vẫn tách riêng theo tài khoản.
 

@@ -10,6 +10,8 @@ import { reviewPdf } from './matching/score.mjs'
 import { evaluateApplication } from './matching/rubric.mjs'
 import { acceptCompanyInvite, claimCompany, CompanyError, companyIdForName, getCompanyInvite, hasCompanyAccess, inviteCompanyHr, listCompanyMembers, listCompanies, readCompanyLogo, saveCompanyLogo, saveCompanyProfile, seedCompanyProfiles } from './companies.mjs'
 import { getPersonalProfile, ProfileError, readCandidateCv, recommendJobs, saveCandidateCv, updatePersonalProfile } from './profile.mjs'
+import { changeCv, DocumentError, listCvs, listCvVersions, readCvFile, readParsedCv, resolveCvVersion, uploadCv } from './documents/cvs.mjs'
+import { createJobDraft, getJobDraft, listJobDrafts, publishJobDraft, saveJobDraft } from './documents/job-drafts.mjs'
 
 export const maxPdfBytes = 3 * 1024 * 1024
 export const maxBodyBytes = maxPdfBytes + 32 * 1024
@@ -57,15 +59,16 @@ function publicAccount({ id, name, email, role }) {
 }
 
 function privateJob(job, locked = job.criteriaLocked ?? false) {
-  return { ...publicJob(job), criteria: job.criteria, criteriaLocked: locked, criteriaVersion: job.criteriaVersion ?? 1 }
+  return { ...publicJob(job), criteria: job.criteria, criteriaLocked: locked, criteriaVersion: job.criteriaVersion ?? 1,
+    state: job.state ?? 'Published', jdVersion: job.jdVersion ?? 1 }
 }
 
 async function hasLockedCriteria(store, job) {
   return job.criteriaLocked === true || (await store.list('job:' + job.id)).length > 0
 }
 
-function publicApplication({ id, jobId, candidateId, candidateName, fileName, submittedAt, status }) {
-  return { id, jobId, candidateId, candidateName, fileName, submittedAt, status }
+function publicApplication({ id, jobId, candidateId, candidateName, fileName, submittedAt, status, cvId, cvVersionId }) {
+  return { id, jobId, candidateId, candidateName, fileName, submittedAt, status, ...(cvId ? { cvId, cvVersionId } : {}) }
 }
 
 function privateApplication(application, job) {
@@ -339,7 +342,7 @@ async function createApplication(store, request, account, deferReview = false) {
   const jobId = requiredText(form.get('jobId'), 'Mã tin tuyển dụng', 80)
   const jobKey = 'job:' + jobId
   let job = await store.get(jobKey)
-  if (!job) fail(404, 'Không tìm thấy tin tuyển dụng.')
+  if (!job || (job.state !== undefined && job.state !== 'Published')) fail(404, 'Không tìm thấy tin tuyển dụng.')
   const id = hash(account.id + '/' + jobId)
   const recordKey = 'application:' + id
   if (await store.get(recordKey)) fail(409, 'Bạn đã nộp hồ sơ cho vị trí này.')
@@ -349,7 +352,16 @@ async function createApplication(store, request, account, deferReview = false) {
   }
   assertAccepting()
 
-  const pdf = form.get('cv')
+  let pdf = form.get('cv')
+  let pinned
+  if (form.has('cvVersionId') || form.has('cvId')) {
+    if (pdf instanceof File && pdf.size) fail(400, 'Chọn CV đã lưu hoặc tải tệp mới, không chọn cả hai.')
+    const cvId = requiredText(form.get('cvId'), 'Mã CV', 80)
+    const cvVersionId = requiredText(form.get('cvVersionId'), 'Phiên bản CV', 80)
+    pinned = await resolveCvVersion(store, account, cvId, cvVersionId)
+    const source = await store.getFile(pinned.version.fileKey)
+    pdf = new File([source.bytes], pinned.version.fileName, { type: 'application/pdf' })
+  }
   if (!(pdf instanceof File) || !pdf.name.toLowerCase().endsWith('.pdf') || !pdf.size) fail(400, 'Chọn một tệp PDF.')
   if (pdf.size > maxPdfBytes) fail(413, 'CV PDF tối đa 3 MB.')
   const bytes = Buffer.from(await pdf.arrayBuffer())
@@ -357,6 +369,7 @@ async function createApplication(store, request, account, deferReview = false) {
   const fileKey = randomUUID() + '.pdf'
   const application = {
     id, jobId, candidateId: account.id, candidateName: account.name,
+    ...(pinned ? { schemaVersion: 2, cvId: pinned.cv.id, cvVersionId: pinned.version.id } : {}),
     fileName: pdf.name.replace(/[\u0000-\u001f\u007f/\\]/g, '_').slice(-160),
     fileKey, submittedAt: new Date().toISOString(), status: applicationStatuses[0],
   }
@@ -366,7 +379,7 @@ async function createApplication(store, request, account, deferReview = false) {
     let reviewedVersion = 0
     let review
     for (let attempt = 0; attempt < 4; attempt++) {
-      if (!job) fail(404, 'Không tìm thấy tin tuyển dụng.')
+      if (!job || (job.state !== undefined && job.state !== 'Published')) fail(404, 'Không tìm thấy tin tuyển dụng.')
       assertAccepting()
       const version = job.criteriaVersion ?? 1
       if (reviewedVersion !== version) {
@@ -401,10 +414,10 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
       const url = new URL(request.url)
       const path = url.pathname
       const method = request.method
-      if (!['GET', 'POST', 'PATCH'].includes(method)) fail(405, 'Phương thức không được hỗ trợ.')
+      if (!['GET', 'POST', 'PATCH', 'DELETE'].includes(method)) fail(405, 'Phương thức không được hỗ trợ.')
       if (method !== 'GET' && request.headers.get('origin') !== url.origin) fail(403, 'Yêu cầu phải đến từ trang JD Match CV.')
 
-      if (method === 'GET' && path === '/api/jobs') return json(newest(await store.list('jobs'), 'publishedAt').map(publicJob))
+      if (method === 'GET' && path === '/api/jobs') return json(newest((await store.list('jobs')).filter((job) => job.state === undefined || job.state === 'Published'), 'publishedAt').map(publicJob))
       if (method === 'GET' && path === '/api/companies') return json(await listCompanies(store))
       const companyLogo = /^\/api\/company-logos\/([a-f0-9]{64})\/([a-f0-9]{32})$/.exec(path)
       if (method === 'GET' && companyLogo) return await readCompanyLogo(store, companyLogo[1], companyLogo[2])
@@ -485,6 +498,25 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
         if (!account) fail(409, 'Không thể tạo tài khoản với email này.')
         return await openSession(store, account, request, url, { status: 201 })
       }
+      if (path === '/api/cvs' || path.startsWith('/api/cvs/')) {
+        const account = await sessionAccount(store, request, url)
+        if (!account) fail(401, 'Vui lòng đăng nhập để tiếp tục.')
+        if (account.role !== 'candidate') fail(403, 'Thư viện CV chỉ dành cho ứng viên.')
+        if (method !== 'GET') await throttle(store, 'cv-library', account.id, 30)
+        if (path === '/api/cvs' && method === 'GET') return json(await listCvs(store, account))
+        if (path === '/api/cvs' && method === 'POST') return json(await uploadCv(store, request, account), 201)
+        const cv = /^\/api\/cvs\/([a-f0-9-]+)(\/versions)?$/.exec(path)
+        if (cv) {
+          if (cv[2] && method === 'GET') return json(await listCvVersions(store, account, cv[1]))
+          if (cv[2] && method === 'POST') return json(await uploadCv(store, request, account, cv[1]), 201)
+          if (!cv[2] && (method === 'PATCH' || method === 'DELETE')) return json(await changeCv(store, account, cv[1], await jsonBody(request), method === 'DELETE'))
+        }
+        const file = /^\/api\/cvs\/([a-f0-9-]+)\/versions\/([a-f0-9-]+)\/file$/.exec(path)
+        if (file && method === 'GET') return await readCvFile(store, account, file[1], file[2], url.searchParams.get('download') === '1')
+        const parsed = /^\/api\/cvs\/([a-f0-9-]+)\/versions\/([a-f0-9-]+)\/parsed$/.exec(path)
+        if (parsed && method === 'GET') return json(await readParsedCv(store, account, parsed[1], parsed[2]))
+        fail(404, 'Không tìm thấy chức năng CV này.')
+      }
       if (path === '/api/profile' || path === '/api/profile/cv' || path === '/api/profile/recommendations' || path === '/api/company-invites/accept') {
         const account = await sessionAccount(store, request, url)
         if (!account) fail(401, 'Vui lòng đăng nhập để tiếp tục.')
@@ -541,6 +573,20 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
           }
         } else {
           if (account.role !== 'recruiter') fail(403, 'Bạn không có quyền quản lý tuyển dụng.')
+          if (path === '/api/admin/job-drafts' && method === 'GET') return json(await listJobDrafts(store, account))
+          if (path === '/api/admin/job-drafts' && method === 'POST') {
+            await throttle(store, 'jd-create', account.id, 15)
+            return json(await createJobDraft(store, account, request, jsonBody), 201)
+          }
+          const draft = /^\/api\/admin\/job-drafts\/([a-f0-9-]+)(\/publish)?$/.exec(path)
+          if (draft) {
+            if (!draft[2] && method === 'GET') return json(await getJobDraft(store, account, draft[1]))
+            if (!draft[2] && method === 'PATCH') return json(await saveJobDraft(store, account, draft[1], await jsonBody(request)))
+            if (draft[2] && method === 'POST') {
+              const result = await publishJobDraft(store, account, draft[1], await jsonBody(request), readJob)
+              return json(privateJob(result.job), result.created ? 201 : 200)
+            }
+          }
           if (path === '/api/admin/companies' && method === 'GET') return json(await listCompanies(store, account))
           const companyProfile = /^\/api\/admin\/companies\/([a-f0-9]{64})$/.exec(path)
           if (companyProfile && method === 'PATCH') {
@@ -571,7 +617,11 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
             return json(await Promise.all(visibleJobs.map(async (job) => privateJob(job, await hasLockedCriteria(store, job)))))
           }
           if (path === '/api/admin/jobs' && method === 'POST') {
-            const job = readJob(await jsonBody(request), account)
+            const data = await jsonBody(request)
+            if (data.confirmed !== true) fail(400, 'Xác nhận đã kiểm tra nội dung JD trước khi đăng.')
+            if (data.jdDraftId || data.draftId) fail(400, 'Đăng bản nháp bằng thao tác xác nhận bản nháp.')
+            const job = { ...readJob(data, account), schemaVersion: 2, state: 'Published', jdVersion: 1,
+              confirmedBy: account.id, confirmedAt: new Date().toISOString() }
             if (job.company) await claimCompany(store, job.company, account)
             await store.create('job:' + job.id, job, { scope: 'jobs' })
             return json(privateJob(job), 201)
@@ -622,7 +672,7 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
       }
       return json({ error: 'Không tìm thấy chức năng này.' }, 404)
     } catch (error) {
-      if (error instanceof ApiError || error instanceof CompanyError || error instanceof ProfileError) return json({ error: error.message }, error.status)
+      if (error instanceof ApiError || error instanceof CompanyError || error instanceof ProfileError || error instanceof DocumentError) return json({ error: error.message }, error.status)
       console.error('JD Match API:', error?.name ?? 'InternalError')
       return json({ error: 'Có lỗi xảy ra. Vui lòng thử lại.' }, 500)
     }

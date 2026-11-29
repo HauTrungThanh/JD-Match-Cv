@@ -5,7 +5,8 @@ import { formatVietnamDate, toIsoDateTime } from '../../../../shared/job-dates.m
 import { applicationAvailabilityMessage, jobApplicationAvailability } from '../../../../shared/job-eligibility.mjs'
 import { useCurrentDate } from '../../shared/useCurrentDate'
 import { companyHref, errorText, jobHref, searchKey } from '../../shared/model'
-import type { Account, Application, PublicJob } from '../../shared/model'
+import type { Account, Application, CvSelection, SavedCv, PublicJob } from '../../shared/model'
+import { api } from '../../shared/api'
 import { TopBar } from '../../shared/TopBar'
 import { ResponsivePhoto } from '../../shared/ResponsivePhoto'
 import { ApplicationStatusStepper } from '../../shared/ApplicationStatusStepper'
@@ -20,13 +21,26 @@ function JobDetail({ job, account, application, onApply, onSignIn, onViewApplica
   job: PublicJob
   account: Account | null
   application?: Application
-  onApply: (jobId: string, file: File) => Promise<void>
+  onApply: (jobId: string, file: File | CvSelection) => Promise<void>
   onSignIn: (jobId: string) => void
   onViewApplications: () => void
 }) {
   const [error, setError] = useState('')
   const [applying, setApplying] = useState(false)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [savedCvs, setSavedCvs] = useState<SavedCv[]>([])
+  const [selectedCvId, setSelectedCvId] = useState('')
+  const cvChoiceTouched = useRef(false)
+  useEffect(() => {
+    if (account?.role !== 'candidate') return
+    const controller = new AbortController()
+    api.cvs(controller.signal).then((items) => {
+      if (controller.signal.aborted) return
+      setSavedCvs(items)
+      if (!cvChoiceTouched.current) setSelectedCvId(items.find((cv) => cv.isDefault)?.id ?? '')
+    }).catch((failure) => { if (!controller.signal.aborted) setError(errorText(failure)) })
+    return () => controller.abort()
+  }, [account?.id])
   const company = useCompanyProfile(job.company ?? '')
   const now = useCurrentDate()
   // Keep a server rejection (including an invalid raw date hidden by the ISO projection).
@@ -40,15 +54,16 @@ function JobDetail({ job, account, application, onApply, onSignIn, onViewApplica
     const current = job.applicationAvailability?.accepting === false
       ? job.applicationAvailability : jobApplicationAvailability(job)
     if (!current.accepting) { setError(applicationAvailabilityMessage(current)); return }
+    const saved = savedCvs.find((cv) => cv.id === selectedCvId)
     const file = new FormData(event.currentTarget).get('cv')
-    if (!(file instanceof File) || !file.name.toLowerCase().endsWith('.pdf') || file.size === 0 || file.size > 3 * 1024 * 1024) {
+    if (!saved && (!(file instanceof File) || !file.name.toLowerCase().endsWith('.pdf') || file.size === 0 || file.size > 3 * 1024 * 1024)) {
       setError('Chọn một tệp PDF có nội dung, tối đa 3 MB.')
       return
     }
     setError('')
     setApplying(true)
     try {
-      await onApply(job.id, file)
+      await onApply(job.id, saved ? { cvId: saved.id, cvVersionId: saved.currentVersionId } : file as File)
       onViewApplications()
     } catch (failure) {
       setError(errorText(failure))
@@ -146,15 +161,22 @@ function JobDetail({ job, account, application, onApply, onSignIn, onViewApplica
         ) : account?.role === 'candidate' ? (
           <form className="panel apply-form job-application" onSubmit={apply} aria-labelledby="job-application-heading">
             <h2 id="job-application-heading">Ứng tuyển vị trí này</h2>
+            {savedCvs.length > 0 && <label className="form-field">Chọn CV
+              <select value={selectedCvId} disabled={applying} onChange={(event) => { cvChoiceTouched.current = true; setSelectedCvId(event.target.value) }}>
+                <option value="">Tải PDF từ thiết bị</option>
+                {savedCvs.map((cv) => <option key={cv.id} value={cv.id}>{cv.name} · Bản {cv.currentVersion.number}{cv.isDefault ? ' · Mặc định' : ''}</option>)}
+              </select></label>}
+            {selectedCvId ? <p>Đơn sẽ giữ phiên bản CV đã chọn, kể cả khi bạn cập nhật CV sau này.</p> : <>
             <label className="cv-file-picker">
               <input className="visually-hidden" type="file" name="cv" accept=".pdf,application/pdf"
                 aria-label="Chọn CV PDF" aria-describedby="application-file-help" required disabled={applying}
-                onChange={(event) => { setSelectedFile(event.target.files?.[0] ?? null); setError('') }} />
+                onChange={(event) => { cvChoiceTouched.current = true; setSelectedFile(event.target.files?.[0] ?? null); setError('') }} />
               <Upload size={23} aria-hidden="true" />
               <span><strong>{selectedFile?.name ?? 'Chọn tệp CV PDF'}</strong>
                 <small>{selectedFile ? 'Bấm để chọn tệp khác' : 'Chọn CV từ thiết bị của bạn'}</small></span>
             </label>
             <small id="application-file-help">Định dạng PDF, dung lượng tối đa 3 MB.</small>
+            </>}
             {error && <p className="form-error" role="alert">{error}</p>}
             <button type="submit" className="primary-button" disabled={applying}>{applying ? 'Đang nộp…' : 'Nộp CV'}</button>
           </form>
@@ -175,7 +197,7 @@ export function CandidateWorkspace({ account, page, jobs, jobId, applications, a
   applicationError: string
   detailBackLink?: { href: string; label: string }
   onNavigate: (page: 'jobs' | 'applications') => void
-  onApply: (jobId: string, file: File) => Promise<void>
+  onApply: (jobId: string, file: File | CvSelection) => Promise<void>
   onSignIn: (jobId: string) => void
   onSignOut: () => void
 }) {

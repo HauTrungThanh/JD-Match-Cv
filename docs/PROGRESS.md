@@ -1,8 +1,8 @@
 # Tiến độ — nguồn chủ
 
-Cập nhật 29/11/2026, Asia/Ho_Chi_Minh. Phát triển/kiểm thử local, push từng phase sau nghiệm thu theo ADR0005. Chưa gọi AWS hoặc deploy. Nhánh đang làm: `phase-1-business-rules`, base `phase-0-system-audit@f4aa64c029def8251abdafee01ec60c7d3411a89`.
+Cập nhật 29/11/2026, Asia/Ho_Chi_Minh. Phát triển/kiểm thử local, push từng phase sau nghiệm thu theo ADR0005. Chưa gọi AWS hoặc deploy. Nhánh đang làm: `phase-2-document-management`, base `phase-1-business-rules@9cb5ba6da4983c4e9ed3cac714a10e050d9f6239`.
 
-Phase 0 đã push và xác minh remote ref trùng `f4aa64c029def8251abdafee01ec60c7d3411a89`; main vẫn `46b4cdc364d4c6ca5a45c35833592233874ee34b`. Phase 1 đã đủ F01–F03 và kiểm chứng local, sẵn sàng commit/push; trạng thái remote chỉ được xác nhận sau khi push thành công.
+Phase 0 đã push và xác minh remote ref trùng `f4aa64c029def8251abdafee01ec60c7d3411a89`. Phase 1 đã push và xác minh remote ref trùng `9cb5ba6da4983c4e9ed3cac714a10e050d9f6239`. Main vẫn `46b4cdc364d4c6ca5a45c35833592233874ee34b`, chưa merge.
 
 ## Trạng thái task
 
@@ -12,9 +12,17 @@ Phase 0 đã push và xác minh remote ref trùng `f4aa64c029def8251abdafee01ec6
 | F01 | VERIFIED (local) | 17 test pass/0 fail, types/build pass, gói local đủ import và khớp source; xem logs bên dưới |
 | F02 | VERIFIED (local) |20 tests pass; [F02 log](verification/2026-11-29-f02-test.txt); types/build pass; cutoff/upload race, cleanup, recommendations và private projection checked |
 | F03 | VERIFIED (local) |24 test pass, TypeScript/build pass; private API parity/manual/pending/privacy và package imports verified |
-| P10–P80 và các subtask | TODO | Chi tiết dependencies/AC ở REFACTORING_PLAN; không tính tài liệu thiết kế như chức năng |
+| P10 | VERIFIED (local) |26 test pass, types/build pass; additive legacy planner dry-run/idempotence/rollback, SQLite atomic failure, DynamoDB command contract offline; ADR0008 |
+| P20 | VERIFIED (local) |28 tests ở milestone; final36 tests; library CRUD/default/immutable versions, owner denial, stale/concurrent CAS/file cleanup và submitted PDF pin. Manual browser candidate flow đạt, xem PHASE_2_REPORT |
+| P21 | VERIFIED (local) |32 test pass/types/build pass; structured vi/en fixtures, real synthetic Vietnamese Unicode PDF extraction, page bound, private parsed projection; heuristic chưa có accuracy benchmark |
+| P23 | VERIFIED (local) |34 tests + build; source text/PDF/private Draft/CAS/confirmation/replay, publish transaction racing edit, manual browser checked |
+| P24–P80 và các subtask | TODO | Chi tiết dependencies/AC ở REFACTORING_PLAN; không tính tài liệu thiết kế như chức năng |
 
-Không task nào BLOCKED để che phần chưa bắt đầu. Role admin, OCR/DOCX, structured parser, JD drafts, taxonomy, hybrid model, task queue mới chưa triển khai.
+Không task nào BLOCKED để che phần chưa bắt đầu. Structured parser/CV versions/JD drafts đã có local; Administrator, OCR/DOCX, taxonomy, hybrid model và task queue tổng quát chưa triển khai.
+
+## Nghiệm thu Phase2
+
+P10/P20/P21/P23 hoàn thành phạm vi local. [Báo cáo đầy đủ](PHASE_2_REPORT.md) ghi files/data/API/UI/security, manual browser, giới hạn/rollback và phase tiếp. Final [suite36 test pass/0 fail](verification/2026-11-29-phase2-test.txt), [types/build pass](verification/2026-11-29-phase2-build.txt), [offline package exit0](verification/2026-11-29-phase2-package.txt), [24 runtime modules khớp hash/import pass và122 links hợp lệ](verification/2026-11-29-phase2-foundation.txt) cùng snapshot runtime. Chưa deploy/AWS/IAM/backfill; phase này không chứa lint mới hoặc model accuracy benchmark.
 
 ## Baseline đã chạy trước thay đổi
 
@@ -23,7 +31,7 @@ Không task nào BLOCKED để che phần chưa bắt đầu. Role admin, OCR/DO
 - Runtime/generated asset names ở baseline: `index-BbKEPU_i.js`, `index-DnBkogk8.css`.
 - Reference pin `e0884cb10df481a6f9dd6bb440e2c9a56a4998de`: đọc code; không chạy test/runtime/deploy.
 
-## Bằng chứng sau thay đổi
+## Bằng chứng Phase1 (lịch sử)
 
 Kết quả cuối Phase1: [24 test pass](verification/2026-11-29-phase1-test.txt), [build/typecheck pass](verification/2026-11-29-phase1-build-verified.txt), [package offline exit0](verification/2026-11-29-phase1-package.txt),17 runtime modules trùng source và import API/shared policy pass. Build ban đầu phát hiện nullable criteriaVersion type collision; đã sửa, giữ [log lỗi ban đầu](verification/2026-11-29-phase1-build.txt) để truy vết. Không có lint/browser E2E/AWS test trong phase này.
 
@@ -39,7 +47,7 @@ Kết quả cuối Phase1: [24 test pass](verification/2026-11-29-phase1-test.tx
 
 Test integration dùng dữ liệu giả và temporary SQLite/files, dọn sau khi chạy. Barrier cho hai request đọc cùng trạng thái chứng minh một write thắng, write cũ409 và candidate nhìn đúng winner. Không phải phép thử tải AWS hoặc browser UI.
 
-## Báo cáo phạm vi thay đổi
+## Báo cáo Phase0/1 (lịch sử)
 
 - Mục tiêu P00: bảo toàn context/kiến trúc và xác định gaps trước refactor. Mục tiêu F01: loại policy workflow trùng, giữ nghiệp vụ đang dùng.
 - File runtime mới: `shared/application-workflow.mjs`, `.d.mts`; test mới `backend/tests/application-workflow.test.mjs`; script kiểm chứng chỉ đọc `scripts/check-local-foundation.mjs`.
@@ -53,8 +61,8 @@ Test integration dùng dữ liệu giả và temporary SQLite/files, dọn sau k
 
 ## Những gì chưa kiểm chứng
 
-Browser E2E/responsive mới, actual AWS state/IAM/event source delivery/quota, billed duration/memory, Billing/Cost Explorer, 500 hay10k concurrent users, model ground truth/metrics. Lint chưa cấu hình. Chưa deploy thay đổi local. Lỗi dữ liệu legacy status chưa có migration, API từ chối thay vì tự đoán; ATS mới là task P40 riêng.
+Automated browser E2E/toàn bộ thiết bị/accessibility, actual AWS state/IAM/event source delivery/quota, billed duration/memory, Billing/Cost Explorer, 500 hay10k concurrent users, model ground truth/metrics. Manual responsive samples Phase2 có trong báo cáo. Lint chưa cấu hình. Chưa deploy thay đổi local. Lỗi dữ liệu legacy status chưa có migration, API từ chối thay vì tự đoán; ATS mới là task P40 riêng.
 
 ## Phase tiếp theo
 
-Sau commit/push Phase1, tạo `phase-2-document-management` kế thừa phase-1-business-rules. P10 trước: chốt additive schema/access patterns và dry-run/rollback fixtures; rồi P20 CV versions, P21 structured PDF và P23 JD Draft/confirmation. AWS vẫn cần cost/test/new approval.
+Sau commit/push Phase2, tạo `phase-3-processing-foundation` kế thừa phase-2-document-management. P24 taxonomy trước, rồi P25a/b task state machine/producer/worker/reconciler và fault injection. AWS vẫn cần cost/test/new approval. Không tự merge main.

@@ -29,7 +29,7 @@ test('application and recommendation endpoints enforce the same Vietnam deadline
     const candidate = candidateResponse.headers.get('set-cookie').split(';')[0]
     const jobData = { title: 'Backend Python', department: 'Engineering', location: 'Hà Nội',
       summary: 'Built REST API services in Python and PostgreSQL.', responsibilities: ['Build REST API'],
-      criteria: [{ label: 'Python', weight: 100, required: true }], applicationDeadline: '2026-11-29' }
+      criteria: [{ label: 'Python', weight: 100, required: true }], applicationDeadline: '2026-11-29', confirmed: true }
     const publish = async () => {
       const response = await request('/api/admin/jobs', { data: jobData, session: hr })
       assert.equal(response.status, 201)

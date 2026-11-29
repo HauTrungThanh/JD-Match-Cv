@@ -8,6 +8,11 @@ export type PersonalProfile = Account & {
   cv: { fileName: string; uploadedAt: string } | null
 }
 export type JobRecommendation = { job: PublicJob; score: number; matchedTerms: string[] }
+export type CvVersion = { id: string; cvId: string; number: number; fileName: string; uploadedAt: string | null;
+  processingState: 'Unprocessed' | 'Completed' | 'Failed'; parserVersion: string | null }
+export type SavedCv = { id: string; name: string; revision: number; currentVersionId: string; createdAt: string | null;
+  updatedAt: string | null; isDefault: boolean; currentVersion: CvVersion }
+export type CvSelection = { cvId: string; cvVersionId: string }
 export type CompanyMember = { id: string; name: string; email: string; isOwner: boolean }
 export type CompanyInvite = { joined: true; name: string; memberCount: number } |
   { joined: false; token: string; email: string; companyName: string; expiresAt: number }
@@ -37,10 +42,14 @@ export type PublicJob = {
 }
 
 export type Criterion = { id: string; label: string; weight: number; required: boolean }
-export type Job = PublicJob & { criteria: Criterion[]; criteriaLocked: boolean; criteriaVersion: number }
+export type Job = PublicJob & { criteria: Criterion[]; criteriaLocked: boolean; criteriaVersion: number; state?: string; jdVersion?: number }
 export type NewJob = Omit<PublicJob, 'id' | 'company' | 'publishedAt' | 'applicationDeadline' | 'applicationAvailability'> & {
-  company: string; applicationDeadline?: string; criteria: Omit<Criterion, 'id'>[]
+  company: string; applicationDeadline?: string; criteria: Omit<Criterion, 'id'>[]; confirmed: boolean
 }
+export type JobDraft = { id: string; company: string; companyId: string; revision: number; state: 'Draft' | 'Published';
+  fields: Partial<Omit<NewJob, 'confirmed' | 'applicationDeadline'>> & { applicationDeadline?: string };
+  parserVersion: string; warnings: string[]; createdAt: string; updatedAt: string; jobId: string | null;
+  parsed?: import('../../../backend/documents/structured.mjs').ParsedJd }
 
 export { applicationStatuses } from '../../../shared/application-workflow.mjs'
 export type { ApplicationStatus } from '../../../shared/application-workflow.mjs'
@@ -56,6 +65,8 @@ export type Application = {
   fileName: string
   submittedAt: string
   status: ApplicationStatus
+  cvId?: string
+  cvVersionId?: string
 }
 
 export type PrivateApplication = Application & {

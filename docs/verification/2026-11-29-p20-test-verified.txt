@@ -1,0 +1,41 @@
+
+> jd-match-cv@0.1.0 test
+> node --test backend/tests/*.test.mjs
+
+▶ guest browse, candidate submission, and admin ownership against the actual API
+  ✔ workflow policy enforces ownership, forward-only updates and idempotency (25.1118ms)
+  ✔ simultaneous status changes reject a stale write instead of overwriting the winner (20.2196ms)
+  ✔ private assessments keep pending/manual states unscored and never leak through candidate APIs (56.0458ms)
+  ✔ concurrent submissions keep one application and its PDF (41.337ms)
+  ✔ a rubric edit during the first submission triggers a review with the new version (27.3109ms)
+✔ guest browse, candidate submission, and admin ownership against the actual API (737.625ms)
+✔ persisted workflow labels remain ordered and immutable (1.2013ms)
+✔ all 16 transitions preserve forward skips, same-state idempotency and no rollback (0.226ms)
+✔ unknown or malformed statuses fail closed without coercion (0.1807ms)
+✔ demo login is opt-in and limited to the demo accounts (276.5242ms)
+✔ remembered sessions persist and a reset link is consumed once (477.4898ms)
+✔ CV library API: private CRUD/default/version and immutable application pin (562.9645ms)
+✔ legacy reader does not migrate; competing version writes clean loser and retain winner (119.9559ms)
+✔ additive legacy dry-run, atomic migration, idempotence and exact rollback (144.1465ms)
+✔ DynamoDB builder uses same CAS and size/duplicate bounds; no AWS request (0.9017ms)
+✔ absolute dates use DD/MM/YYYY and Vietnam calendar days (0.7619ms)
+✔ relative time counts calendar days, including midnight, month and year boundaries (0.2211ms)
+✔ missing and invalid inputs never become dates or unsafe UI strings (0.27ms)
+✔ future days have a neutral label; future instants on today still belong to today (0.1498ms)
+✔ deadline includes the full Vietnam calendar day and normalizes ISO offsets (0.1302ms)
+✔ every sample job has independent valid dates with a deadline on or after publication (1.1106ms)
+✔ application and recommendation endpoints enforce the same Vietnam deadline policy (526.5521ms)
+✔ deadline includes the final millisecond of the Vietnam day for dates and ISO offsets (3.2452ms)
+✔ legacy missing deadlines stay open; malformed dates and clocks fail closed (0.3558ms)
+✔ publication dates persist through API and seeds; deadlines validate on the server (315.0352ms)
+✔ backend rubric scores and counts match the former UI formula across all evidence states (1.0124ms)
+✔ pending and manual extraction never become numerical screening scores (0.917ms)
+✔ invalid criteria, evidence and version drift require manual review instead of NaN or invented zero (10.3943ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 880.3827

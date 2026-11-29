@@ -14,7 +14,7 @@ SQLite: `records(key PRIMARY KEY, scope, secondary, value JSON string, expires)`
 | `company-invite:<token hash>` | companyId, inviterId, email, expiresAt | TTL 7ngày, email phải khớp, nhận xong xóa |
 | `job:<id>` | ownerId, company, public fields, criteria, criteriaVersion/Locked, dates | scope jobs; unique generated id; chưa lifecycle Draft/Closed |
 | `application:<hash(candidateId/jobId)>` | candidateId/jobId, fileKey/name, submittedAt, status, review, criteriaVersion; snapshot/pending khi async | scope `job:<id>`; secondary `candidate:<id>`; unique candidate+job; CAS khi đổi status |
-| `candidate-profile:<id>` | accountId, resume{fileKey,fileName,uploadedAt}, updatedAt | scope candidate-profiles; một CV; upload thay thế metadata rồi cố xóa file cũ |
+| `candidate-profile:<id>` | accountId, resume compatibility pointer, defaultCvId, schemaVersion2, cvCount, updatedAt | scope candidate-profiles; default CV pointer; legacy single CV reader không ghi |
 
 Files local ở uploads; AWS `cv/` và `logos/`, private. Dates public ISO 8601 hoặc null, formatter VN. Deadline nhập YYYY-MM-DD được chuẩn hóa cuối ngày Asia/Ho_Chi_Minh. Không đổi publishedAt khi chỉnh rubric. F01 không thay field/key/index/schema nào.
 
@@ -35,7 +35,17 @@ erDiagram
 
 Quan hệ là logical references, không có foreign keys DynamoDB; backend kiểm tra quyền và tồn tại. `company` hiện lưu tên trong job, không giả định có companyId chuẩn ở mọi job legacy.
 
-## Target contracts — Proposed, P10 chưa implement
+## Phase2 additive contracts — P10 local
+
+`backend/documents/contracts.mjs` dùng schemaVersion=2 cho CV, CVVersion và candidate-profile được nâng cấp. CV key `cv:<id>`, scope `cvs:<candidateId>`; CVVersion key `cv-version:<versionId>`, scope `cv-versions:<cvId>`. Owner và currentVersionId được kiểm tra tại service. Revision của CV dùng CAS; version payload bất biến, không TTL tự xóa. Profile giữ resume tương thích và defaultCvId. File/parsed JSON private; inline record giới hạn240KiB, PDF3MiB. Xóa mềm CV không xóa versions/file của đơn đã nộp. Dữ liệu PII chưa có purge tự động, xem ADR0008.
+
+Store `transact` hỗ trợ create/update/check/remove có điều kiện,1..25 keys duy nhất. SQLite atomic; AWS command builder test offline, IAM/runtime chưa xác minh. `planLegacyProfile` chỉ trả plan và inverse rollback, không ghi; reader additive deterministic từ owner/fileKey. Tests synthetic chứng minh giữ fields, idempotence và rollback có CAS. Không chạy migration trên DB thật/cloud. Logs [tests](verification/2026-11-29-p10-test.txt), [types/build](verification/2026-11-29-p10-build.txt).
+
+## Target contracts — những phần tiếp theo
+
+Phase2 thêm `job-draft:<id>` scope job-drafts, secondary `company-drafts:<companyId>`; fields/parserVersion/revision/state/parsedKey/sourcePdfKey, confirmedBy/At và publishedFromRevision/jobId khi đăng. `draft-quota:<companyId>` giữ count lifetime<=100. Publish transaction create job Published + seal draft; job schemaVersion2/jdVersion/confirmation references, dates do server cấp. Legacy job thiếu state được đọc là published; explicit non-Published không public/apply/recommend. Không thêm table/GSI/IAM hay TTL cho tài liệu. `CVVersion.processingState` được quyết định một lần khi upload: Completed/Failed, legacy Unprocessed; source version payload không bị sửa/reparse trong Phase2.
+
+Danh sách dưới là mô hình logic đích; CV/CVVersion/ParsedDocument và Draft/publish đã có phần local ở trên, các entity còn lại chưa triển khai.
 
 | Logical entity | Định danh và ownership dự kiến | Access pattern / lưu ý |
 |---|---|---|

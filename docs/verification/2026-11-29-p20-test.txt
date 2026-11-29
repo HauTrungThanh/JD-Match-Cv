@@ -1,0 +1,60 @@
+
+> jd-match-cv@0.1.0 test
+> node --test backend/tests/*.test.mjs
+
+▶ guest browse, candidate submission, and admin ownership against the actual API
+  ✔ workflow policy enforces ownership, forward-only updates and idempotency (9.1166ms)
+  ✔ simultaneous status changes reject a stale write instead of overwriting the winner (5.5499ms)
+  ✔ private assessments keep pending/manual states unscored and never leak through candidate APIs (26.1598ms)
+  ✔ concurrent submissions keep one application and its PDF (21.6489ms)
+  ✔ a rubric edit during the first submission triggers a review with the new version (14.428ms)
+✔ guest browse, candidate submission, and admin ownership against the actual API (491.6551ms)
+✔ persisted workflow labels remain ordered and immutable (2.1377ms)
+✔ all 16 transitions preserve forward skips, same-state idempotency and no rollback (0.6428ms)
+✔ unknown or malformed statuses fail closed without coercion (0.3316ms)
+✔ demo login is opt-in and limited to the demo accounts (173.2699ms)
+✔ remembered sessions persist and a reset link is consumed once (317.4663ms)
+✖ CV library API: private CRUD/default/version and immutable application pin (268.1731ms)
+✔ legacy reader does not migrate; competing version writes clean loser and retain winner (42.3741ms)
+✔ additive legacy dry-run, atomic migration, idempotence and exact rollback (39.7204ms)
+✔ DynamoDB builder uses same CAS and size/duplicate bounds; no AWS request (1.7198ms)
+✔ absolute dates use DD/MM/YYYY and Vietnam calendar days (1.3643ms)
+✔ relative time counts calendar days, including midnight, month and year boundaries (0.5323ms)
+✔ missing and invalid inputs never become dates or unsafe UI strings (0.6445ms)
+✔ future days have a neutral label; future instants on today still belong to today (0.2711ms)
+✔ deadline includes the full Vietnam calendar day and normalizes ISO offsets (0.2821ms)
+✔ every sample job has independent valid dates with a deadline on or after publication (2.2665ms)
+✔ application and recommendation endpoints enforce the same Vietnam deadline policy (339.0227ms)
+✔ deadline includes the final millisecond of the Vietnam day for dates and ISO offsets (4.9477ms)
+✔ legacy missing deadlines stay open; malformed dates and clocks fail closed (0.5891ms)
+✔ publication dates persist through API and seeds; deadlines validate on the server (168.6179ms)
+✔ backend rubric scores and counts match the former UI formula across all evidence states (1.6815ms)
+✔ pending and manual extraction never become numerical screening scores (0.9511ms)
+✔ invalid criteria, evidence and version drift require manual review instead of NaN or invented zero (7.4152ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 27
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 643.115
+
+✖ failing tests:
+
+test at backend\tests\cv-library.test.mjs:20:1
+✖ CV library API: private CRUD/default/version and immutable application pin (268.1731ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  405 !== 404
+
+      at TestContext.<anonymous> (file:///C:/Users/ADMIN/Documents/ChatGPT/Jd%20match%20cv/JD-Match-Cv/backend/tests/cv-library.test.mjs:51:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 405,
+    expected: 404,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

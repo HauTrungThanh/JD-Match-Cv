@@ -1,6 +1,7 @@
 import { DynamoDBClient, DeleteItemCommand, GetItemCommand, PutItemCommand, QueryCommand, TransactWriteItemsCommand, UpdateItemCommand } from '@aws-sdk/client-dynamodb'
 import { S3Client, DeleteObjectCommand, GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3'
 import { measurementEnabled, recordDynamo, recordS3 } from '../measurement.mjs'
+import { dynamoTransaction, transactionConflict } from './transactions.mjs'
 
 export function openAwsStore(table, bucket) {
   const dynamo = new DynamoDBClient({})
@@ -25,6 +26,15 @@ export function openAwsStore(table, bucket) {
   const conditions = ['ConditionalCheckFailedException']
 
   return {
+    async transact(operations) {
+      try {
+        await sendDynamo(new TransactWriteItemsCommand(dynamoTransaction(table, operations)))
+        return true
+      } catch (error) {
+        if (transactionConflict(error)) return false
+        throw error
+      }
+    },
     async get(key) {
       const { Item } = await sendDynamo(new GetItemCommand({ TableName: table, Key: keyOf(key), ConsistentRead: true }))
       if (!Item?.value || (Item.expires && Number(Item.expires.N) <= Date.now() / 1000)) return null

@@ -1,6 +1,6 @@
 # Tài liệu kỹ thuật — điểm bắt đầu
 
-Cập nhật: 29/11/2026, Asia/Ho_Chi_Minh. Baseline code trước refactor: `46b4cdc364d4c6ca5a45c35833592233874ee34b`. Phạm vi phiên này: Phase 0 và một task nền tảng local. Không xác minh lại trạng thái AWS live.
+Cập nhật: 29/11/2026, Asia/Ho_Chi_Minh. Baseline code trước refactor: `46b4cdc364d4c6ca5a45c35833592233874ee34b`. Phase0/1 đã push; Phase2 bổ sung private documents tại local. Xem [báo cáo Phase2](PHASE_2_REPORT.md). Không xác minh lại trạng thái AWS live.
 
 ## Single Source of Truth
 

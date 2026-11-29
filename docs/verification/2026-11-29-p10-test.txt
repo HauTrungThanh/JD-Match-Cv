@@ -1,0 +1,39 @@
+
+> jd-match-cv@0.1.0 test
+> node --test backend/tests/*.test.mjs
+
+▶ guest browse, candidate submission, and admin ownership against the actual API
+  ✔ workflow policy enforces ownership, forward-only updates and idempotency (11.4415ms)
+  ✔ simultaneous status changes reject a stale write instead of overwriting the winner (4.7215ms)
+  ✔ private assessments keep pending/manual states unscored and never leak through candidate APIs (20.1119ms)
+  ✔ concurrent submissions keep one application and its PDF (20.5904ms)
+  ✔ a rubric edit during the first submission triggers a review with the new version (13.8639ms)
+✔ guest browse, candidate submission, and admin ownership against the actual API (460.7729ms)
+✔ persisted workflow labels remain ordered and immutable (1.4696ms)
+✔ all 16 transitions preserve forward skips, same-state idempotency and no rollback (0.2144ms)
+✔ unknown or malformed statuses fail closed without coercion (0.2641ms)
+✔ demo login is opt-in and limited to the demo accounts (174.5914ms)
+✔ remembered sessions persist and a reset link is consumed once (308.4782ms)
+✔ additive legacy dry-run, atomic migration, idempotence and exact rollback (47.2605ms)
+✔ DynamoDB builder uses same CAS and size/duplicate bounds; no AWS request (1.363ms)
+✔ absolute dates use DD/MM/YYYY and Vietnam calendar days (1.8467ms)
+✔ relative time counts calendar days, including midnight, month and year boundaries (0.497ms)
+✔ missing and invalid inputs never become dates or unsafe UI strings (0.613ms)
+✔ future days have a neutral label; future instants on today still belong to today (0.1947ms)
+✔ deadline includes the full Vietnam calendar day and normalizes ISO offsets (0.1882ms)
+✔ every sample job has independent valid dates with a deadline on or after publication (1.7084ms)
+✔ application and recommendation endpoints enforce the same Vietnam deadline policy (338.0005ms)
+✔ deadline includes the final millisecond of the Vietnam day for dates and ISO offsets (3.3676ms)
+✔ legacy missing deadlines stay open; malformed dates and clocks fail closed (0.4605ms)
+✔ publication dates persist through API and seeds; deadlines validate on the server (174.7519ms)
+✔ backend rubric scores and counts match the former UI formula across all evidence states (1.8465ms)
+✔ pending and manual extraction never become numerical screening scores (0.9974ms)
+✔ invalid criteria, evidence and version drift require manual review instead of NaN or invented zero (7.564ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 615.3609

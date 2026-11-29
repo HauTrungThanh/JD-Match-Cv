@@ -80,6 +80,7 @@ test('guest browse, candidate submission, and admin ownership against the actual
     const administrator = await signIn('admin@example.com')
     const outsider = await signIn('other-admin@example.com')
     const data = {
+      confirmed: true,
       title: 'Kiểm thử JD', company: 'Công ty thử nghiệm', department: 'Engineering', location: 'Hà Nội',
       workMode: 'Từ xa', employmentType: 'Toàn thời gian', overtime: 'Không yêu cầu', salary: '20–30 triệu/tháng',
       schedule: { days: 'Thứ 2 – Thứ 6', start: '09:00', end: '18:00' },

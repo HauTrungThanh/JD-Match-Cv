@@ -32,4 +32,6 @@ Master Prompt yêu cầu kiểm thử từng task. Chỉ báo passed cho kiểm 
 
 ## Baseline and current task
 
+Phase2 final automated API/unit suite36 tests, type/build/package checks and manual in-app-browser verification use synthetic data in isolated `.local/phase-2-browser-data`, never cloud or existing local user DB. Exact results [PROGRESS](PROGRESS.md), report [PHASE_2_REPORT](PHASE_2_REPORT.md). Manual browser checks cover rename/history/parsed CV, saved-CV submit, text JD Draft/save/review/publish and responsive samples; not automated E2E or full device matrix. No lint configured. Real Vietnamese extraction fixture has synthetic ToUnicode map, not an external licensed font or personal PDF.
+
 See `PROGRESS.md` with exact baseline test/build and post-change evidence. Local wall time/measurements never stand in for Lambda billed duration.

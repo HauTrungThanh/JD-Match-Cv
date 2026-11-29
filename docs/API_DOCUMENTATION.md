@@ -27,7 +27,7 @@ Phase1 bổ sung `applicationAvailability:{accepting:boolean,reason:open|expired
 | Method / path | Contract | Quyền |
 |---|---|---|
 | GET/PATCH `/api/profile` | PersonalProfile / fields name,phone + role fields | Chỉ tài khoản hiện tại, PATCH CAS |
-| POST `/api/profile/cv` | multipart `cv` PDF <=3MiB; 201 fileName/uploadedAt | Candidate; một CV thay thế |
+| POST `/api/profile/cv` | multipart `cv` PDF <=3MiB; 201 fileName/uploadedAt | Candidate; compatibility upload thêm CV, không xóa file cũ |
 | GET `/api/profile/cv` | Private PDF attachment, no-store | Candidate owner |
 | GET `/api/profile/recommendations` | `{job:PublicJob,score,matchedTerms}[]` | Candidate opt-in + CV; off403/noCV409/unreadable422 |
 | POST `/api/applications` | multipart `jobId`, `cv`; 201 Application | Candidate; duplicate409, wrong PDF400/413/415 |
@@ -39,7 +39,7 @@ PersonalProfile thêm phone, positionTitle(HR), location/desiredTitle/recommenda
 
 | Method / path | Contract | Quyền / đồng thời |
 |---|---|---|
-| GET/POST `/api/admin/jobs` | Private Job[] / NewJob → 201 Job | Recruiter owner/member; tạo tin public ngay hiện tại |
+| GET/POST `/api/admin/jobs` | Private Job[] / NewJob + confirmed:true → 201 Job | Recruiter owner/member; nhập tay phải xác nhận |
 | PATCH `/api/admin/jobs/:id/criteria` | `{criteriaVersion,criteria:[{label,weight,required}]}` → Job | Chưa có application, tổng100; stale/locked409 |
 | GET `/api/admin/jobs/:id/applications` | PrivateApplication[] | Owned job/company |
 | GET cùng path `?withJob=1` | `{job:Job,items:PrivateApplication[]}` | Rubric đọc sau list; frontend dùng snapshot để rank |
@@ -66,6 +66,30 @@ JSON `{error:string}`: 400 validation, 401 chưa auth, 403 sai role/origin, 404 
 
 F01: đích không hợp lệ400; trạng thái hiện tại không nhận diện409; backward409; same-state200 không ghi; forward200 và conditional write. Cho phép bỏ qua bước tiến như hiện tại. API vẫn kiểm tra ownership trước policy. Concurrent change409, client tải lại.
 
+## Phase2 — thư viện CV (local)
+
+- GET/POST `/api/cvs`: list CV đang hiện / multipart `cv` tạo CV; bản đầu tự mặc định. Candidate only. Tối đa20 CV đã tạo kể cả tombstone,20 versions/CV.
+- PATCH `/api/cvs/:id`: JSON `{revision,name?,isDefault?:true}`. DELETE cùng path: `{revision}` xóa khỏi thư viện, không xóa file/versions đã lưu. Stale409; sai owner404.
+- GET/POST `/api/cvs/:id/versions`: lịch sử metadata / multipart `cv,revision` thêm phiên bản bất biến.
+- GET `/api/cvs/:id/versions/:versionId/file`: owner-only inline PDF, `?download=1` attachment, no-store/nosniff/sandbox. Không trả fileKey hoặc parsedKey.
+- GET `/api/cvs/:id/versions/:versionId/parsed`: owner-only `{processingState,errorCode,document}`. Structured CV kèm normalizedText/evidence/warnings chỉ private; lỗi giữ document=null, không giả dữ liệu rỗng hay kinh nghiệm0.
+- POST `/api/applications` thêm lựa chọn multipart `cvId,cvVersionId` thay cho `cv`; không nhận cả hai. Server xác minh owner/version rồi copy PDF riêng cho đơn; response thêm cvId/cvVersionId. Chỉnh/xóa CV không làm đổi CV trong đơn. Luồng upload trực tiếp cũ vẫn dùng immutable application PDF, chưa tự thêm vào thư viện.
+- `/api/profile/cv` giữ tương thích, POST tạo thêm CV thay vì xóa file cũ; GET tải CV mặc định. Profile resume là con trỏ tương thích, không nguồn lịch sử phiên bản.
+
+Metadata CV `{id,name,revision,currentVersionId,createdAt,updatedAt,isDefault,currentVersion}`; version `{id,cvId,number,fileName,uploadedAt,processingState,parserVersion,processingError}`. Upload mới nhận Completed/Failed sau parsing thực; legacy giữ Unprocessed. Chưa có queue trạng thái Pending/Processing, thuộc P25.
+
+## Phase2 — JD Draft và xác nhận
+
+| Method/path | Contract | Invariant |
+|---|---|---|
+| GET `/api/admin/job-drafts` | JobDraft[] đang Draft của công ty HR có quyền | Không list chéo tenant |
+| POST cùng path | JSON `{company,text}` hoặc multipart `company,jd` PDF | Private Draft, suggested fields/warnings, parserVersion; không public |
+| GET `/api/admin/job-drafts/:id` | Draft + private parsed source/evidence | Biết ID không bỏ qua company membership |
+| PATCH cùng path | `{revision,fields}` → Draft revision+1 | Incomplete được lưu; field whitelist/size; không đổi company; CAS409 |
+| POST `/api/admin/job-drafts/:id/publish` | `{revision,confirmed:true}` →201 Job/200 replay | Validate full job/rubric/deadline; transaction create+seal; stale409 |
+
+Manual POST `/api/admin/jobs` nay bắt buộc confirmed:true, thiếu400 (breaking request validation đã cập nhật frontend). Không nhận draftId/jdDraftId ở endpoint manual; dùng exact-revision draft publish. Public projection không thêm source/confirmation/internal rubric. Private Job response thêm state/jdVersion. Legacy Published không có state vẫn đọc được; Draft chỉ riêng scope job-drafts, không xuất hiện `/api/jobs`/companies/recommendations hoặc nhận ứng tuyển.
+
 ## Planned contracts
 
-CV versions, parsing task status, JD Draft/confirm, matching runs/report, cursor filtering, ATS history, messages/notifications và Administrator **chưa có endpoint**. Thiết kế chúng trong task tương ứng rồi cập nhật tài liệu/types/test cùng lúc. Không tạo route giả hoặc trả mock để lấp khoảng trống.
+Durable processing task status, matching runs/report, cursor filtering, job lifecycle Closed/Archived, ATS history, messages/notifications và Administrator **chưa có endpoint**. Thiết kế chúng trong task tương ứng rồi cập nhật tài liệu/types/test cùng lúc. Không tạo route giả hoặc trả mock để lấp khoảng trống.
