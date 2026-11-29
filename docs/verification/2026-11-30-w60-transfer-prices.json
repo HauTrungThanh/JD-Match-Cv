@@ -1,0 +1,95 @@
+{
+  "checkedAt": "2026-11-29T19:39:29.155Z",
+  "publicationDate": "2026-11-19T10:58:41Z",
+  "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSDataTransfer/current/ap-southeast-1/index.json",
+  "rates": [
+    {
+      "sku": "SDHP4R7WGBVJPQPY",
+      "attributes": {
+        "servicecode": "AWSDataTransfer",
+        "transferType": "AWS Outbound",
+        "fromLocation": "Asia Pacific (Singapore)",
+        "fromLocationType": "AWS Region",
+        "toLocation": "External",
+        "toLocationType": "Other",
+        "usagetype": "APS1-DataTransfer-Out-Bytes",
+        "operation": "",
+        "fromRegionCode": "ap-southeast-1",
+        "servicename": "AWS Data Transfer",
+        "toRegionCode": ""
+      },
+      "rateCode": "SDHP4R7WGBVJPQPY.JRTCKXETXF.Q3Z75P77EN",
+      "usd": 0.12,
+      "unit": "GB",
+      "beginRange": "0",
+      "endRange": "10240",
+      "description": "$0.120 per GB - first 10 TB / month data transfer out beyond the global free tier"
+    },
+    {
+      "sku": "SDHP4R7WGBVJPQPY",
+      "attributes": {
+        "servicecode": "AWSDataTransfer",
+        "transferType": "AWS Outbound",
+        "fromLocation": "Asia Pacific (Singapore)",
+        "fromLocationType": "AWS Region",
+        "toLocation": "External",
+        "toLocationType": "Other",
+        "usagetype": "APS1-DataTransfer-Out-Bytes",
+        "operation": "",
+        "fromRegionCode": "ap-southeast-1",
+        "servicename": "AWS Data Transfer",
+        "toRegionCode": ""
+      },
+      "rateCode": "SDHP4R7WGBVJPQPY.JRTCKXETXF.VF6T3GAUKQ",
+      "usd": 0.085,
+      "unit": "GB",
+      "beginRange": "10240",
+      "endRange": "51200",
+      "description": "$0.085 per GB - next 40 TB / month data transfer out"
+    },
+    {
+      "sku": "SDHP4R7WGBVJPQPY",
+      "attributes": {
+        "servicecode": "AWSDataTransfer",
+        "transferType": "AWS Outbound",
+        "fromLocation": "Asia Pacific (Singapore)",
+        "fromLocationType": "AWS Region",
+        "toLocation": "External",
+        "toLocationType": "Other",
+        "usagetype": "APS1-DataTransfer-Out-Bytes",
+        "operation": "",
+        "fromRegionCode": "ap-southeast-1",
+        "servicename": "AWS Data Transfer",
+        "toRegionCode": ""
+      },
+      "rateCode": "SDHP4R7WGBVJPQPY.JRTCKXETXF.N9EW5UVVPA",
+      "usd": 0.082,
+      "unit": "GB",
+      "beginRange": "51200",
+      "endRange": "153600",
+      "description": "$0.082 per GB - next 100 TB / month data transfer out"
+    },
+    {
+      "sku": "SDHP4R7WGBVJPQPY",
+      "attributes": {
+        "servicecode": "AWSDataTransfer",
+        "transferType": "AWS Outbound",
+        "fromLocation": "Asia Pacific (Singapore)",
+        "fromLocationType": "AWS Region",
+        "toLocation": "External",
+        "toLocationType": "Other",
+        "usagetype": "APS1-DataTransfer-Out-Bytes",
+        "operation": "",
+        "fromRegionCode": "ap-southeast-1",
+        "servicename": "AWS Data Transfer",
+        "toRegionCode": ""
+      },
+      "rateCode": "SDHP4R7WGBVJPQPY.JRTCKXETXF.GPHXDESFBB",
+      "usd": 0.08,
+      "unit": "GB",
+      "beginRange": "153600",
+      "endRange": "Inf",
+      "description": "$0.080 per GB - greater than 150 TB / month data transfer out"
+    }
+  ]
+}

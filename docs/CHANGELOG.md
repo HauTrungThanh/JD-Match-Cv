@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-30 — W60/W61 / chuẩn bị rollout AWS, chưa triển khai
+
+- Xác thực lại CLI theo yêu cầu mở trình duyệt; đọc baseline live, lưu gói rollback khớp SHA256, không sửa AWS. Phạm vi/chi phí/canary/rollback tại [kế hoạch](AWS_ROLLOUT_2026-11-30.md).
+- Template local bổ sung `dynamodb:ConditionCheckItem` trên đúng table cho API transactions. Lint/types/76tests/build/source guard/SAM validate/package/hash đạt; chưa apply IAM hoặc cập nhật Lambda, chờ duyệt W62.
+
 ## 2026-11-30 — R53 / khôi phục trang cuối và hồ sơ mặc định xem
 
 - Local job search thêm capability tổng trang, bộ đếm theo filter/TTL và nhảy trực tiếp trang cuối; dùng chung JobPagination cho legacy/local, giữ cursor fallback. COUNT/deep OFFSET là đánh đổi local được ghi ADR0020; không mở DynamoDB Scan hoặc nhận mọi request vẫn bound50rows.

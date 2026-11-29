@@ -1,0 +1,10 @@
+
+> jd-match-cv@0.1.0 check:security
+> node scripts/check-source-security.mjs
+
+{
+  "scope": "tracked-and-nonignored-text",
+  "checked": 356,
+  "findings": [],
+  "limitations": "High-confidence patterns only; no secret values printed, no claim of complete security."
+}
