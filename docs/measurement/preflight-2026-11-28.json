@@ -1,0 +1,18 @@
+{
+  "checkedAt": "2026-11-28T14:27:26.647Z",
+  "region": null,
+  "stack": null,
+  "verified": false,
+  "blockers": [
+    "AWS CLI not installed or not in PATH",
+    "Region has not been selected",
+    "No deployed experiment stack has been identified"
+  ],
+  "local": {
+    "defaultConfig": false,
+    "defaultCredentials": false,
+    "awsEnvironmentVariableNames": [],
+    "authenticated": false
+  },
+  "resources": null
+}

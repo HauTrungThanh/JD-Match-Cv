@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
-import type { RefObject } from 'react'
 import {
   AlertCircle, ArrowDown, ArrowLeft, ArrowUp, BriefcaseBusiness, Check,
-  ChevronDown, ChevronRight, CircleHelp, FileSearch, FileText, ListChecks, MapPin, Plus, Search, X,
+  ChevronDown, ChevronRight, CircleHelp, FileSearch, FileText, ListChecks, MapPin, Plus, Search,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { adminApi } from './adminApi'
-import { applicationStatuses, errorText, searchKey } from '../../shared/model'
+import { errorText, searchKey } from '../../shared/model'
 import type { Account, ApplicationStatus, Criterion, Job, MatchStatus, PrivateApplication } from '../../shared/model'
 import { TopBar } from '../../shared/TopBar'
+import { ApplicationStatusStepper } from '../../shared/ApplicationStatusStepper'
 import { PostJobForm } from './PostJobForm'
+import { CriteriaDialog } from './CriteriaDialog'
+import { CompanyLogoManager } from './CompanyLogoManager'
+import { CompanyProfileManager } from './CompanyProfileManager'
+import { CompanyMembersManager } from './CompanyMembersManager'
 
 type Candidate = Omit<PrivateApplication, 'status'> & { name: string; initials: string; title: string; experience: string; color: string }
 
@@ -57,30 +61,6 @@ function StatusPill({ status }: { status: CandidateStatus }) {
 
 function Avatar({ candidate }: { candidate: Candidate }) {
   return <span aria-hidden="true" className={`avatar ${candidate.color}`}>{candidate.initials}</span>
-}
-
-function CriteriaDialog({ job, dialogRef }: { job: Job; dialogRef: RefObject<HTMLDialogElement | null> }) {
-  return (
-    <dialog ref={dialogRef} className="criteria-dialog" aria-labelledby="criteria-title">
-      <div className="dialog-heading">
-        <div>
-          <p className="dialog-job">{job.title}</p>
-          <h2 id="criteria-title">Tiêu chí tuyển dụng</h2>
-        </div>
-        <form method="dialog"><button className="icon-button" aria-label="Đóng tiêu chí"><X size={20} /></button></form>
-      </div>
-      <p>Điểm phù hợp là tỷ lệ trọng số của các tiêu chí có bằng chứng trong CV.</p>
-      <ul className="criteria-list">
-        {job.criteria.map((criterion) => (
-          <li key={criterion.id}>
-            <span>{criterion.label}</span>
-            <span className="criteria-type">{criterion.required ? 'Bắt buộc' : 'Ưu tiên'}</span>
-            <strong>{criterion.weight} điểm</strong>
-          </li>
-        ))}
-      </ul>
-    </dialog>
-  )
 }
 
 function EvidenceItem({ criterion, candidate, expanded, onToggle }: {
@@ -221,6 +201,7 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
   const [loadError, setLoadError] = useState('')
   const [loaded, setLoaded] = useState<{ id: string; items: PrivateApplication[] }>()
   const [applicationsError, setApplicationsError] = useState('')
+  const [reviewRefresh, setReviewRefresh] = useState(0)
   const [savingStatus, setSavingStatus] = useState(false)
   const [filter, setFilter] = useState<Filter>('all')
   const [query, setQuery] = useState('')
@@ -267,11 +248,13 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
     if (!currentId) return
     const abort = new AbortController()
     setApplicationsError('')
-    adminApi.applications(currentId, abort.signal).then((items) => {
-      if (!abort.signal.aborted) setLoaded({ id: currentId, items })
+    adminApi.review(currentId, abort.signal).then(({ job, items }) => {
+      if (abort.signal.aborted) return
+      setAvailableJobs((current) => current.map((entry) => entry.id === job.id ? job : entry))
+      setLoaded({ id: currentId, items })
     }).catch((error) => { if (!abort.signal.aborted) setApplicationsError(errorText(error)) })
     return () => abort.abort()
-  }, [currentId])
+  }, [currentId, reviewRefresh])
 
   async function updateStatus(id: string, status: ApplicationStatus) {
     setStatusError('')
@@ -351,12 +334,14 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
       <div className="app-body">
         <nav className="role-nav" aria-labelledby="positions-heading">
           <h2 id="positions-heading">Vị trí tuyển dụng</h2>
-          {availableJobs.map((entry) => (
-            <button key={entry.id} type="button" className="role-button"
-              aria-pressed={entry.id === job.id} onClick={() => changeJob(entry.id)}>
-              <BriefcaseBusiness size={17} aria-hidden="true" /><span>{entry.title}</span><small>{loaded?.id === entry.id ? loaded.items.length : ''}</small>
-            </button>
-          ))}
+          <div className="role-nav-list">
+            {availableJobs.map((entry) => (
+              <button key={entry.id} type="button" className="role-button"
+                aria-pressed={entry.id === job.id} onClick={() => changeJob(entry.id)}>
+                <BriefcaseBusiness size={17} aria-hidden="true" /><span>{entry.title}</span><small>{loaded?.id === entry.id ? loaded.items.length : ''}</small>
+              </button>
+            ))}
+          </div>
         </nav>
 
         <main className="main-content" id="main" tabIndex={-1}>
@@ -364,11 +349,15 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
             <div>
               <h1>{job.title}</h1>
               <div className="job-meta">
+                {job.company && <span><BriefcaseBusiness size={16} aria-hidden="true" />{job.company}</span>}
                 <span><BriefcaseBusiness size={16} aria-hidden="true" />{job.department}</span>
                 <span><MapPin size={16} aria-hidden="true" />{job.location}</span>
               </div>
             </div>
             <div className="admin-job-actions">
+              <CompanyProfileManager />
+              <CompanyLogoManager jobs={availableJobs} />
+              <CompanyMembersManager jobs={availableJobs} />
               <button type="button" className="outline-button criteria-button" onClick={() => criteriaDialog.current?.showModal()}>
                 <ListChecks size={18} aria-hidden="true" />Tiêu chí JD
               </button>
@@ -461,12 +450,12 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
               {selectedApplication && (
                 <div className="application-control">
                   {selectedApplication.hasCv && <a className="outline-button" href={adminApi.cvPath(selectedApplication.id)}>Tải CV gốc</a>}
-                  <label className="form-field">Trạng thái tuyển dụng
-                    <select value={selectedApplication.status} disabled={savingStatus} onChange={(event) =>
-                      updateStatus(selectedApplication.id, event.currentTarget.value as ApplicationStatus)}>
-                      {applicationStatuses.map((status) => <option key={status}>{status}</option>)}
-                    </select>
-                  </label>
+                  <div className="application-status-control" aria-label="Trạng thái tuyển dụng">
+                    <div className="application-status-heading"><strong>Trạng thái tuyển dụng</strong><span>{selectedApplication.status}</span></div>
+                    <p className="application-stepper-hint">Chọn mốc phía trước để chuyển tiếp; không thể lùi trạng thái.</p>
+                    <ApplicationStatusStepper value={selectedApplication.status} disabled={savingStatus}
+                      onChange={(status) => updateStatus(selectedApplication.id, status)} />
+                  </div>
                   <p className="application-feedback" aria-live="polite">
                     {statusError || `Ứng viên thấy trạng thái: ${selectedApplication.status}.`}
                   </p>
@@ -476,7 +465,9 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
           </div>
         </main>
       </div>
-      <CriteriaDialog job={job} dialogRef={criteriaDialog} />
+      <CriteriaDialog key={job.id} job={job} dialogRef={criteriaDialog}
+        onUpdated={(next) => setAvailableJobs((current) => current.map((entry) => entry.id === next.id ? next : entry))}
+        onRefresh={() => setReviewRefresh((current) => current + 1)} />
     </div>
   )
 }

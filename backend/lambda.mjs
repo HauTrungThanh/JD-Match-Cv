@@ -1,12 +1,20 @@
 import { createApi, bootstrapAdmin, maxBodyBytes } from './api.mjs'
+import { resendPasswordReset } from './auth/reset-delivery.mjs'
 import { openAwsStore } from './storage/aws-store.mjs'
 import { createWebHandler } from './web.mjs'
+import { measureInvocation } from './measurement.mjs'
 
 const store = openAwsStore(process.env.JD_TABLE, process.env.JD_CV_BUCKET)
-const app = createWebHandler(createApi(store))
+const app = createWebHandler(createApi(store, {
+  sendPasswordReset: resendPasswordReset({ apiKey: process.env.JD_RESET_EMAIL_KEY, from: process.env.JD_RESET_EMAIL_FROM }),
+}))
 let boot
 
-export async function handler(event) {
+export function handler(event, context) {
+  return measureInvocation(event, context, () => handle(event))
+}
+
+async function handle(event) {
   boot ??= bootstrapAdmin(store, { email: process.env.JD_ADMIN_EMAIL, password: process.env.JD_ADMIN_PASSWORD })
     .catch((error) => { boot = undefined; throw error })
   await boot

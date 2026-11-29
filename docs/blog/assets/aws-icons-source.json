@@ -1,0 +1,104 @@
+{
+  "sourcePage": "https://aws.amazon.com/architecture/icons/",
+  "downloadUrl": "https://d1.awsstatic.com/onedam/marketing-channels/website/public/shared/architecture-icon-release/Icon-package_07312026.5846e92413caa21490223536cc97f1269e44fa92.zip",
+  "release": "2026-07-31",
+  "verifiedOn": "2026-11-28",
+  "archiveSha256": "d2d166c453526471749d520e0db022c459abef759d2946cf2dd1d1c992dc6526",
+  "assets": [
+    {
+      "file": "Arch_AWS-Lambda_64@5x.png",
+      "archivePath": "Architecture-Service-Icons_07312026/Arch_Compute/64/Arch_AWS-Lambda_64@5x.png",
+      "sha256": "19c9ef75c938fd4a7b11fe3c3065b0fa9196200cdd406bfa58aeddfab286c768"
+    },
+    {
+      "file": "Arch_Amazon-DynamoDB_64@5x.png",
+      "archivePath": "Architecture-Service-Icons_07312026/Arch_Databases/64/Arch_Amazon-DynamoDB_64@5x.png",
+      "sha256": "b0f1c5a74b4ed81a23183844efdeb6978fa7ea6ee42cf3162b81d340f98e2067"
+    },
+    {
+      "file": "Arch_Amazon-Simple-Storage-Service_64@5x.png",
+      "archivePath": "Architecture-Service-Icons_07312026/Arch_Storage/64/Arch_Amazon-Simple-Storage-Service_64@5x.png",
+      "sha256": "2ade2624d7e5893ac82c9fbc01bd9a1cf5cad3eb9d5cf291eb2e07067a510b83"
+    },
+    {
+      "file": "Arch_Amazon-CloudWatch_64@5x.png",
+      "archivePath": "Architecture-Service-Icons_07312026/Arch_Management-Tools/64/Arch_Amazon-CloudWatch_64@5x.png",
+      "sha256": "66981fc0403fb86fa1b79bddb70aa153b1737a80f2ede07294ddfe5ddad3dfb4"
+    },
+    {
+      "file": "AWS-Cloud-logo_32.png",
+      "archivePath": "Architecture-Group-Icons_07312026/AWS-Cloud-logo_32.png",
+      "sha256": "f13753cd61d7868ed88879412ca4e1bdfafa69c39d460ed5591fe36f244623c8"
+    },
+    {
+      "file": "Region_32.png",
+      "archivePath": "Architecture-Group-Icons_07312026/Region_32.png",
+      "sha256": "1b474940acd66a8854d32e8d05bfea7cdc5e5c0a1cdfe6174da876794968cdf3"
+    },
+    {
+      "file": "AWS-Cloud-logo_32.svg",
+      "archivePath": "Architecture-Group-Icons_07312026/AWS-Cloud-logo_32.svg",
+      "sha256": "63d73df1aac59dab323df732f82e196e359fb7b6370c0ca8e51e7b897cd350be"
+    },
+    {
+      "file": "Region_32.svg",
+      "archivePath": "Architecture-Group-Icons_07312026/Region_32.svg",
+      "sha256": "848203d40c55e213c84c1b8a3e14c2fa92aaa793b31a5c17a5fd1737ef58b8ca"
+    },
+    {
+      "file": "Arch_AWS-Lambda_64.svg",
+      "archivePath": "Architecture-Service-Icons_07312026/Arch_Compute/64/Arch_AWS-Lambda_64.svg",
+      "sha256": "5818c80cd8e7d08891a2492c7694f472ca914fb3a99d9ef8e597db0b37ad7f13"
+    },
+    {
+      "file": "Arch_Amazon-DynamoDB_64.svg",
+      "archivePath": "Architecture-Service-Icons_07312026/Arch_Databases/64/Arch_Amazon-DynamoDB_64.svg",
+      "sha256": "ed169f049cc24c954cfbe3d14695d5b022558c45e5605936a565d1347c14b664"
+    },
+    {
+      "file": "Arch_Amazon-CloudWatch_64.svg",
+      "archivePath": "Architecture-Service-Icons_07312026/Arch_Management-Tools/64/Arch_Amazon-CloudWatch_64.svg",
+      "sha256": "a84b5b88172ab39170eaa6154345332d755758a37cda6a5580981cf679e01c0b"
+    },
+    {
+      "file": "Arch_Amazon-Simple-Storage-Service_64.svg",
+      "archivePath": "Architecture-Service-Icons_07312026/Arch_Storage/64/Arch_Amazon-Simple-Storage-Service_64.svg",
+      "sha256": "b92c5101cc6565dd12df37655802279f8fba0c719279f62f93106d26750b36c6"
+    },
+    {
+      "file": "Arch_Amazon-Simple-Queue-Service_64.svg",
+      "archivePath": "Architecture-Service-Icons_07312026/Arch_Application-Integration/64/Arch_Amazon-Simple-Queue-Service_64.svg",
+      "sha256": "bbab2545dccba2e11aff74e42c7f8078a9051b14b16114e539da1c4b09bdbdcd"
+    },
+    {
+      "file": "Arch_Amazon-API-Gateway_64.svg",
+      "archivePath": "Architecture-Service-Icons_07312026/Arch_Networking-Content-Delivery/64/Arch_Amazon-API-Gateway_64.svg",
+      "sha256": "a91afd652b8d3412179d0257a818165149224d521e4e1906ee8ea0cd28666a31"
+    },
+    {
+      "file": "Res_Amazon-DynamoDB_Global-secondary-index_48.png",
+      "archivePath": "Resource-Icons_07312026/Res_Databases/Res_Amazon-DynamoDB_Global-secondary-index_48.png",
+      "sha256": "b4e48044e2987123288526445b195abf81444c31af9c7ab185c5d87c584e7153"
+    },
+    {
+      "file": "Res_Amazon-DynamoDB_Global-secondary-index_48.svg",
+      "archivePath": "Resource-Icons_07312026/Res_Databases/Res_Amazon-DynamoDB_Global-secondary-index_48.svg",
+      "sha256": "268576d88eec4eddba9ea3e20a030bad69e6422c631055dc00f9e6a23a7dc2f2"
+    },
+    {
+      "file": "Res_Amazon-DynamoDB_Stream_48.svg",
+      "archivePath": "Resource-Icons_07312026/Res_Databases/Res_Amazon-DynamoDB_Stream_48.svg",
+      "sha256": "42c51cd39d72e1d28a64dd8fe96f6f306e40b684b8ce9913b32c13b67563c577"
+    },
+    {
+      "file": "Res_Amazon-DynamoDB_Table_48.svg",
+      "archivePath": "Resource-Icons_07312026/Res_Databases/Res_Amazon-DynamoDB_Table_48.svg",
+      "sha256": "201cc55e7a235d6f935f73a64540769f65b0d425d52ce4dd692fb92ab3e0941c"
+    },
+    {
+      "file": "Res_Amazon-DynamoDB_Table_48.png",
+      "archivePath": "Resource-Icons_07312026/Res_Databases/Res_Amazon-DynamoDB_Table_48.png",
+      "sha256": "efb01f496b347471466c0e85a1421a74e7e453cdb0499cf3164de1e1999bbab8"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "checkedAt": "2026-11-28T14:34:51.5129678Z",
+  "defaultAwsCliExists": false,
+  "commands": {
+    "npm": true,
+    "aws": false,
+    "node": true,
+    "sam": false
+  }
+}

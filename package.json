@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "npm run build && node --watch backend/index.mjs",
+    "demo": "npm run build && node backend/index.mjs --demo",
     "build": "tsc --noEmit && vite build frontend --base ./ --outDir ../dist --emptyOutDir",
     "preview": "node backend/index.mjs",
     "start": "node backend/index.mjs",

@@ -3,6 +3,18 @@ Transform: AWS::Serverless-2016-10-31
 Description: JD Match CV serverless application
 
 Parameters:
+  EnableMeasurement:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['false', 'true']
+  FunctionMemorySize:
+    Type: Number
+    Default: 512
+    AllowedValues: [512, 1024]
+  FunctionArchitecture:
+    Type: String
+    Default: x86_64
+    AllowedValues: [x86_64, arm64]
   TableName:
     Type: String
     Default: jd-match
@@ -15,9 +27,17 @@ Parameters:
   AdminPassword:
     Type: String
     NoEcho: true
+  ResetEmailKey:
+    Type: String
+    NoEcho: true
+    Default: ''
+  ResetEmailFrom:
+    Type: String
+    Default: ''
 
 Conditions:
   HasBucketName: !Not [!Equals [!Ref CvBucketName, '']]
+  IsMeasurement: !Equals [!Ref EnableMeasurement, 'true']
 
 Resources:
   JobTable:
@@ -72,14 +92,19 @@ Resources:
       CodeUri: ../.aws-build/
       Handler: backend/lambda.handler
       Runtime: nodejs22.x
-      MemorySize: 512
+      MemorySize: !Ref FunctionMemorySize
+      Architectures: [!Ref FunctionArchitecture]
+      ReservedConcurrentExecutions: !If [IsMeasurement, 2, !Ref 'AWS::NoValue']
       Timeout: 30
       Environment:
         Variables:
+          JD_MEASURE_USAGE: !If [IsMeasurement, '1', '0']
           JD_TABLE: !Ref JobTable
           JD_CV_BUCKET: !Ref CvBucket
           JD_ADMIN_EMAIL: !Ref AdminEmail
           JD_ADMIN_PASSWORD: !Ref AdminPassword
+          JD_RESET_EMAIL_KEY: !Ref ResetEmailKey
+          JD_RESET_EMAIL_FROM: !Ref ResetEmailFrom
       FunctionUrlConfig:
         AuthType: NONE
       Policies:
@@ -99,7 +124,16 @@ Resources:
                 - s3:GetObject
                 - s3:PutObject
                 - s3:DeleteObject
-              Resource: !Sub '${CvBucket.Arn}/cv/*'
+              Resource:
+                - !Sub '${CvBucket.Arn}/cv/*'
+                - !Sub '${CvBucket.Arn}/logos/*'
+
+  MeasurementLogGroup:
+    Type: AWS::Logs::LogGroup
+    Condition: IsMeasurement
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${ApiFunction}'
+      RetentionInDays: 7
 
 Outputs:
   FunctionUrl:

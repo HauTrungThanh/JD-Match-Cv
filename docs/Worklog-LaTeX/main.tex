@@ -1,0 +1,497 @@
+\documentclass[11pt,a4paper]{article}
+% !TeX program = xelatex
+\usepackage[margin=18mm]{geometry}
+\usepackage{array,tabularx}
+\usepackage[hidelinks,unicode]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.24}
+\renewcommand{\contentsname}{Mục lục Worklog}
+\setcounter{tocdepth}{1}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\title{Nhật ký kế hoạch 12 tuần\\JD Match CV}
+\date{}
+\begin{document}
+\maketitle
+\section*{Student Information}
+
+\begin{tabularx}{\linewidth}{@{}L{44mm}Y@{}}
+\textbf{Full Name} & Hấu Trung Thành \\
+\textbf{Phone Number} & 0382654367 \\
+\textbf{Email} & \href{mailto:trungthanhh0410@gmail.com}{trungthanhh0410@gmail.com} \\
+\textbf{University} & University of Management and Technology Ho Chi Minh City - UMT \\
+\textbf{Major} & Information Technology \\
+\textbf{Class} & AWS082025 \\
+\textbf{Internship Company} & Amazon Web Services Viet Nam Company Limited \\
+\textbf{Internship Position} & Workforce Bootcamp - First Cloud AI Journey \\
+\textbf{Internship Duration} & From 21/09/2026 to 21/12/2026 \\
+\end{tabularx}
+
+\clearpage
+
+Kế hoạch gồm 5 ngày làm việc mỗi tuần, từ thứ Hai đến thứ Sáu. Điền ngày bắt đầu, ngày hoàn thành cùng kết quả và minh chứng thực tế khi thực hiện. \href{https://workshop-sample.awsfcaj.com/1-worklog/1.1-week1/}{Mẫu Worklog AWS FCJ}
+
+JD Match CV dùng React, TypeScript và Vite cho giao diện, Node.js cho backend. Web có ba luồng chính gồm khách xem việc làm, ứng viên nộp PDF và HR đăng tin, đối chiếu CV với tiêu chí rồi duyệt hồ sơ. Bản cục bộ dùng SQLite và lưu tệp trên máy. \texttt{README dự án}
+
+\tableofcontents
+\clearpage
+\section*{Dịch vụ AWS trong kế hoạch triển khai}
+\addcontentsline{toc}{section}{Dịch vụ AWS trong kế hoạch triển khai}
+
+\begin{tabularx}{\linewidth}{@{}L{41mm}Y L{26mm}@{}}
+\hline
+\textbf{Dịch vụ hoặc công cụ} & \textbf{Vai trò trong JD Match CV} & \textbf{Mốc dự kiến}
+\\ \hline
+AWS SAM và AWS CloudFormation & Đóng gói và triển khai hạ tầng theo mẫu SAM hiện có & Tuần 7–8
+\\ \hline
+AWS IAM & Cấp quyền triển khai và giới hạn quyền thực thi của Lambda với DynamoDB và S3 & Tuần 7–9
+\\ \hline
+AWS Lambda và Lambda Function URL & Chạy Node.js và phục vụ cả giao diện lẫn API qua một URL HTTPS & Tuần 8
+\\ \hline
+Amazon DynamoDB & Lưu tin tuyển dụng, tài khoản, phiên và hồ sơ ứng tuyển & Tuần 8–9
+\\ \hline
+Amazon S3 & Lưu CV PDF trong bucket riêng tư & Tuần 8–9
+\\ \hline
+Amazon CloudWatch & Theo dõi log, lỗi và thời gian xử lý của Lambda & Tuần 10
+\\ \hline
+AWS Budgets & Theo dõi ngân sách và gửi thông báo theo ngưỡng chi phí & Tuần 10
+\\ \hline
+\end{tabularx}
+
+Lambda Function URL, DynamoDB và S3 đã có cấu hình trong mẫu SAM của dự án. CloudWatch và AWS Budgets là phần cấu hình vận hành dự kiến bổ sung. Nếu cần tên miền riêng sau demo, có thể đánh giá Amazon CloudFront, Amazon Route 53 và AWS Certificate Manager. \texttt{Mẫu SAM của dự án}
+
+
+\clearpage
+\section*{Tuần 1 — Rà soát dự án và xác định phạm vi}
+\addcontentsline{toc}{section}{Tuần 1 — Rà soát dự án và xác định phạm vi}
+
+\subsection*{Mục tiêu}
+
+Chạy bản web cục bộ và ghi lại kết quả build, test.
+
+\subsection*{Công việc theo ngày}
+
+\small
+\begin{tabularx}{\linewidth}{@{}L{12mm}Y L{17mm}L{19mm}L{23mm}@{}}
+\hline
+\textbf{Ngày} & \textbf{Công việc} & \textbf{Ngày bắt đầu} & \textbf{Ngày hoàn thành} & \textbf{Tài liệu tham khảo}
+\\ \hline
+Thứ Hai & \textbf{Đọc cấu trúc frontend, backend và mẫu SAM}\newline \textbullet\ Đọc README và xác định lệnh chạy local\newline \textbullet\ Lần theo frontend, API và các mô-đun lưu trữ\newline \textbullet\ Đánh dấu dịch vụ đã có trong mẫu SAM &  &  & \texttt{Mã nguồn}
+\\ \hline
+Thứ Ba & \textbf{Chạy build và bộ kiểm thử API}\newline \textbullet\ Kiểm tra phiên bản Node.js và chạy npm ci\newline \textbullet\ Chạy npm run build và npm test\newline \textbullet\ Ghi lại kết quả và lỗi môi trường nếu gặp &  &  & \texttt{README}
+\\ \hline
+Thứ Tư & \textbf{Thử luồng khách, ứng viên và HR}\newline \textbullet\ Mở web và tìm một tin mẫu với vai trò khách\newline \textbullet\ Đăng ký ứng viên và nộp PDF giả lập\newline \textbullet\ Mở hồ sơ từ tài khoản HR và ghi lại đường đi &  &  & \texttt{README}
+\\ \hline
+Thứ Năm & \textbf{Vẽ luồng dữ liệu từ web đến kho CV và hồ sơ}\newline \textbullet\ Vẽ đường đi của yêu cầu từ trình duyệt tới Node.js\newline \textbullet\ Chỉ rõ phần nào lưu SQLite và phần nào lưu tệp\newline \textbullet\ Đối chiếu với Lambda, DynamoDB và S3 trong mẫu SAM &  &  & \href{https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html}{SAM}
+\\ \hline
+Thứ Sáu & \textbf{Chốt phạm vi demo và tiêu chí nghiệm thu}\newline \textbullet\ Liệt kê luồng bắt buộc cho buổi demo\newline \textbullet\ Chọn dữ liệu giả lập dùng xuyên suốt\newline \textbullet\ Chốt điều kiện nghiệm thu cho từng vai trò &  &  & \href{https://workshop-sample.awsfcaj.com/1-worklog/1.1-week1/}{FCJ}
+\\ \hline
+\end{tabularx}
+
+\subsection*{Kết quả dự kiến}
+
+Sơ đồ hiện trạng và danh sách công việc ưu tiên.
+
+\subsection*{Kết quả thực tế và minh chứng}
+
+\textit{Điền cuối tuần.}\par\medskip\hrule
+
+
+\clearpage
+\section*{Tuần 2 — Đăng nhập và phân quyền}
+\addcontentsline{toc}{section}{Tuần 2 — Đăng nhập và phân quyền}
+
+\subsection*{Mục tiêu}
+
+Xác nhận quyền của khách, ứng viên và HR trên giao diện lẫn API.
+
+\subsection*{Công việc theo ngày}
+
+\small
+\begin{tabularx}{\linewidth}{@{}L{12mm}Y L{17mm}L{19mm}L{23mm}@{}}
+\hline
+\textbf{Ngày} & \textbf{Công việc} & \textbf{Ngày bắt đầu} & \textbf{Ngày hoàn thành} & \textbf{Tài liệu tham khảo}
+\\ \hline
+Thứ Hai & \textbf{Lập ma trận quyền theo từng màn hình và API}\newline \textbullet\ Liệt kê thao tác của khách, ứng viên và HR\newline \textbullet\ Ghép từng thao tác với API tương ứng\newline \textbullet\ Ghi kỳ vọng cho cả tài khoản đúng quyền và sai quyền &  &  & \texttt{README}
+\\ \hline
+Thứ Ba & \textbf{Rà soát đăng ký, đăng nhập và đăng xuất của ứng viên}\newline \textbullet\ Thử đăng ký bằng email mẫu và đăng nhập lại\newline \textbullet\ Thử email trùng và mật khẩu sai\newline \textbullet\ Đăng xuất rồi tải lại trang cần phiên &  &  & \texttt{Mã nguồn}
+\\ \hline
+Thứ Tư & \textbf{Kiểm tra thời hạn phiên và thuộc tính cookie HttpOnly}\newline \textbullet\ Kiểm tra cookie phiên trong trình duyệt\newline \textbullet\ Đối chiếu HttpOnly và thời hạn với backend\newline \textbullet\ Quan sát trạng thái sau khi phiên kết thúc &  &  & \texttt{Mã nguồn}
+\\ \hline
+Thứ Năm & \textbf{Kiểm tra HR chỉ truy cập hồ sơ của tin mình sở hữu}\newline \textbullet\ Chuẩn bị hai tài khoản HR và hai tin thuộc hai chủ sở hữu\newline \textbullet\ Mở hồ sơ và CV của tin mình phụ trách\newline \textbullet\ Xác nhận ứng dụng từ chối hồ sơ của tin còn lại &  &  & \texttt{README}
+\\ \hline
+Thứ Sáu & \textbf{Sửa sai lệch và chạy lại bộ kiểm thử API}\newline \textbullet\ Chuyển các sai lệch thành bước tái hiện\newline \textbullet\ Sửa lỗi trong phạm vi luồng xác thực\newline \textbullet\ Chạy npm test và thử lại luồng đã sửa &  &  & \texttt{README}
+\\ \hline
+\end{tabularx}
+
+\subsection*{Kết quả dự kiến}
+
+Ma trận quyền và kết quả kiểm thử phiên đăng nhập.
+
+\subsection*{Kết quả thực tế và minh chứng}
+
+\textit{Điền cuối tuần.}\par\medskip\hrule
+
+
+\clearpage
+\section*{Tuần 3 — Đăng và tra cứu tin tuyển dụng}
+\addcontentsline{toc}{section}{Tuần 3 — Đăng và tra cứu tin tuyển dụng}
+
+\subsection*{Mục tiêu}
+
+Ổn định luồng HR đăng tin và khách tìm việc.
+
+\subsection*{Công việc theo ngày}
+
+\small
+\begin{tabularx}{\linewidth}{@{}L{12mm}Y L{17mm}L{19mm}L{23mm}@{}}
+\hline
+\textbf{Ngày} & \textbf{Công việc} & \textbf{Ngày bắt đầu} & \textbf{Ngày hoàn thành} & \textbf{Tài liệu tham khảo}
+\\ \hline
+Thứ Hai & \textbf{Rà soát biểu mẫu đăng tin và trường bắt buộc}\newline \textbullet\ Tạo một tin với dữ liệu hợp lệ\newline \textbullet\ Bỏ trống lần lượt các trường bắt buộc\newline \textbullet\ So sánh thông báo của biểu mẫu với phản hồi API &  &  & \texttt{Mã nguồn}
+\\ \hline
+Thứ Ba & \textbf{Xác định trường công khai và tiêu chí nội bộ}\newline \textbullet\ Liệt kê trường cần cho khách xem tin\newline \textbullet\ Tạo JD mẫu với tiêu chí nội bộ riêng\newline \textbullet\ Kiểm tra danh sách công khai và màn hình HR &  &  & \texttt{README}
+\\ \hline
+Thứ Tư & \textbf{Thử danh sách, tìm kiếm và chi tiết việc làm}\newline \textbullet\ Tìm tin bằng từ khóa có và không có kết quả\newline \textbullet\ Mở chi tiết một tin trực tiếp và từ danh sách\newline \textbullet\ Kiểm tra trạng thái giao diện nếu tin không còn tồn tại &  &  & \texttt{Mã nguồn}
+\\ \hline
+Thứ Năm & \textbf{Kiểm tra API công khai chỉ trả các trường đã định}\newline \textbullet\ Xem phản hồi GET /api/jobs trong Network\newline \textbullet\ Đối chiếu các trường với danh sách công khai\newline \textbullet\ Xác nhận phản hồi không chứa tiêu chí nội bộ &  &  & \texttt{README}
+\\ \hline
+Thứ Sáu & \textbf{Thử lại toàn bộ luồng HR đăng tin đến khách mở chi tiết}\newline \textbullet\ Đăng tin mới từ phiên HR\newline \textbullet\ Mở danh sách bằng phiên khách và tìm tin vừa đăng\newline \textbullet\ Lưu ảnh giao diện và dữ liệu mẫu để dùng lại &  &  & \texttt{README}
+\\ \hline
+\end{tabularx}
+
+\subsection*{Kết quả dự kiến}
+
+Tin tuyển dụng mẫu và kiểm thử trường dữ liệu công khai.
+
+\subsection*{Kết quả thực tế và minh chứng}
+
+\textit{Điền cuối tuần.}\par\medskip\hrule
+
+
+\clearpage
+\section*{Tuần 4 — Nộp CV và theo dõi hồ sơ}
+\addcontentsline{toc}{section}{Tuần 4 — Nộp CV và theo dõi hồ sơ}
+
+\subsection*{Mục tiêu}
+
+Ổn định luồng ứng viên gửi PDF và xem hồ sơ của mình.
+
+\subsection*{Công việc theo ngày}
+
+\small
+\begin{tabularx}{\linewidth}{@{}L{12mm}Y L{17mm}L{19mm}L{23mm}@{}}
+\hline
+\textbf{Ngày} & \textbf{Công việc} & \textbf{Ngày bắt đầu} & \textbf{Ngày hoàn thành} & \textbf{Tài liệu tham khảo}
+\\ \hline
+Thứ Hai & \textbf{Chuẩn bị PDF mẫu hợp lệ, sai định dạng và vượt 3 MB}\newline \textbullet\ Tạo PDF có văn bản và PDF vượt 3 MB\newline \textbullet\ Chuẩn bị tệp sai định dạng với nội dung giả lập\newline \textbullet\ Ghi kỳ vọng xử lý cho từng mẫu &  &  & \texttt{README}
+\\ \hline
+Thứ Ba & \textbf{Kiểm tra UI và API khi gửi CV hợp lệ}\newline \textbullet\ Mở tin đang nhận hồ sơ\newline \textbullet\ Đăng nhập ứng viên và gửi PDF hợp lệ\newline \textbullet\ Kiểm tra hồ sơ mới trên màn hình theo dõi &  &  & \texttt{Mã nguồn}
+\\ \hline
+Thứ Tư & \textbf{Thử các trường hợp PDF sai định dạng hoặc quá dung lượng}\newline \textbullet\ Thử tệp có đuôi sai và PDF vượt giới hạn\newline \textbullet\ Đối chiếu thông báo trên UI với mã phản hồi\newline \textbullet\ Kiểm tra danh sách hồ sơ sau mỗi lần gửi thất bại &  &  & \texttt{README}
+\\ \hline
+Thứ Năm & \textbf{Kiểm tra ứng viên chỉ xem được hồ sơ của mình}\newline \textbullet\ Tạo hai ứng viên với hồ sơ riêng\newline \textbullet\ Đổi phiên và kiểm tra danh sách của từng tài khoản\newline \textbullet\ Đối chiếu mã hồ sơ hiển thị với dữ liệu mẫu &  &  & \texttt{README}
+\\ \hline
+Thứ Sáu & \textbf{Chạy lại luồng ứng tuyển với dữ liệu mẫu}\newline \textbullet\ Chạy lại từ bước mở JD đến xem hồ sơ\newline \textbullet\ Thử trạng thái tải và phản hồi lỗi khi gửi\newline \textbullet\ Lưu bảng kết quả theo từng tệp mẫu &  &  & \texttt{Mã nguồn}
+\\ \hline
+\end{tabularx}
+
+\subsection*{Kết quả dự kiến}
+
+Bộ hồ sơ mẫu và kết quả kiểm thử nộp CV.
+
+\subsection*{Kết quả thực tế và minh chứng}
+
+\textit{Điền cuối tuần.}\par\medskip\hrule
+
+
+\clearpage
+\section*{Tuần 5 — Đối chiếu CV với tiêu chí JD}
+\addcontentsline{toc}{section}{Tuần 5 — Đối chiếu CV với tiêu chí JD}
+
+\subsection*{Mục tiêu}
+
+Kiểm tra trích xuất văn bản và bằng chứng theo từng tiêu chí.
+
+\subsection*{Công việc theo ngày}
+
+\small
+\begin{tabularx}{\linewidth}{@{}L{12mm}Y L{17mm}L{19mm}L{23mm}@{}}
+\hline
+\textbf{Ngày} & \textbf{Công việc} & \textbf{Ngày bắt đầu} & \textbf{Ngày hoàn thành} & \textbf{Tài liệu tham khảo}
+\\ \hline
+Thứ Hai & \textbf{Lập bộ CV mẫu gồm PDF có chữ, PDF scan và PDF lỗi}\newline \textbullet\ Chuẩn bị CV có chữ, CV scan và PDF lỗi\newline \textbullet\ Ghi các câu bằng chứng có sẵn trong CV có chữ\newline \textbullet\ Chọn một JD chung để so sánh &  &  & \texttt{README}
+\\ \hline
+Thứ Ba & \textbf{Đo kết quả trích văn bản từ PDF có chữ}\newline \textbullet\ Chạy luồng trích văn bản với PDF mẫu\newline \textbullet\ Đối chiếu đầu ra với đoạn gốc trong PDF\newline \textbullet\ Ghi các đoạn bị mất hoặc xuống dòng bất thường &  &  & \texttt{Mã nguồn}
+\\ \hline
+Thứ Tư & \textbf{So sánh các đoạn trích với tiêu chí của JD mẫu}\newline \textbullet\ Tạo tiêu chí JD có bằng chứng rõ và tiêu chí thiếu bằng chứng\newline \textbullet\ Xem đoạn trích ứng với từng tiêu chí\newline \textbullet\ Ghi kết quả kỳ vọng và kết quả quan sát &  &  & \texttt{Mã nguồn}
+\\ \hline
+Thứ Năm & \textbf{Thử từ khóa thiếu ngữ cảnh và luồng xem thủ công với PDF scan}\newline \textbullet\ Thử một CV có từ khóa nhưng thiếu ngữ cảnh\newline \textbullet\ Mở CV scan và kiểm tra luồng HR xem thủ công\newline \textbullet\ Lưu minh chứng cho hai trường hợp &  &  & \texttt{README}
+\\ \hline
+Thứ Sáu & \textbf{Ghi lại sai lệch và điều chỉnh logic đối chiếu nếu cần}\newline \textbullet\ Xác định sai lệch cần sửa trước demo\newline \textbullet\ Điều chỉnh logic nếu bộ mẫu cho thấy lỗi lặp lại\newline \textbullet\ Chạy lại bộ mẫu và so sánh kết quả trước sau &  &  & \texttt{Mã nguồn}
+\\ \hline
+\end{tabularx}
+
+\subsection*{Kết quả dự kiến}
+
+Bảng đối chiếu CV mẫu có bằng chứng và trường hợp cần HR xác nhận.
+
+\subsection*{Kết quả thực tế và minh chứng}
+
+\textit{Điền cuối tuần.}\par\medskip\hrule
+
+
+\clearpage
+\section*{Tuần 6 — Duyệt hồ sơ và chạy thử đầu cuối}
+\addcontentsline{toc}{section}{Tuần 6 — Duyệt hồ sơ và chạy thử đầu cuối}
+
+\subsection*{Mục tiêu}
+
+Hoàn thiện luồng HR xem bằng chứng và cập nhật trạng thái.
+
+\subsection*{Công việc theo ngày}
+
+\small
+\begin{tabularx}{\linewidth}{@{}L{12mm}Y L{17mm}L{19mm}L{23mm}@{}}
+\hline
+\textbf{Ngày} & \textbf{Công việc} & \textbf{Ngày bắt đầu} & \textbf{Ngày hoàn thành} & \textbf{Tài liệu tham khảo}
+\\ \hline
+Thứ Hai & \textbf{Kiểm tra bảng hồ sơ và chi tiết bằng chứng}\newline \textbullet\ Chọn một tin đã có nhiều hồ sơ mẫu\newline \textbullet\ Xem danh sách hồ sơ và mở chi tiết từng hồ sơ\newline \textbullet\ Đối chiếu bằng chứng trên UI với CV gốc &  &  & \texttt{Mã nguồn}
+\\ \hline
+Thứ Ba & \textbf{Thử mở CV bằng tài khoản HR có quyền}\newline \textbullet\ Mở CV từ hồ sơ thuộc tin của HR\newline \textbullet\ Kiểm tra tệp tải về trùng với tệp mẫu\newline \textbullet\ Xem thông báo khi tệp không còn khả dụng &  &  & \texttt{README}
+\\ \hline
+Thứ Tư & \textbf{Kiểm tra cập nhật trạng thái và giao diện theo dõi của ứng viên}\newline \textbullet\ Chọn một trạng thái mới trong luồng duyệt\newline \textbullet\ Tải lại màn hình HR để kiểm tra trạng thái đã lưu\newline \textbullet\ Đăng nhập ứng viên và đối chiếu trạng thái hiển thị &  &  & \texttt{Mã nguồn}
+\\ \hline
+Thứ Năm & \textbf{Chạy kịch bản đầy đủ bằng tài khoản mẫu cho từng vai trò}\newline \textbullet\ Chạy từ đăng tin tới nộp và duyệt CV\newline \textbullet\ Ghi lại tài khoản, dữ liệu mẫu và từng bước kiểm tra\newline \textbullet\ Đánh dấu điểm chưa đạt để sửa trước khi chuyển sang AWS &  &  & \texttt{README}
+\\ \hline
+Thứ Sáu & \textbf{Tổng hợp lỗi và chạy lại build, test sau khi sửa}\newline \textbullet\ Ưu tiên các lỗi ảnh hưởng luồng demo\newline \textbullet\ Chạy lại build và kiểm thử sau khi sửa\newline \textbullet\ Lưu kịch bản demo local đã kiểm tra &  &  & \texttt{README}
+\\ \hline
+\end{tabularx}
+
+\subsection*{Kết quả dự kiến}
+
+Kịch bản demo cục bộ từ đăng tin đến duyệt CV.
+
+\subsection*{Kết quả thực tế và minh chứng}
+
+\textit{Điền cuối tuần.}\par\medskip\hrule
+
+
+\clearpage
+\section*{Tuần 7 — Chuẩn bị triển khai AWS}
+\addcontentsline{toc}{section}{Tuần 7 — Chuẩn bị triển khai AWS}
+
+\subsection*{Mục tiêu}
+
+Xác thực cấu hình SAM và chuẩn bị quyền cho môi trường thử nghiệm.
+
+\subsection*{Công việc theo ngày}
+
+\small
+\begin{tabularx}{\linewidth}{@{}L{12mm}Y L{17mm}L{19mm}L{23mm}@{}}
+\hline
+\textbf{Ngày} & \textbf{Công việc} & \textbf{Ngày bắt đầu} & \textbf{Ngày hoàn thành} & \textbf{Tài liệu tham khảo}
+\\ \hline
+Thứ Hai & \textbf{Xác nhận AWS Region, tài khoản triển khai và cấu hình AWS CLI}\newline \textbullet\ Kiểm tra phiên bản AWS CLI và SAM CLI\newline \textbullet\ Kiểm tra danh tính hiện tại bằng aws sts get-caller-identity\newline \textbullet\ Ghi Region và tên dự kiến của stack thử nghiệm &  &  & \href{https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html}{IAM}
+\\ \hline
+Thứ Ba & \textbf{Rà soát AWS SAM và các tài nguyên CloudFormation sẽ tạo}\newline \textbullet\ Đọc từng tài nguyên và đầu ra trong infra/template.yaml\newline \textbullet\ Ghép Lambda, DynamoDB và S3 với luồng dữ liệu\newline \textbullet\ Xác định tham số cần chuẩn bị khi deploy &  &  & \href{https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html}{SAM}
+\\ \hline
+Thứ Tư & \textbf{Kiểm tra runtime role IAM chỉ có quyền cần thiết với DynamoDB và S3}\newline \textbullet\ Liệt kê thao tác mà Lambda thực hiện trên dữ liệu và tệp\newline \textbullet\ Đối chiếu tài nguyên đích và quyền trong SAM\newline \textbullet\ Rà soát riêng quyền của người triển khai stack &  &  & \href{https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html}{IAM}
+\\ \hline
+Thứ Năm & \textbf{Build frontend, đóng gói Lambda và kiểm tra mẫu SAM}\newline \textbullet\ Chạy npm run build và npm run package:aws\newline \textbullet\ Kiểm tra gói có frontend đã build và backend\newline \textbullet\ Chạy sam validate với mẫu hiện tại &  &  & \href{https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html}{SAM}
+\\ \hline
+Thứ Sáu & \textbf{Chuẩn bị tham số quản trị và dữ liệu demo cho môi trường AWS}\newline \textbullet\ Chuẩn bị email HR thử nghiệm và cách nhập mật khẩu\newline \textbullet\ Chọn tin và CV giả lập cho stack\newline \textbullet\ Ghi tên stack, Region và quy trình kiểm tra sau deploy &  &  & \texttt{README}
+\\ \hline
+\end{tabularx}
+
+\subsection*{Kết quả dự kiến}
+
+Gói Lambda, sơ đồ AWS và danh sách quyền triển khai.
+
+\subsection*{Kết quả thực tế và minh chứng}
+
+\textit{Điền cuối tuần.}\par\medskip\hrule
+
+
+\clearpage
+\section*{Tuần 8 — Triển khai bản thử nghiệm trên AWS}
+\addcontentsline{toc}{section}{Tuần 8 — Triển khai bản thử nghiệm trên AWS}
+
+\subsection*{Mục tiêu}
+
+Mở web qua Lambda Function URL và kiểm tra kết nối tới kho dữ liệu AWS.
+
+\subsection*{Công việc theo ngày}
+
+\small
+\begin{tabularx}{\linewidth}{@{}L{12mm}Y L{17mm}L{19mm}L{23mm}@{}}
+\hline
+\textbf{Ngày} & \textbf{Công việc} & \textbf{Ngày bắt đầu} & \textbf{Ngày hoàn thành} & \textbf{Tài liệu tham khảo}
+\\ \hline
+Thứ Hai & \textbf{Triển khai stack SAM bằng CloudFormation}\newline \textbullet\ Chạy quy trình sam deploy có hướng dẫn\newline \textbullet\ Theo dõi CloudFormation Events tới khi stack ổn định\newline \textbullet\ Ghi lại đầu ra FunctionUrl và tên tài nguyên thử nghiệm &  &  & \href{https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html}{SAM}
+\\ \hline
+Thứ Ba & \textbf{Mở HTTPS Function URL và thử web, API cùng nguồn}\newline \textbullet\ Mở Function URL bằng HTTPS trên trình duyệt\newline \textbullet\ Kiểm tra tài nguyên tĩnh và GET /api/jobs\newline \textbullet\ Đăng nhập rồi kiểm tra cookie phiên trên URL đó &  &  & \href{https://docs.aws.amazon.com/lambda/latest/dg/lambda-urls.html}{Lambda}
+\\ \hline
+Thứ Tư & \textbf{Kiểm tra ghi và đọc tin tuyển dụng, tài khoản, phiên và hồ sơ trong DynamoDB thông qua ứng dụng}\newline \textbullet\ Tạo tin, ứng viên và hồ sơ bằng giao diện\newline \textbullet\ Đối chiếu bản ghi tương ứng trên DynamoDB với dữ liệu mẫu\newline \textbullet\ Tải lại web để kiểm tra dữ liệu còn đọc được &  &  & \href{https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html}{DynamoDB}
+\\ \hline
+Thứ Năm & \textbf{Nộp CV mẫu vào S3 và kiểm tra HR xem CV qua ứng dụng}\newline \textbullet\ Nộp CV mẫu và đối chiếu đối tượng trong bucket S3\newline \textbullet\ Kiểm tra HR mở được PDF qua ứng dụng\newline \textbullet\ Xác nhận truy cập công khai trực tiếp bị từ chối &  &  & \href{https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html}{S3}
+\\ \hline
+Thứ Sáu & \textbf{Chạy lại kịch bản đầu cuối trên AWS và lưu kết quả}\newline \textbullet\ Chạy từ khách mở tin đến HR duyệt hồ sơ\newline \textbullet\ Kiểm tra ứng viên thấy trạng thái mới\newline \textbullet\ Lưu kết quả kiểm tra và URL demo thử nghiệm &  &  & \texttt{README}
+\\ \hline
+\end{tabularx}
+
+\subsection*{Kết quả dự kiến}
+
+Stack thử nghiệm và kết quả kiểm tra nhanh trên URL HTTPS.
+
+\subsection*{Kết quả thực tế và minh chứng}
+
+\textit{Điền cuối tuần.}\par\medskip\hrule
+
+
+\clearpage
+\section*{Tuần 9 — Kiểm tra dữ liệu và quyền trên AWS}
+\addcontentsline{toc}{section}{Tuần 9 — Kiểm tra dữ liệu và quyền trên AWS}
+
+\subsection*{Mục tiêu}
+
+Xác nhận quyền đọc CV và tính nhất quán của dữ liệu môi trường thử nghiệm.
+
+\subsection*{Công việc theo ngày}
+
+\small
+\begin{tabularx}{\linewidth}{@{}L{12mm}Y L{17mm}L{19mm}L{23mm}@{}}
+\hline
+\textbf{Ngày} & \textbf{Công việc} & \textbf{Ngày bắt đầu} & \textbf{Ngày hoàn thành} & \textbf{Tài liệu tham khảo}
+\\ \hline
+Thứ Hai & \textbf{Kiểm tra S3 Block Public Access và cấu hình mã hóa}\newline \textbullet\ Đối chiếu Block Public Access với mẫu SAM\newline \textbullet\ Kiểm tra trạng thái mã hóa bucket\newline \textbullet\ Lưu ảnh cấu hình sau khi triển khai &  &  & \href{https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html}{S3}
+\\ \hline
+Thứ Ba & \textbf{Thử HR truy cập CV thuộc tin của mình và kiểm tra từ chối với tin khác}\newline \textbullet\ Tạo hồ sơ cho hai tin thuộc hai HR thử nghiệm\newline \textbullet\ Thử mở từng hồ sơ bằng tài khoản được cấp quyền\newline \textbullet\ Kiểm tra ứng dụng từ chối khi đổi sang HR của tin khác &  &  & \texttt{README}
+\\ \hline
+Thứ Tư & \textbf{Kiểm tra hồ sơ vẫn truy xuất được qua các lần gọi Lambda}\newline \textbullet\ Tạo hồ sơ mẫu qua một yêu cầu\newline \textbullet\ Tải lại hồ sơ qua một phiên còn hiệu lực\newline \textbullet\ Đối chiếu bản ghi trước và sau khi đổi trạng thái &  &  & \href{https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html}{DynamoDB}
+\\ \hline
+Thứ Năm & \textbf{Kiểm tra hành vi khi phiên hết hạn và khi đọc tệp thất bại}\newline \textbullet\ Dùng phiên thử nghiệm hết hạn để xem phản hồi UI\newline \textbullet\ Mô phỏng thiếu tệp với một CV giả lập\newline \textbullet\ Kiểm tra thông báo và khả năng quay về màn hình phù hợp &  &  & \href{https://docs.aws.amazon.com/lambda/latest/dg/lambda-urls.html}{Lambda}
+\\ \hline
+Thứ Sáu & \textbf{Xác định thời hạn lưu CV thử nghiệm và cách dọn dữ liệu}\newline \textbullet\ Kiểm kê bản ghi và đối tượng phát sinh từ demo\newline \textbullet\ Chọn thời gian giữ dữ liệu thử nghiệm\newline \textbullet\ Ghi thứ tự dọn tệp, xác minh dữ liệu và dọn stack &  &  & \href{https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html}{S3}
+\\ \hline
+\end{tabularx}
+
+\subsection*{Kết quả dự kiến}
+
+Kết quả kiểm thử quyền S3, dữ liệu DynamoDB và vòng đời phiên.
+
+\subsection*{Kết quả thực tế và minh chứng}
+
+\textit{Điền cuối tuần.}\par\medskip\hrule
+
+
+\clearpage
+\section*{Tuần 10 — Giám sát và theo dõi chi phí AWS}
+\addcontentsline{toc}{section}{Tuần 10 — Giám sát và theo dõi chi phí AWS}
+
+\subsection*{Mục tiêu}
+
+Thêm khả năng theo dõi lỗi Lambda và chi phí của môi trường thử nghiệm.
+
+\subsection*{Công việc theo ngày}
+
+\small
+\begin{tabularx}{\linewidth}{@{}L{12mm}Y L{17mm}L{19mm}L{23mm}@{}}
+\hline
+\textbf{Ngày} & \textbf{Công việc} & \textbf{Ngày bắt đầu} & \textbf{Ngày hoàn thành} & \textbf{Tài liệu tham khảo}
+\\ \hline
+Thứ Hai & \textbf{Rà soát CloudWatch Logs và loại trường chứa nội dung CV hoặc thông tin phiên}\newline \textbullet\ Mở log group của Lambda\newline \textbullet\ Xem log khi gửi một CV giả lập\newline \textbullet\ Kiểm tra log chỉ ghi thông tin cần để chẩn đoán &  &  & \href{https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatch.html}{CloudWatch}
+\\ \hline
+Thứ Ba & \textbf{Cấu hình thời hạn lưu log}\newline \textbullet\ Chọn thời hạn lưu cho môi trường thử nghiệm\newline \textbullet\ Áp dụng vào log group đúng stack\newline \textbullet\ Kiểm tra cấu hình sau khi cập nhật &  &  & \href{https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatch.html}{CloudWatch}
+\\ \hline
+Thứ Tư & \textbf{Tạo cảnh báo cho Lambda Errors và theo dõi Duration}\newline \textbullet\ Xem Errors và Duration từ các lượt chạy mẫu\newline \textbullet\ Đặt ngưỡng cảnh báo lỗi phù hợp môi trường thử nghiệm\newline \textbullet\ Ghi nơi nhận thông báo và cách đọc metric &  &  & \href{https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatch.html}{CloudWatch}
+\\ \hline
+Thứ Năm & \textbf{Tạo ngân sách trong AWS Budgets và cấu hình ngưỡng thông báo}\newline \textbullet\ Chọn mức ngân sách cho tài khoản thử nghiệm\newline \textbullet\ Thiết lập ngưỡng và người nhận thông báo\newline \textbullet\ Kiểm tra trạng thái ngân sách trong console &  &  & \href{https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html}{Budgets}
+\\ \hline
+Thứ Sáu & \textbf{Kiểm tra một lỗi có kiểm soát và ghi lại cách tra cứu log}\newline \textbullet\ Tạo một lỗi có kiểm soát bằng dữ liệu giả lập\newline \textbullet\ Đối chiếu thời điểm với log và biểu đồ lỗi\newline \textbullet\ Viết các bước từ cảnh báo tới log liên quan &  &  & \href{https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatch.html}{CloudWatch}
+\\ \hline
+\end{tabularx}
+
+\subsection*{Kết quả dự kiến}
+
+Log có thời hạn lưu, cảnh báo thử nghiệm và cấu hình theo dõi chi phí.
+
+\subsection*{Kết quả thực tế và minh chứng}
+
+\textit{Điền cuối tuần.}\par\medskip\hrule
+
+
+\clearpage
+\section*{Tuần 11 — Nghiệm thu và diễn tập triển khai lại}
+\addcontentsline{toc}{section}{Tuần 11 — Nghiệm thu và diễn tập triển khai lại}
+
+\subsection*{Mục tiêu}
+
+Xác nhận bản triển khai có thể cập nhật và phục hồi trước buổi demo.
+
+\subsection*{Công việc theo ngày}
+
+\small
+\begin{tabularx}{\linewidth}{@{}L{12mm}Y L{17mm}L{19mm}L{23mm}@{}}
+\hline
+\textbf{Ngày} & \textbf{Công việc} & \textbf{Ngày bắt đầu} & \textbf{Ngày hoàn thành} & \textbf{Tài liệu tham khảo}
+\\ \hline
+Thứ Hai & \textbf{Kiểm tra giao diện và API bằng các tài khoản mẫu trên AWS}\newline \textbullet\ Mở URL trên trình duyệt mới\newline \textbullet\ Chạy thử các vai trò theo checklist\newline \textbullet\ Ghi lỗi còn lại kèm bước tái hiện &  &  & \texttt{README}
+\\ \hline
+Thứ Ba & \textbf{Thử cập nhật stack từ gói build mới}\newline \textbullet\ Đóng gói phiên bản đã qua build và test\newline \textbullet\ Cập nhật stack và theo dõi CloudFormation Events\newline \textbullet\ Kiểm tra lại URL, API và hồ sơ mẫu &  &  & \href{https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html}{SAM}
+\\ \hline
+Thứ Tư & \textbf{Diễn tập quay về gói build trước trên môi trường thử nghiệm}\newline \textbullet\ Chuẩn bị gói đã kiểm thử ở lần triển khai trước\newline \textbullet\ Diễn tập triển khai lại gói đó trên stack thử nghiệm\newline \textbullet\ Xác nhận dữ liệu mẫu và luồng chính vẫn truy cập được &  &  & \href{https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html}{SAM}
+\\ \hline
+Thứ Năm & \textbf{Xem lại lỗi, độ trễ và chi phí ghi nhận}\newline \textbullet\ Đọc log và metric của lần diễn tập\newline \textbullet\ Kiểm tra thời gian phản hồi ở luồng nộp CV\newline \textbullet\ Đối chiếu số liệu chi phí đang có với ngân sách &  &  & \href{https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatch.html}{CloudWatch}
+\\ \hline
+Thứ Sáu & \textbf{Chốt bản demo và danh sách hạng mục mở rộng sau demo}\newline \textbullet\ Xác định phiên bản dùng cho demo\newline \textbullet\ Chốt tài khoản và dữ liệu giả lập\newline \textbullet\ Ghi hạng mục tên miền riêng vào phần mở rộng nếu cần &  &  & \href{https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html}{Budgets}
+\\ \hline
+\end{tabularx}
+
+\subsection*{Kết quả dự kiến}
+
+Biên bản nghiệm thu và hướng dẫn cập nhật hoặc quay về gói đã kiểm thử.
+
+\subsection*{Kết quả thực tế và minh chứng}
+
+\textit{Điền cuối tuần.}\par\medskip\hrule
+
+
+\clearpage
+\section*{Tuần 12 — Demo và bàn giao}
+\addcontentsline{toc}{section}{Tuần 12 — Demo và bàn giao}
+
+\subsection*{Mục tiêu}
+
+Trình bày web chạy trên AWS và hoàn thiện báo cáo thực tập.
+
+\subsection*{Công việc theo ngày}
+
+\small
+\begin{tabularx}{\linewidth}{@{}L{12mm}Y L{17mm}L{19mm}L{23mm}@{}}
+\hline
+\textbf{Ngày} & \textbf{Công việc} & \textbf{Ngày bắt đầu} & \textbf{Ngày hoàn thành} & \textbf{Tài liệu tham khảo}
+\\ \hline
+Thứ Hai & \textbf{Hoàn thiện sơ đồ AWS và tài liệu triển khai}\newline \textbullet\ Vẽ sơ đồ trình duyệt, Lambda, DynamoDB và S3\newline \textbullet\ Ghi tham số, lệnh deploy và nơi tra cứu log\newline \textbullet\ Đối chiếu tài liệu với stack demo &  &  & \href{https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html}{SAM}
+\\ \hline
+Thứ Ba & \textbf{Chạy thử kịch bản demo với CV giả lập}\newline \textbullet\ Dùng bộ CV giả lập diễn tập toàn bộ kịch bản\newline \textbullet\ Kiểm tra phiên đăng nhập và trạng thái hồ sơ trước buổi demo\newline \textbullet\ Chuẩn bị ảnh minh chứng cho từng luồng &  &  & \texttt{README}
+\\ \hline
+Thứ Tư & \textbf{Trình bày luồng khách, ứng viên và HR trên URL AWS}\newline \textbullet\ Mở JD từ góc nhìn khách\newline \textbullet\ Nộp CV rồi chuyển sang phiên HR để xem bằng chứng và cập nhật trạng thái\newline \textbullet\ Quay lại tài khoản ứng viên để xem kết quả &  &  & \href{https://docs.aws.amazon.com/lambda/latest/dg/lambda-urls.html}{Lambda}
+\\ \hline
+Thứ Năm & \textbf{Lưu kết quả thực tế, ảnh minh chứng và phản hồi}\newline \textbullet\ Điền ngày thực hiện và kết quả đã quan sát\newline \textbullet\ Gắn ảnh hoặc log đã loại thông tin cá nhân\newline \textbullet\ Ghi phản hồi và việc cần theo dõi &  &  & \href{https://workshop-sample.awsfcaj.com/1-worklog/1.1-week1/}{FCJ}
+\\ \hline
+Thứ Sáu & \textbf{Bàn giao hướng dẫn vận hành, cập nhật và dọn stack thử nghiệm khi kết thúc}\newline \textbullet\ Bàn giao vị trí mã nguồn, mẫu SAM và lệnh cập nhật\newline \textbullet\ Ghi cách kiểm tra log, chi phí và dữ liệu sau khi cập nhật\newline \textbullet\ Bàn giao thứ tự dọn môi trường thử nghiệm khi kết thúc &  &  & \href{https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html}{SAM}
+\\ \hline
+\end{tabularx}
+
+\subsection*{Kết quả dự kiến}
+
+URL demo, tài liệu bàn giao và nhật ký 12 tuần có minh chứng.
+
+\subsection*{Kết quả thực tế và minh chứng}
+
+\textit{Điền cuối tuần.}\par\medskip\hrule
+
+
+\end{document}

@@ -1,9 +1,24 @@
-import { DynamoDBClient, DeleteItemCommand, GetItemCommand, PutItemCommand, QueryCommand, UpdateItemCommand } from '@aws-sdk/client-dynamodb'
+import { DynamoDBClient, DeleteItemCommand, GetItemCommand, PutItemCommand, QueryCommand, TransactWriteItemsCommand, UpdateItemCommand } from '@aws-sdk/client-dynamodb'
 import { S3Client, DeleteObjectCommand, GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3'
+import { measurementEnabled, recordDynamo, recordS3 } from '../measurement.mjs'
 
 export function openAwsStore(table, bucket) {
   const dynamo = new DynamoDBClient({})
   const storage = new S3Client({})
+  async function send(client, command, record) {
+    if (!measurementEnabled()) return client.send(command)
+    if (client === dynamo) command.input.ReturnConsumedCapacity = 'INDEXES'
+    try {
+      const result = await client.send(command)
+      record(command, result)
+      return result
+    } catch (error) {
+      record(command, undefined, error)
+      throw error
+    }
+  }
+  const sendDynamo = (command) => send(dynamo, command, recordDynamo)
+  const sendStorage = (command) => send(storage, command, recordS3)
   const text = (value) => ({ S: value })
   const number = (value) => ({ N: String(value) })
   const keyOf = (key) => ({ key: text(key) })
@@ -11,7 +26,7 @@ export function openAwsStore(table, bucket) {
 
   return {
     async get(key) {
-      const { Item } = await dynamo.send(new GetItemCommand({ TableName: table, Key: keyOf(key), ConsistentRead: true }))
+      const { Item } = await sendDynamo(new GetItemCommand({ TableName: table, Key: keyOf(key), ConsistentRead: true }))
       if (!Item?.value || (Item.expires && Number(Item.expires.N) <= Date.now() / 1000)) return null
       return JSON.parse(Item.value.S)
     },
@@ -19,7 +34,7 @@ export function openAwsStore(table, bucket) {
       const items = []
       let next
       do {
-        const result = await dynamo.send(new QueryCommand({
+        const result = await sendDynamo(new QueryCommand({
           TableName: table, IndexName: index,
           KeyConditionExpression: '#index = :index', ExpressionAttributeNames: { '#index': index },
           ExpressionAttributeValues: { ':index': text(key) }, ExclusiveStartKey: next,
@@ -35,18 +50,49 @@ export function openAwsStore(table, bucket) {
       if (secondary) item.secondary = text(secondary)
       if (expires) item.expires = number(expires)
       try {
-        await dynamo.send(new PutItemCommand({ TableName: table, Item: item, ConditionExpression: 'attribute_not_exists(#key)', ExpressionAttributeNames: { '#key': 'key' } }))
+        await sendDynamo(new PutItemCommand({ TableName: table, Item: item, ConditionExpression: 'attribute_not_exists(#key)', ExpressionAttributeNames: { '#key': 'key' } }))
         return true
       } catch (error) {
         if (conditions.includes(error.name)) return false
         throw error
       }
     },
-    async update(key, value) {
+    async createAndUpdate(key, value, { scope, secondary }, change) {
       try {
-        await dynamo.send(new UpdateItemCommand({
-          TableName: table, Key: keyOf(key), ConditionExpression: 'attribute_exists(#key)', UpdateExpression: 'SET #value = :value',
-          ExpressionAttributeNames: { '#key': 'key', '#value': 'value' }, ExpressionAttributeValues: { ':value': text(JSON.stringify(value)) },
+        await sendDynamo(new TransactWriteItemsCommand({
+          TransactItems: [
+            { Put: {
+              TableName: table,
+              Item: { ...keyOf(key), value: text(JSON.stringify(value)), scope: text(scope), secondary: text(secondary) },
+              ConditionExpression: 'attribute_not_exists(#key)',
+              ExpressionAttributeNames: { '#key': 'key' },
+            } },
+            { Update: {
+              TableName: table, Key: keyOf(change.key),
+              ConditionExpression: '#value = :expected', UpdateExpression: 'SET #value = :value',
+              ExpressionAttributeNames: { '#value': 'value' },
+              ExpressionAttributeValues: { ':value': text(JSON.stringify(change.value)), ':expected': text(JSON.stringify(change.expected)) },
+            } },
+          ],
+        }))
+        return true
+      } catch (error) {
+        const codes = (error.CancellationReasons ?? []).map((reason) => reason.Code).filter((code) => code && code !== 'None')
+        if (error.name === 'TransactionCanceledException' && codes.length &&
+            codes.every((code) => code === 'ConditionalCheckFailed' || code === 'TransactionConflict')) return false
+        throw error
+      }
+    },
+    async update(key, value, expected) {
+      const attributes = { ':value': text(JSON.stringify(value)) }
+      if (expected !== undefined) attributes[':expected'] = text(JSON.stringify(expected))
+      try {
+        await sendDynamo(new UpdateItemCommand({
+          TableName: table, Key: keyOf(key),
+          ConditionExpression: expected === undefined ? 'attribute_exists(#key)' : '#value = :expected',
+          UpdateExpression: 'SET #value = :value',
+          ExpressionAttributeNames: expected === undefined ? { '#key': 'key', '#value': 'value' } : { '#value': 'value' },
+          ExpressionAttributeValues: attributes,
         }))
         return true
       } catch (error) {
@@ -54,24 +100,26 @@ export function openAwsStore(table, bucket) {
         throw error
       }
     },
-    async remove(key) { await dynamo.send(new DeleteItemCommand({ TableName: table, Key: keyOf(key) })) },
+    async remove(key) { await sendDynamo(new DeleteItemCommand({ TableName: table, Key: keyOf(key) })) },
     async bump(key, expires) {
-      const { Attributes } = await dynamo.send(new UpdateItemCommand({
+      const { Attributes } = await sendDynamo(new UpdateItemCommand({
         TableName: table, Key: keyOf(key), UpdateExpression: 'SET expires = :expires ADD #count :one',
         ExpressionAttributeNames: { '#count': 'count' }, ExpressionAttributeValues: { ':expires': number(expires), ':one': number(1) },
         ReturnValues: 'UPDATED_NEW',
       }))
       return Number(Attributes.count.N)
     },
-    async putFile(key, bytes) {
-      await storage.send(new PutObjectCommand({
-        Bucket: bucket, Key: 'cv/' + key, Body: bytes, ContentType: 'application/pdf', ServerSideEncryption: 'AES256',
+    async putFile(key, bytes, { namespace = 'cv', contentType = 'application/pdf' } = {}) {
+      await sendStorage(new PutObjectCommand({
+        Bucket: bucket, Key: (namespace === 'logos' ? 'logos/' : 'cv/') + key, Body: bytes, ContentType: contentType, ServerSideEncryption: 'AES256',
       }))
     },
-    async getFile(key) {
-      const file = await storage.send(new GetObjectCommand({ Bucket: bucket, Key: 'cv/' + key }))
+    async getFile(key, { namespace = 'cv' } = {}) {
+      const file = await sendStorage(new GetObjectCommand({ Bucket: bucket, Key: (namespace === 'logos' ? 'logos/' : 'cv/') + key }))
       return { bytes: await file.Body.transformToByteArray(), size: file.ContentLength }
     },
-    async removeFile(key) { await storage.send(new DeleteObjectCommand({ Bucket: bucket, Key: 'cv/' + key })) },
+    async removeFile(key, { namespace = 'cv' } = {}) {
+      await sendStorage(new DeleteObjectCommand({ Bucket: bucket, Key: (namespace === 'logos' ? 'logos/' : 'cv/') + key }))
+    },
   }
 }

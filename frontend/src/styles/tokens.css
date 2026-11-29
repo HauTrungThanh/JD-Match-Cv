@@ -1,6 +1,7 @@
 :root {
   --type-body: 'Source Sans 3', 'Segoe UI', sans-serif;
   --type-heading: 'Bricolage Grotesque', var(--type-body);
+  --photo-content-width: min(1480px, calc(100% - clamp(48px, 9vw, 144px)));
   --canvas: #eef1ed;
   --rail: #e7ede8;
   --paper: #fff;

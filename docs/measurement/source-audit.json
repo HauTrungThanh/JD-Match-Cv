@@ -1,0 +1,35 @@
+{
+  "checkedAt": "2026-11-28T14:36:49.685Z",
+  "head": "5f711480c8d7d3e44386a34e6d00843f835d55da",
+  "workingTree": "contains existing and new uncommitted changes",
+  "files": [
+    {
+      "path": "infra/template.yaml",
+      "sha256": "2d363bb2ad93828b7e363d0a9869d0cfbd7fb973e7d38b317b54ce7ee545661f"
+    },
+    {
+      "path": "backend/lambda.mjs",
+      "sha256": "ff7d178cd5a4c2cdb0a1c9ed0dcf665555ccf6fee326d2028d50fee941d12abd"
+    },
+    {
+      "path": "backend/api.mjs",
+      "sha256": "612d974096757a42fccd4f00ff039b776c0a57f86ca60d33c467545bf5399b26"
+    },
+    {
+      "path": "backend/storage/aws-store.mjs",
+      "sha256": "072697a12bae725103bd824bebbc22eac1139781a125341aeda01468e991000c"
+    },
+    {
+      "path": "backend/matching/score.mjs",
+      "sha256": "ddc6ca0f287b2c757944fe17e2fc62104a63628756c51843755dbee8ac507b86"
+    },
+    {
+      "path": "backend/measurement.mjs",
+      "sha256": "1c6a2baeceb6f0c0614431b1082a1d406ef5f531b17646c894a4fa47a540e2b0"
+    },
+    {
+      "path": "backend/web.mjs",
+      "sha256": "e5b737819d07b3ae1123321ff18f57dd60730f9ee08959cc5b8015805d868399"
+    }
+  ]
+}

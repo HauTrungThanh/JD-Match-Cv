@@ -1,40 +1,66 @@
 import { createServer } from 'node:http'
-import { randomBytes } from 'node:crypto'
-import { readFile, writeFile } from 'node:fs/promises'
+import { randomBytes, randomUUID } from 'node:crypto'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { createApi, bootstrapAdmin, maxBodyBytes } from './api.mjs'
+import { createApi, bootstrapAdmin, bootstrapDemoCandidate, maxBodyBytes } from './api.mjs'
+import { resendPasswordReset } from './auth/reset-delivery.mjs'
+import { additionalDemoJobs } from './demo-jobs.mjs'
+import { demoCompanies } from './demo-companies.mjs'
+import { starterJobs } from './fixtures.mjs'
 import { openLocalStore } from './storage/local-store.mjs'
 import { createWebHandler } from './web.mjs'
 
-const { values } = parseArgs({ options: { port: { type: 'string' }, data: { type: 'string' } } })
-const port = Number(values.port ?? process.env.PORT ?? 4174)
-const directory = resolve(values.data ?? '.local')
+const { values } = parseArgs({ options: {
+  port: { type: 'string' }, data: { type: 'string' }, demo: { type: 'boolean' },
+} })
+if (values.demo && values.data) throw new Error('Chế độ demo dùng riêng thư mục .local/demo-ui.')
+const port = Number(values.port ?? process.env.PORT ?? (values.demo ? 4175 : 4174))
+const directory = resolve(values.demo ? '.local/demo-ui' : values.data ?? '.local')
 const store = await openLocalStore(directory)
 
-async function localAdmin() {
-  if (process.env.JD_ADMIN_EMAIL || process.env.JD_ADMIN_PASSWORD) {
-    if (!process.env.JD_ADMIN_EMAIL || !process.env.JD_ADMIN_PASSWORD) throw new Error('Cần cấu hình cả email và mật khẩu HR.')
-    return { email: process.env.JD_ADMIN_EMAIL, password: process.env.JD_ADMIN_PASSWORD }
-  }
-  const path = join(directory, 'admin-access.txt')
+async function localCredentials(file, defaultEmail) {
+  const path = join(directory, file)
   try {
     const [email, password] = (await readFile(path, 'utf8')).trim().split(/\r?\n/)
     return { email, password }
   } catch (error) {
     if (error.code !== 'ENOENT') throw error
-    const email = 'hr@jdmatch.local'
     const password = randomBytes(24).toString('base64url')
-    try { await writeFile(path, `${email}\n${password}\n`, { mode: 0o600, flag: 'wx' }) } catch (failure) {
-      if (failure.code === 'EEXIST') return localAdmin()
+    try { await writeFile(path, `${defaultEmail}\n${password}\n`, { mode: 0o600, flag: 'wx' }) } catch (failure) {
+      if (failure.code === 'EEXIST') return localCredentials(file, defaultEmail)
       throw failure
     }
-    return { email, password }
+    return { email: defaultEmail, password }
   }
 }
 
-await bootstrapAdmin(store, { ...await localAdmin(), seed: true })
-const app = createWebHandler(createApi(store))
+async function localAdmin() {
+  if (values.demo) return localCredentials('admin-access.txt', 'hr.demo@jdmatch.local')
+  if (process.env.JD_ADMIN_EMAIL || process.env.JD_ADMIN_PASSWORD) {
+    if (!process.env.JD_ADMIN_EMAIL || !process.env.JD_ADMIN_PASSWORD) throw new Error('Cần cấu hình cả email và mật khẩu HR.')
+    return { email: process.env.JD_ADMIN_EMAIL, password: process.env.JD_ADMIN_PASSWORD }
+  }
+  return localCredentials('admin-access.txt', 'hr@jdmatch.local')
+}
+
+async function saveDemoReset({ email, link }) {
+  const outbox = join(directory, 'reset-outbox')
+  await mkdir(outbox, { recursive: true, mode: 0o700 })
+  await writeFile(join(outbox, Date.now() + '-' + randomUUID() + '.txt'), `${email}\n${link}\n`, { flag: 'wx', mode: 0o600 })
+}
+
+const seedJobs = values.demo ? [...starterJobs, ...additionalDemoJobs] : starterJobs
+const recruiter = await bootstrapAdmin(store, { ...await localAdmin(), seedJobs, seedCompanies: values.demo ? demoCompanies : [] })
+const options = {
+  sendPasswordReset: resendPasswordReset({ apiKey: process.env.JD_RESET_EMAIL_KEY, from: process.env.JD_RESET_EMAIL_FROM }),
+}
+if (values.demo) {
+  const candidate = await bootstrapDemoCandidate(store, await localCredentials('candidate-access.txt', 'ungvien.demo@jdmatch.local'))
+  options.demoAccounts = { candidate, recruiter }
+  options.sendPasswordReset = saveDemoReset
+}
+const app = createWebHandler(createApi(store, options))
 const hosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`])
 const server = createServer(async (incoming, outgoing) => {
   function fail(status, error) {

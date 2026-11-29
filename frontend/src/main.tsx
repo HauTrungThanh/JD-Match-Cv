@@ -1,18 +1,25 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AuthPage } from './features/auth/AuthPage'
+import { PasswordRecovery } from './features/auth/PasswordRecovery'
+import { HrInvitePage } from './features/auth/HrInvitePage'
 import { CandidateWorkspace } from './features/candidate/CandidateWorkspace'
+import { CompanyDirectory } from './features/candidate/CompanyDirectory'
+import { CompanyDetail } from './features/candidate/CompanyDetail'
+import { HomePage } from './features/home/HomePage'
+import { ProfilePage } from './features/profile/ProfilePage'
 import { api } from './shared/api'
-import { errorText } from './shared/model'
+import { companyHref, decodeRouteSegment, errorText, jobHref } from './shared/model'
 import type { Account, Application, PublicJob } from './shared/model'
 import { TopBar } from './shared/TopBar'
+import { CompanyProvider } from './shared/CompanyLogo'
 import './styles/tokens.css'
 import './styles/styles.css'
 import './styles/workspace.css'
 import './styles/public.css'
 
 const RecruitingDashboard = lazy(() => import('./features/recruiter/RecruitingDashboard'))
-const readRoute = () => window.location.hash.slice(1) || 'ung-vien'
+const readRoute = () => window.location.hash.slice(1) || 'trang-chu'
 
 function App() {
   const [account, setAccount] = useState<Account | null>(null)
@@ -24,9 +31,21 @@ function App() {
   const [actionError, setActionError] = useState('')
   const [route, setRoute] = useState(readRoute)
   const [page, query] = route.split('?')
-  const jobId = new URLSearchParams(query).get('job') ?? ''
-  const protectedPage = page === 'hr' || page === 'ung-vien/don-da-nop'
+  const parameters = new URLSearchParams(query)
+  const loginJobId = parameters.get('job') ?? ''
+  const jobRoute = /^viec-lam\/(.*)$/.exec(page)
+  const companyRoute = /^cong-ty\/(.+)$/.exec(page)
+  const hrInviteToken = page === 'hr-dang-ky' ? parameters.get('token') ?? '' : ''
+  const detailId = jobRoute ? decodeRouteSegment(jobRoute[1]) : page === 'ung-vien' ? loginJobId : ''
+  const showJobDetail = Boolean(jobRoute || detailId)
+  const showJobList = page === 'viec-lam' || page === 'ung-vien'
+  const showApplications = page === 'ung-vien/don-da-nop' && account?.role === 'candidate'
+  const protectedPage = page === 'hr' || page === 'ung-vien/don-da-nop' || page === 'ho-so-ca-nhan'
   const showAuth = page === 'dang-nhap' || page === 'dang-ky' || (!account && protectedPage)
+  const sourceCompany = parameters.get('company')
+  const detailBackLink = parameters.get('from') === 'applications' && account?.role === 'candidate'
+    ? { href: '#ung-vien/don-da-nop', label: 'Về đơn đã nộp' }
+    : sourceCompany ? { href: companyHref(sourceCompany), label: 'Về công ty ' + sourceCompany } : undefined
 
   useEffect(() => {
     function syncRoute() { setRoute(readRoute()) }
@@ -59,36 +78,64 @@ function App() {
     setActionError('')
   }
 
-  function jobRoute(id: string) {
-    return 'ung-vien' + (id ? '?job=' + encodeURIComponent(id) : '')
-  }
-
   async function signOut() {
     try {
       await api.logout()
       setAccount(null)
       setApplications([])
       setApplicationError('')
-      navigate('ung-vien')
+      navigate('trang-chu')
     } catch (failure) {
       setActionError(errorText(failure))
     }
   }
 
-  if (loading || error) {
+  if ((loading || error) && page !== 'trang-chu') {
     return <><TopBar /><main className="public-content empty-state">
       {error ? <><p role="alert">{error}</p><button className="outline-button" onClick={() => window.location.reload()}>Tải lại trang</button></> :
         <p role="status">Đang mở JD Match CV…</p>}
     </main></>
   }
 
+  if (page === 'quen-mat-khau' || page === 'dat-lai-mat-khau') {
+    const token = page === 'dat-lai-mat-khau' ? parameters.get('token') ?? '' : null
+    return <PasswordRecovery key={route} token={token}
+      onBack={() => navigate('dang-nhap' + (loginJobId ? '?job=' + encodeURIComponent(loginJobId) : ''))} onReset={() => {
+      setAccount(null)
+      setApplications([])
+      setApplicationError('')
+      window.history.replaceState(null, '', '#dat-lai-mat-khau')
+    }} />
+  }
+
   if (showAuth && !account) {
-    return <AuthPage key={page} mode={page === 'dang-ky' ? 'register' : 'sign-in'} applying={Boolean(jobId)}
+    return <AuthPage key={page} mode={page === 'dang-ky' ? 'register' : 'sign-in'} applying={Boolean(loginJobId)}
+      onForgotPassword={() => navigate('quen-mat-khau' + (query ? '?' + query : ''))}
       onModeChange={(mode) => navigate((mode === 'register' ? 'dang-ky' : 'dang-nhap') + (query ? '?' + query : ''))}
       onAuthenticated={(session) => {
         setAccount(session)
-        navigate(session.role === 'recruiter' ? 'hr' : page === 'ung-vien/don-da-nop' ? page : jobRoute(jobId))
+        const destination = loginJobId ? jobHref(loginJobId).slice(1) : 'viec-lam'
+        navigate(page === 'ho-so-ca-nhan' ? page : session.role === 'recruiter' ? 'hr' : page === 'ung-vien/don-da-nop' ? page : destination)
       }} />
+  }
+
+  if (page === 'hr-dang-ky') {
+    return <HrInvitePage key={hrInviteToken} token={hrInviteToken} account={account}
+      onAuthenticated={(session) => { setAccount(session); navigate('hr') }}
+      onDone={() => navigate('hr')} onSignOut={signOut} />
+  }
+
+  if (page === 'ho-so-ca-nhan' && account) {
+    return <ProfilePage account={account} onSignOut={signOut}
+      onAccountUpdated={(updated) => setAccount((current) => current?.id === updated.id ? { ...current, ...updated } : current)} />
+  }
+
+  if (page === 'cong-ty' || companyRoute) {
+    return <>
+      {actionError && <p className="form-error" role="alert">{actionError}</p>}
+      {companyRoute ? <CompanyDetail account={account} jobs={jobs} companyName={decodeRouteSegment(companyRoute[1])} onSignOut={signOut} /> :
+        <CompanyDirectory account={account} jobs={jobs} onSignOut={signOut} />}
+    </>
   }
 
   if (page === 'hr' && account?.role === 'recruiter') {
@@ -97,22 +144,29 @@ function App() {
       <Suspense fallback={<><TopBar account={account} onSignOut={signOut} />
         <p className="public-content" role="status">Đang mở khu vực nhà tuyển dụng…</p></>}>
         <RecruitingDashboard account={account} onSignOut={signOut}
-          onPublished={({ id, title, department, location, summary, responsibilities }) =>
-            setJobs((current) => [{ id, title, department, location, summary, responsibilities }, ...current])} />
+          onPublished={({ criteria, criteriaLocked, criteriaVersion, ...job }) =>
+            setJobs((current) => [job, ...current])} />
       </Suspense>
+    </>
+  }
+
+  if (!showJobList && !showJobDetail && !showApplications) {
+    return <>
+      {actionError && <p className="form-error" role="alert">{actionError}</p>}
+      <HomePage account={account} onSignOut={signOut} />
     </>
   }
 
   return <>
     {actionError && <p className="form-error" role="alert">{actionError}</p>}
-    <CandidateWorkspace account={account} jobs={jobs} jobId={jobId}
-      page={page === 'ung-vien/don-da-nop' && account?.role === 'candidate' ? 'applications' : 'jobs'}
+    <CandidateWorkspace account={account} jobs={jobs} jobId={detailId}
+      page={showJobDetail ? 'detail' : showApplications ? 'applications' : 'jobs'}
       applications={applications} applicationError={applicationError}
-      onSelectJob={(id) => navigate(jobRoute(id))} onSignOut={signOut}
+      detailBackLink={detailBackLink}
+      onSignOut={signOut}
       onSignIn={(id) => navigate('dang-nhap?job=' + encodeURIComponent(id))}
       onNavigate={(next) => {
-        navigate(next === 'applications' ? 'ung-vien/don-da-nop' : 'ung-vien')
-        window.scrollTo(0, 0)
+        navigate(next === 'applications' ? 'ung-vien/don-da-nop' : 'viec-lam')
       }}
       onApply={async (id, file) => {
         const application = await api.apply(id, file)
@@ -121,4 +175,4 @@ function App() {
   </>
 }
 
-createRoot(document.getElementById('root')!).render(<App />)
+createRoot(document.getElementById('root')!).render(<CompanyProvider><App /></CompanyProvider>)

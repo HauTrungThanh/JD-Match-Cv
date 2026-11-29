@@ -2,10 +2,14 @@ import { createHash, randomBytes, randomUUID, scrypt as deriveKey, timingSafeEqu
 import { promisify } from 'node:util'
 import { starterJobs } from './fixtures.mjs'
 import { reviewPdf } from './matching/score.mjs'
+import { acceptCompanyInvite, claimCompany, CompanyError, companyIdForName, getCompanyInvite, hasCompanyAccess, inviteCompanyHr, listCompanyMembers, listCompanies, readCompanyLogo, saveCompanyLogo, saveCompanyProfile, seedCompanyProfiles } from './companies.mjs'
+import { getPersonalProfile, ProfileError, readCandidateCv, recommendJobs, saveCandidateCv, updatePersonalProfile } from './profile.mjs'
 
 export const maxPdfBytes = 3 * 1024 * 1024
 export const maxBodyBytes = maxPdfBytes + 32 * 1024
 const sessionAge = 24 * 60 * 60
+const rememberedSessionAge = 30 * sessionAge
+const resetAge = 30 * 60
 const statuses = ['Đã nộp', 'Đang xem xét', 'Mời phỏng vấn', 'Đã kết thúc']
 const scrypt = promisify(deriveKey)
 const now = () => Math.floor(Date.now() / 1000)
@@ -47,12 +51,34 @@ function publicAccount({ id, name, email, role }) {
   return { id, name, email, role }
 }
 
-function publicJob({ id, title, department, location, summary, responsibilities }) {
-  return { id, title, department, location, summary, responsibilities }
+function publicJob(job) {
+  const { id, title, department, location, summary, responsibilities, company, workMode, employmentType, overtime, salary,
+    schedule, address, requirements, benefits, experience } = job
+  const fixture = starterJobs.find((job) => job.id === id)
+  const legacySample = fixture && !schedule
+  return {
+    id, title, department, location: fixture && !workMode ? fixture.location : location,
+    summary: legacySample ? fixture.summary : summary,
+    responsibilities: legacySample ? fixture.responsibilities : responsibilities,
+    company: company ?? fixture?.company,
+    workMode: workMode ?? fixture?.workMode,
+    employmentType: employmentType ?? fixture?.employmentType,
+    overtime: overtime ?? fixture?.overtime,
+    salary: salary ?? fixture?.salary,
+    schedule: schedule ?? fixture?.schedule,
+    address: address ?? fixture?.address,
+    requirements: requirements ?? fixture?.requirements,
+    benefits: benefits ?? fixture?.benefits,
+    experience: experience ?? fixture?.experience,
+  }
 }
 
-function privateJob(job) {
-  return { ...publicJob(job), criteria: job.criteria }
+function privateJob(job, locked = job.criteriaLocked ?? false) {
+  return { ...publicJob(job), criteria: job.criteria, criteriaLocked: locked, criteriaVersion: job.criteriaVersion ?? 1 }
+}
+
+async function hasLockedCriteria(store, job) {
+  return job.criteriaLocked === true || (await store.list('job:' + job.id)).length > 0
 }
 
 function publicApplication({ id, jobId, candidateId, candidateName, fileName, submittedAt, status }) {
@@ -60,7 +86,7 @@ function publicApplication({ id, jobId, candidateId, candidateName, fileName, su
 }
 
 function privateApplication(application) {
-  return { ...publicApplication(application), hasCv: true, ...application.review }
+  return { ...publicApplication(application), hasCv: true, criteriaVersion: application.criteriaVersion ?? 1, ...application.review }
 }
 
 function json(value, status = 200, headers = {}) {
@@ -92,7 +118,8 @@ function sessionToken(request, url) {
 
 function cookie(url, token, maxAge) {
   const secure = url.protocol === 'https:' ? '; Secure' : ''
-  return `${cookieKey(url)}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`
+  const persistence = maxAge === undefined ? '' : `; Max-Age=${maxAge}`
+  return `${cookieKey(url)}=${token}; Path=/; HttpOnly; SameSite=Lax${persistence}${secure}`
 }
 
 async function sessionAccount(store, request, url) {
@@ -101,18 +128,18 @@ async function sessionAccount(store, request, url) {
   const session = await store.get('session:' + hash(token))
   if (!session || session.expiresAt <= now()) return null
   const account = await store.get('user:' + session.email)
-  return account?.id === session.accountId ? account : null
+  return account?.id === session.accountId && account.credentialVersion === session.credentialVersion ? account : null
 }
 
-async function openSession(store, account, request, url, status = 200) {
+async function openSession(store, account, request, url, { status = 200, remember = false } = {}) {
   const prior = sessionToken(request, url)
   if (prior) await store.remove('session:' + hash(prior))
   const token = randomBytes(32).toString('hex')
-  const expiresAt = now() + sessionAge
+  const expiresAt = now() + (remember ? rememberedSessionAge : sessionAge)
   await store.create('session:' + hash(token), {
-    email: account.email, accountId: account.id, expiresAt,
+    email: account.email, accountId: account.id, credentialVersion: account.credentialVersion, expiresAt,
   }, { expires: expiresAt })
-  return json(publicAccount(account), status, { 'Set-Cookie': cookie(url, token, sessionAge) })
+  return json(publicAccount(account), status, { 'Set-Cookie': cookie(url, token, remember ? rememberedSessionAge : undefined) })
 }
 
 async function throttle(store, type, identifier, max) {
@@ -128,7 +155,7 @@ async function addAccount(store, { email, name, password, role }) {
   return await store.create('user:' + email, account) ? account : null
 }
 
-export async function bootstrapAdmin(store, { email, password, seed = false }) {
+export async function bootstrapAdmin(store, { email, password, seedJobs = [], seedCompanies = [] }) {
   const address = emailAddress(email)
   let account = await store.get('user:' + address)
   if (!account) {
@@ -137,19 +164,68 @@ export async function bootstrapAdmin(store, { email, password, seed = false }) {
     }) ?? await store.get('user:' + address)
   }
   if (account?.role !== 'recruiter') throw new Error('Địa chỉ quản trị trùng với tài khoản ứng viên.')
-  if (seed) await Promise.all(starterJobs.map((job) => store.create(
-    'job:' + job.id, { ...job, ownerId: account.id, publishedAt: new Date().toISOString() }, { scope: 'jobs' },
-  )))
+  const publishedAt = Date.now()
+  await Promise.all(seedJobs.map((job, index) => store.create('job:' + job.id, {
+    ...job, ownerId: account.id, criteriaLocked: false, criteriaVersion: 1,
+    publishedAt: new Date(publishedAt - index * 60_000).toISOString(),
+  }, { scope: 'jobs' })))
+  await seedCompanyProfiles(store, account, seedJobs, seedCompanies)
+  return account
 }
 
-function readJob(data, account) {
-  if (!Array.isArray(data.responsibilities) || data.responsibilities.length < 1 || data.responsibilities.length > 12) {
-    fail(400, 'Thêm từ 1 đến 12 nhiệm vụ công khai.')
+export async function bootstrapDemoCandidate(store, { email, password }) {
+  const address = emailAddress(email)
+  const key = 'user:' + address
+  const account = await store.get(key) ?? await addAccount(store, {
+    email: address, name: 'Ứng viên Demo', password: passwordText(password, 8), role: 'candidate',
+  }) ?? await store.get(key)
+  if (account?.role !== 'candidate') throw new Error('Email demo phải thuộc tài khoản ứng viên.')
+  return account
+}
+
+async function requestReset(store, email, url, sendPasswordReset) {
+  const account = await store.get('user:' + email)
+  if (!account) return
+  const token = randomBytes(32).toString('hex')
+  const key = 'reset:' + hash(token)
+  const expires = now() + resetAge
+  if (!await store.create(key, {
+    email, accountId: account.id, credentialVersion: account.credentialVersion, expires,
+  }, { expires })) throw new Error('Could not create password reset token')
+  const link = new URL('/#dat-lai-mat-khau?token=' + token, url.origin)
+  try {
+    await sendPasswordReset({ email, link: link.href })
+  } catch {
+    await store.remove(key).catch(() => {})
+    console.error('JD Match API: password reset delivery failed')
   }
-  if (!Array.isArray(data.criteria) || data.criteria.length < 1 || data.criteria.length > 15) {
+}
+
+async function resetPassword(store, token, password) {
+  const invalid = 'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.'
+  if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) fail(400, invalid)
+  const key = 'reset:' + hash(token)
+  const reset = await store.get(key)
+  if (!reset) fail(400, invalid)
+  const accountKey = 'user:' + reset.email
+  const account = await store.get(accountKey)
+  if (account?.id !== reset.accountId || account.credentialVersion !== reset.credentialVersion) fail(400, invalid)
+  const nextPassword = passwordText(password, account.role === 'recruiter' ? 12 : 8)
+  const salt = randomBytes(16).toString('hex')
+  const verifier = await passwordHash(nextPassword, salt)
+  if (reset.expires <= now()) fail(400, invalid)
+  const updated = await store.update(accountKey, {
+    ...account, salt, verifier, credentialVersion: randomUUID(),
+  }, account)
+  if (!updated) fail(400, invalid)
+  await store.remove(key).catch(() => {})
+}
+
+function readCriteria(items) {
+  if (!Array.isArray(items) || items.length < 1 || items.length > 15) {
     fail(400, 'Thêm từ 1 đến 15 tiêu chí nội bộ.')
   }
-  const criteria = data.criteria.map((criterion) => {
+  const criteria = items.map((criterion) => {
     if (!criterion || !Number.isInteger(criterion.weight) || criterion.weight < 1 || criterion.weight > 100 ||
         typeof criterion.required !== 'boolean') fail(400, 'Mỗi tiêu chí cần một trọng số nguyên từ 1 đến 100.')
     return {
@@ -159,21 +235,69 @@ function readJob(data, account) {
   })
   if (new Set(criteria.map((item) => item.label.toLowerCase())).size !== criteria.length) fail(400, 'Tên tiêu chí bị trùng.')
   if (criteria.reduce((sum, item) => sum + item.weight, 0) !== 100) fail(400, 'Tổng trọng số phải bằng 100.')
+  return criteria
+}
+
+function readJobLines(items, field) {
+  if (!Array.isArray(items) || items.length < 1 || items.length > 12) {
+    fail(400, `${field} phải có từ 1 đến 12 dòng.`)
+  }
+  return items.map((line) => requiredText(line, field, 350))
+}
+
+function readSchedule(schedule) {
+  if (schedule === undefined) return undefined
+  const time = /^(?:[01]\d|2[0-3]):[0-5]\d$/
+  if (typeof schedule?.start !== 'string' || typeof schedule?.end !== 'string' ||
+      !time.test(schedule.start) || !time.test(schedule.end) || schedule.start === schedule.end) {
+    fail(400, 'Giờ bắt đầu và giờ kết thúc phải khác nhau và có định dạng HH:MM.')
+  }
+  return { days: requiredText(schedule.days, 'Ngày làm việc', 120), start: schedule.start, end: schedule.end }
+}
+
+function readJob(data, account) {
+  function optionalField(name, label, max) {
+    return data[name] === undefined ? undefined : requiredText(data[name], label, max)
+  }
   return {
     id: randomUUID(), ownerId: account.id,
     title: requiredText(data.title, 'Vị trí', 100),
+    company: optionalField('company', 'Tên công ty', 120),
     department: requiredText(data.department, 'Bộ phận', 100),
-    location: requiredText(data.location, 'Địa điểm hoặc hình thức làm việc', 120),
+    location: requiredText(data.location, 'Thành phố hoặc địa điểm', 120),
+    workMode: optionalField('workMode', 'Hình thức làm việc', 60),
+    employmentType: optionalField('employmentType', 'Loại việc làm', 60),
+    overtime: optionalField('overtime', 'Thông tin làm thêm giờ', 100),
+    salary: optionalField('salary', 'Mức lương', 80),
+    schedule: readSchedule(data.schedule),
+    address: optionalField('address', 'Địa chỉ làm việc', 260),
+    experience: optionalField('experience', 'Kinh nghiệm', 100),
     summary: requiredText(data.summary, 'Mô tả công việc', 2500),
-    responsibilities: data.responsibilities.map((line) => requiredText(line, 'Nhiệm vụ', 350)),
-    criteria, publishedAt: new Date().toISOString(),
+    responsibilities: readJobLines(data.responsibilities, 'Nhiệm vụ'),
+    requirements: data.requirements === undefined ? undefined : readJobLines(data.requirements, 'Yêu cầu ứng viên'),
+    benefits: data.benefits === undefined ? undefined : readJobLines(data.benefits, 'Quyền lợi'),
+    criteria: readCriteria(data.criteria), criteriaLocked: false, criteriaVersion: 1, publishedAt: new Date().toISOString(),
   }
 }
 
 async function ownedJob(store, id, owner) {
   const job = await store.get('job:' + id)
-  if (!job || job.ownerId !== owner.id) fail(404, 'Không tìm thấy tin tuyển dụng.')
+  if (!job) fail(404, 'Không tìm thấy tin tuyển dụng.')
+  const companyName = job.company ?? starterJobs.find((sample) => sample.id === job.id)?.company
+  const company = companyName ? await store.get('company:' + companyIdForName(companyName)) : null
+  if (job.ownerId !== owner.id && !hasCompanyAccess(company, owner)) fail(404, 'Không tìm thấy tin tuyển dụng.')
   return job
+}
+
+async function editCriteria(store, job, data) {
+  if (await hasLockedCriteria(store, job)) fail(409, 'Tin đã có hồ sơ. Tiêu chí được khóa để mọi ứng viên được chấm cùng một bộ.')
+  const version = job.criteriaVersion ?? 1
+  if (data.criteriaVersion !== version) fail(409, 'Tiêu chí đã thay đổi. Hãy tải lại để xem bản mới nhất.')
+  const updated = { ...job, criteria: readCriteria(data.criteria), criteriaVersion: version + 1, criteriaLocked: false }
+  if (!await store.update('job:' + job.id, updated, job)) {
+    fail(409, 'Tin vừa nhận hồ sơ hoặc tiêu chí đã thay đổi. Hãy tải lại để kiểm tra.')
+  }
+  return privateJob(updated)
 }
 
 async function ownedApplication(store, id, owner) {
@@ -194,7 +318,8 @@ async function createApplication(store, request, account) {
   let form
   try { form = await request.formData() } catch { fail(400, 'Không thể đọc biểu mẫu nộp hồ sơ.') }
   const jobId = requiredText(form.get('jobId'), 'Mã tin tuyển dụng', 80)
-  const job = await store.get('job:' + jobId)
+  const jobKey = 'job:' + jobId
+  let job = await store.get(jobKey)
   if (!job) fail(404, 'Không tìm thấy tin tuyển dụng.')
   const id = hash(account.id + '/' + jobId)
   const recordKey = 'application:' + id
@@ -210,23 +335,39 @@ async function createApplication(store, request, account) {
     id, jobId, candidateId: account.id, candidateName: account.name,
     fileName: pdf.name.replace(/[\u0000-\u001f\u007f/\\]/g, '_').slice(-160),
     fileKey, submittedAt: new Date().toISOString(), status: statuses[0],
-    review: await reviewPdf(bytes, job.criteria),
   }
+  const indexes = { scope: jobKey, secondary: 'candidate:' + account.id }
   try {
     await store.putFile(fileKey, bytes)
-    if (!await store.create(recordKey, application, { scope: 'job:' + jobId, secondary: 'candidate:' + account.id })) {
-      fail(409, 'Bạn đã nộp hồ sơ cho vị trí này.')
+    let reviewedVersion = 0
+    let review
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (!job) fail(404, 'Không tìm thấy tin tuyển dụng.')
+      const version = job.criteriaVersion ?? 1
+      if (reviewedVersion !== version) {
+        review = await reviewPdf(bytes, job.criteria)
+        reviewedVersion = version
+      }
+      const scored = { ...application, review, criteriaVersion: version }
+      // The first successful submission seals the exact rubric used to review its CV.
+      const saved = job.criteriaLocked ? await store.create(recordKey, scored, indexes) :
+        await store.createAndUpdate(recordKey, scored, indexes, {
+          key: jobKey, expected: job, value: { ...job, criteriaLocked: true },
+        })
+      if (saved) return json(publicApplication(scored), 201)
+      if (await store.get(recordKey)) fail(409, 'Bạn đã nộp hồ sơ cho vị trí này.')
+      job = await store.get(jobKey)
     }
+    fail(409, 'Tin đang được cập nhật. Vui lòng thử nộp lại CV.')
   } catch (error) {
     const saved = await store.get(recordKey).catch(() => undefined)
     if (saved?.fileKey === fileKey) return json(publicApplication(saved), 201)
     if (saved !== undefined) await store.removeFile(fileKey).catch(() => {})
     throw error
   }
-  return json(publicApplication(application), 201)
 }
 
-export function createApi(store) {
+export function createApi(store, { demoAccounts, sendPasswordReset } = {}) {
   return async function handle(request, requester = 'local') {
     try {
       const url = new URL(request.url)
@@ -236,9 +377,74 @@ export function createApi(store) {
       if (method !== 'GET' && request.headers.get('origin') !== url.origin) fail(403, 'Yêu cầu phải đến từ trang JD Match CV.')
 
       if (method === 'GET' && path === '/api/jobs') return json(newest(await store.list('jobs'), 'publishedAt').map(publicJob))
+      if (method === 'GET' && path === '/api/companies') return json(await listCompanies(store))
+      const companyLogo = /^\/api\/company-logos\/([a-f0-9]{64})\/([a-f0-9]{32})$/.exec(path)
+      if (method === 'GET' && companyLogo) return await readCompanyLogo(store, companyLogo[1], companyLogo[2])
+      const companyInvite = /^\/api\/company-invites\/([a-f0-9]{64})$/.exec(path)
+      if (method === 'GET' && companyInvite) {
+        await throttle(store, 'hr-invite-view', requester, 60)
+        return json(await getCompanyInvite(store, companyInvite[1]))
+      }
+      if (method === 'POST' && path === '/api/company-invites/register') {
+        await throttle(store, 'hr-invite-register', requester, 8)
+        const { token, name, password } = await jsonBody(request)
+        const invitation = await getCompanyInvite(store, token)
+        const email = invitation.email
+        if (await store.get('user:' + email)) fail(409, 'Tài khoản HR đã tồn tại. Hãy đăng nhập bằng email được mời.')
+        const account = await addAccount(store, {
+          email, name: requiredText(name, 'Họ và tên', 90), password: passwordText(password, 12), role: 'recruiter',
+        })
+        if (!account) fail(409, 'Tài khoản HR vừa được tạo. Hãy đăng nhập bằng email được mời.')
+        try {
+          await acceptCompanyInvite(store, token, account)
+          return await openSession(store, account, request, url, { status: 201 })
+        } catch (error) {
+          await store.remove('user:' + email).catch(() => {})
+          throw error
+        }
+      }
+      if (method === 'POST' && path === '/api/company-invites/login') {
+        await throttle(store, 'hr-invite-login', requester, 10)
+        const { token, password } = await jsonBody(request)
+        const invitation = await getCompanyInvite(store, token)
+        const account = await store.get('user:' + invitation.email)
+        const candidateHash = await passwordHash(passwordText(password, 1), account?.salt ?? '00000000000000000000000000000000')
+        if (!account || account.role !== 'recruiter' || !timingSafeEqual(
+          Buffer.from(candidateHash, 'hex'), Buffer.from(account.verifier ?? '0'.repeat(128), 'hex'),
+        )) fail(401, 'Email hoặc mật khẩu chưa đúng, hoặc tài khoản không phải HR.')
+        await acceptCompanyInvite(store, token, account)
+        return await openSession(store, account, request, url)
+      }
       if (method === 'GET' && path === '/api/session') {
         const account = await sessionAccount(store, request, url)
         return json(account ? publicAccount(account) : null)
+      }
+      if (method === 'GET' && path === '/api/auth/options') {
+        return json({ demo: Boolean(demoAccounts) })
+      }
+      if (method === 'POST' && path === '/api/auth/demo' && demoAccounts) {
+        await throttle(store, 'demo-login', requester, 60)
+        const { role } = await jsonBody(request)
+        if (role !== 'candidate' && role !== 'recruiter') fail(400, 'Chọn một tài khoản demo.')
+        const demo = demoAccounts[role]
+        const account = await store.get('user:' + demo.email)
+        if (account?.id !== demo.id || account.role !== role) fail(503, 'Tài khoản demo chưa sẵn sàng.')
+        return await openSession(store, account, request, url)
+      }
+      if (method === 'POST' && path === '/api/auth/forgot-password') {
+        if (!sendPasswordReset) fail(503, 'Gửi email đặt lại mật khẩu chưa được cấu hình.')
+        await throttle(store, 'forgot-ip', requester, 20)
+        const { email: rawEmail } = await jsonBody(request)
+        const email = emailAddress(rawEmail)
+        await throttle(store, 'forgot-email', email, 5)
+        await requestReset(store, email, url, sendPasswordReset)
+        return json({ sent: true }, 202)
+      }
+      if (method === 'POST' && path === '/api/auth/reset-password') {
+        await throttle(store, 'reset-ip', requester, 30)
+        const { token, password } = await jsonBody(request)
+        await resetPassword(store, token, password)
+        return json({ reset: true }, 200, { 'Set-Cookie': cookie(url, '', 0) })
       }
       if (method === 'POST' && path === '/api/auth/register') {
         await throttle(store, 'register', requester, 12)
@@ -249,7 +455,33 @@ export function createApi(store) {
         const password = passwordText(data.password, 8)
         const account = await addAccount(store, { email, name, password, role: 'candidate' })
         if (!account) fail(409, 'Không thể tạo tài khoản với email này.')
-        return openSession(store, account, request, url, 201)
+        return await openSession(store, account, request, url, { status: 201 })
+      }
+      if (path === '/api/profile' || path === '/api/profile/cv' || path === '/api/profile/recommendations' || path === '/api/company-invites/accept') {
+        const account = await sessionAccount(store, request, url)
+        if (!account) fail(401, 'Vui lòng đăng nhập để tiếp tục.')
+        if (path === '/api/profile' && method === 'GET') return json(await getPersonalProfile(store, account))
+        if (path === '/api/profile' && method === 'PATCH') {
+          await throttle(store, 'profile-update', account.id, 30)
+          return json(await updatePersonalProfile(store, await jsonBody(request), account))
+        }
+        if (path === '/api/profile/cv' && account.role === 'candidate') {
+          if (method === 'GET') return await readCandidateCv(store, account)
+          if (method === 'POST') {
+            await throttle(store, 'profile-cv', account.id, 10)
+            return json(await saveCandidateCv(store, request, account), 201)
+          }
+        }
+        if (path === '/api/profile/recommendations' && method === 'GET') {
+          await throttle(store, 'profile-recommendations', account.id, 24)
+          return json(await recommendJobs(store, account))
+        }
+        if (path === '/api/company-invites/accept' && method === 'POST' && account.role === 'recruiter') {
+          const { token } = await jsonBody(request)
+          await acceptCompanyInvite(store, token, account)
+          return json({ accepted: true })
+        }
+        fail(403, 'Chức năng này không dành cho loại tài khoản hiện tại.')
       }
       if (method === 'POST' && path === '/api/auth/login') {
         await throttle(store, 'login-ip', requester, 30)
@@ -262,7 +494,7 @@ export function createApi(store) {
         if (!timingSafeEqual(Buffer.from(candidateHash, 'hex'), Buffer.from(account?.verifier ?? '0'.repeat(128), 'hex')) || !account) {
           fail(401, 'Email hoặc mật khẩu chưa đúng.')
         }
-        return openSession(store, account, request, url)
+        return await openSession(store, account, request, url, { remember: data.remember === true })
       }
       if (method === 'POST' && path === '/api/auth/logout') {
         const token = sessionToken(request, url)
@@ -281,26 +513,70 @@ export function createApi(store) {
           }
         } else {
           if (account.role !== 'recruiter') fail(403, 'Bạn không có quyền quản lý tuyển dụng.')
+          if (path === '/api/admin/companies' && method === 'GET') return json(await listCompanies(store, account))
+          const companyProfile = /^\/api\/admin\/companies\/([a-f0-9]{64})$/.exec(path)
+          if (companyProfile && method === 'PATCH') {
+            await throttle(store, 'company-profile', account.id, 30)
+            return json(await saveCompanyProfile(store, await jsonBody(request), account, companyProfile[1]))
+          }
+          const companyLogoUpload = /^\/api\/admin\/companies\/([a-f0-9]{64})\/logo$/.exec(path)
+          if (companyLogoUpload && method === 'POST') {
+            await throttle(store, 'company-logo', account.id, 20)
+            return json(await saveCompanyLogo(store, request, account, companyLogoUpload[1]))
+          }
+          const companyMembers = /^\/api\/admin\/companies\/([a-f0-9]{64})\/members$/.exec(path)
+          if (companyMembers && method === 'GET') return json(await listCompanyMembers(store, companyMembers[1], account))
+          if (companyMembers && method === 'POST') {
+            await throttle(store, 'company-invite', account.id, 20)
+            const { email } = await jsonBody(request)
+            return json(await inviteCompanyHr(store, companyMembers[1], email, account), 201)
+          }
           if (path === '/api/admin/jobs' && method === 'GET') {
-            return json(newest(await store.list('jobs'), 'publishedAt').filter((job) => job.ownerId === account.id).map(privateJob))
+            const visibleJobs = []
+            for (const job of newest(await store.list('jobs'), 'publishedAt')) {
+              if (job.ownerId === account.id) { visibleJobs.push(job); continue }
+              const companyName = job.company ?? starterJobs.find((sample) => sample.id === job.id)?.company
+              if (!companyName) continue
+              const company = await store.get('company:' + companyIdForName(companyName))
+              if (hasCompanyAccess(company, account)) visibleJobs.push(job)
+            }
+            return json(await Promise.all(visibleJobs.map(async (job) => privateJob(job, await hasLockedCriteria(store, job)))))
           }
           if (path === '/api/admin/jobs' && method === 'POST') {
             const job = readJob(await jsonBody(request), account)
+            if (job.company) await claimCompany(store, job.company, account)
             await store.create('job:' + job.id, job, { scope: 'jobs' })
             return json(privateJob(job), 201)
+          }
+          const criteria = /^\/api\/admin\/jobs\/([a-z0-9-]+)\/criteria$/.exec(path)
+          if (criteria && method === 'PATCH') {
+            const job = await ownedJob(store, criteria[1], account)
+            return json(await editCriteria(store, job, await jsonBody(request)))
           }
           const applications = /^\/api\/admin\/jobs\/([a-z0-9-]+)\/applications$/.exec(path)
           if (applications && method === 'GET') {
             const job = await ownedJob(store, applications[1], account)
-            return json(newest(await store.list('job:' + job.id), 'submittedAt').map(privateApplication))
+            const items = newest(await store.list('job:' + job.id), 'submittedAt').map(privateApplication)
+            if (url.searchParams.get('withJob') === '1') {
+              // Read the rubric after the applications so the first submission's lock is reflected in the ranking.
+              const latest = await ownedJob(store, job.id, account)
+              return json({ job: privateJob(latest, Boolean(latest.criteriaLocked || items.length)), items })
+            }
+            return json(items)
           }
           const detail = /^\/api\/admin\/applications\/([a-f0-9]{64})(\/cv)?$/.exec(path)
           if (detail && method === 'PATCH' && !detail[2]) {
             const application = await ownedApplication(store, detail[1], account)
             const { status } = await jsonBody(request)
             if (!statuses.includes(status)) fail(400, 'Trạng thái không hợp lệ.')
+            const currentStep = statuses.indexOf(application.status)
+            const requestedStep = statuses.indexOf(status)
+            if (requestedStep < currentStep) fail(409, 'Không thể lùi trạng thái tuyển dụng về bước trước.')
+            if (requestedStep === currentStep) return json(privateApplication(application))
             const next = { ...application, status }
-            if (!await store.update('application:' + application.id, next)) fail(404, 'Không tìm thấy hồ sơ.')
+            if (!await store.update('application:' + application.id, next, application)) {
+              fail(409, 'Trạng thái hồ sơ vừa được cập nhật. Tải lại rồi thử lại.')
+            }
             return json(privateApplication(next))
           }
           if (detail && method === 'GET' && detail[2]) {
@@ -317,7 +593,7 @@ export function createApi(store) {
       }
       return json({ error: 'Không tìm thấy chức năng này.' }, 404)
     } catch (error) {
-      if (error instanceof ApiError) return json({ error: error.message }, error.status)
+      if (error instanceof ApiError || error instanceof CompanyError || error instanceof ProfileError) return json({ error: error.message }, error.status)
       console.error('JD Match API:', error?.name ?? 'InternalError')
       return json({ error: 'Có lỗi xảy ra. Vui lòng thử lại.' }, 500)
     }

@@ -5,6 +5,9 @@ import { DatabaseSync } from 'node:sqlite'
 export async function openLocalStore(directory) {
   const uploads = join(directory, 'uploads')
   await mkdir(uploads, { recursive: true, mode: 0o700 })
+  const logos = join(uploads, 'logos')
+  await mkdir(logos, { recursive: true, mode: 0o700 })
+  const filePath = (key, options) => join(options?.namespace === 'logos' ? logos : uploads, key)
   const db = new DatabaseSync(join(directory, 'recruiting.sqlite'))
   db.exec(`
     PRAGMA journal_mode = WAL;
@@ -23,6 +26,7 @@ export async function openLocalStore(directory) {
   }
   const create = db.prepare('INSERT OR IGNORE INTO records (key, scope, secondary, value, expires) VALUES (?, ?, ?, ?, ?)')
   const update = db.prepare('UPDATE records SET value = ? WHERE key = ?')
+  const compareAndUpdate = db.prepare('UPDATE records SET value = ? WHERE key = ? AND value = ?')
   const remove = db.prepare('DELETE FROM records WHERE key = ?')
   const purge = db.prepare('DELETE FROM rate_limits WHERE expires <= unixepoch()')
   const purgeRecords = db.prepare('DELETE FROM records WHERE expires <= unixepoch()')
@@ -43,7 +47,20 @@ export async function openLocalStore(directory) {
       if (expires !== null) purgeRecords.run()
       return create.run(key, scope, secondary, JSON.stringify(value), expires).changes === 1
     },
-    async update(key, value) {
+    async createAndUpdate(key, value, { scope, secondary }, change) {
+      db.exec('BEGIN IMMEDIATE')
+      try {
+        const updated = compareAndUpdate.run(JSON.stringify(change.value), change.key, JSON.stringify(change.expected))
+        const inserted = updated.changes === 1 && create.run(key, scope, secondary, JSON.stringify(value), null).changes === 1
+        db.exec(inserted ? 'COMMIT' : 'ROLLBACK')
+        return inserted
+      } catch (error) {
+        db.exec('ROLLBACK')
+        throw error
+      }
+    },
+    async update(key, value, expected) {
+      if (expected !== undefined) return compareAndUpdate.run(JSON.stringify(value), key, JSON.stringify(expected)).changes === 1
       return update.run(JSON.stringify(value), key).changes === 1
     },
     async remove(key) { remove.run(key) },
@@ -51,16 +68,16 @@ export async function openLocalStore(directory) {
       purge.run()
       return Number(bump.get(key, expires).count)
     },
-    async putFile(key, bytes) {
-      const file = await open(join(uploads, key), 'wx', 0o600)
+    async putFile(key, bytes, options) {
+      const file = await open(filePath(key, options), 'wx', 0o600)
       try { await file.writeFile(bytes) } finally { await file.close() }
     },
-    async getFile(key) {
-      const path = join(uploads, key)
+    async getFile(key, options) {
+      const path = filePath(key, options)
       const size = (await stat(path)).size
       return { bytes: await readFile(path), size }
     },
-    async removeFile(key) { await rm(join(uploads, key), { force: true }) },
+    async removeFile(key, options) { await rm(filePath(key, options), { force: true }) },
     close() { db.close() },
   }
 }
