@@ -1,0 +1,100 @@
+{
+  "scope": "synthetic-local-in-process",
+  "runtime": "v22.23.5",
+  "samplesPerPath": 5,
+  "cases": [
+    {
+      "syntheticJobs": 500,
+      "legacy": {
+        "jsonBytes": 738891,
+        "gzipBytes": 7815,
+        "p50LocalMs": 15.540999999999997,
+        "p95LocalMs": 16.438500000000005,
+        "samples": [
+          15.039699999999982,
+          15.47920000000002,
+          15.540999999999997,
+          15.796400000000006,
+          16.438500000000005
+        ],
+        "returned": 500
+      },
+      "cursor": {
+        "jsonBytes": 15089,
+        "gzipBytes": 781,
+        "p50LocalMs": 0.9525000000000432,
+        "p95LocalMs": 1.3993999999999573,
+        "samples": [
+          0.913599999999974,
+          0.9187000000000012,
+          0.9525000000000432,
+          1.067200000000014,
+          1.3993999999999573
+        ],
+        "returned": 10,
+        "evaluated": 10,
+        "evaluationLimit": 50
+      },
+      "queryPlan": [
+        {
+          "id": 7,
+          "parent": 0,
+          "notused": 195,
+          "detail": "SEARCH records USING INDEX records_jobs_seek ((job_sort,key)<(?,?))"
+        }
+      ],
+      "firstTenEquivalent": true
+    },
+    {
+      "syntheticJobs": 10000,
+      "legacy": {
+        "jsonBytes": 14788891,
+        "gzipBytes": 144013,
+        "p50LocalMs": 278.2291,
+        "p95LocalMs": 288.5272,
+        "samples": [
+          273.73109999999997,
+          277.27620000000024,
+          278.2291,
+          282.0077000000001,
+          288.5272
+        ],
+        "returned": 10000
+      },
+      "cursor": {
+        "jsonBytes": 15089,
+        "gzipBytes": 781,
+        "p50LocalMs": 0.9265999999997803,
+        "p95LocalMs": 1.1028000000001157,
+        "samples": [
+          0.7266999999997097,
+          0.8139000000001033,
+          0.9265999999997803,
+          0.9384000000000015,
+          1.1028000000001157
+        ],
+        "returned": 10,
+        "evaluated": 10,
+        "evaluationLimit": 50
+      },
+      "queryPlan": [
+        {
+          "id": 7,
+          "parent": 0,
+          "notused": 195,
+          "detail": "SEARCH records USING INDEX records_jobs_seek ((job_sort,key)<(?,?))"
+        }
+      ],
+      "firstTenEquivalent": true
+    }
+  ],
+  "excludes": [
+    "AWS invocations/billed duration/billing",
+    "HTTP/network overhead or compression",
+    "browser/company/logo requests",
+    "concurrent load",
+    "facet requests",
+    "sparse-filter latency"
+  ],
+  "note": "gzip bytes are an offline comparison only; private API responses currently are not gzip-compressed."
+}

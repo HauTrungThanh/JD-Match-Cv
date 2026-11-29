@@ -17,6 +17,7 @@ const runtimeModules = [
   'backend/applications/history.mjs',
   'backend/applications/communication.mjs',
   'backend/jobs/lifecycle.mjs',
+  'backend/jobs/search.mjs',
   'backend/companies.mjs',
   'backend/profile.mjs',
   'backend/public-job.mjs',

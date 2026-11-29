@@ -5,17 +5,17 @@ import { ArrowLeft, CalendarDays, CheckCircle2, ChevronRight, Clock3, FileText, 
 import { formatVietnamDate, toIsoDateTime } from '../../../../shared/job-dates.mjs'
 import { applicationAvailabilityMessage, jobApplicationAvailability } from '../../../../shared/job-eligibility.mjs'
 import { useCurrentDate } from '../../shared/useCurrentDate'
-import { companyHref, errorText, jobHref, searchKey } from '../../shared/model'
+import { companyHref, errorText, jobHref } from '../../shared/model'
 import type { Account, Application, CvSelection, SavedCv, PublicJob } from '../../shared/model'
 import { api } from '../../shared/api'
 import { TopBar } from '../../shared/TopBar'
 import { ResponsivePhoto } from '../../shared/ResponsivePhoto'
 import { ApplicationStatusStepper } from '../../shared/ApplicationStatusStepper'
-import { JobResults } from './JobResults'
+import { JobCatalogue } from './JobCatalogue'
 import { ApplicationConversation } from '../communication/ApplicationConversation'
 import { NotificationInbox } from '../communication/NotificationInbox'
 import { CompanyLogo, useCompanyProfile } from '../../shared/CompanyLogo'
-import { emptyJobFilters, hasJobFilters, JobFilters, matchesJobFilters, readJobFilters } from './JobFilters'
+import { emptyJobFilters, readJobFilters } from './JobFilters'
 import '../../styles/candidate.css'
 
 export type CandidatePage = 'jobs' | 'detail' | 'applications'
@@ -207,11 +207,6 @@ export function CandidateWorkspace({ account, page, jobs, jobId, applications, a
   const [query, setQuery] = useState('')
   const [jobFilters, setJobFilters] = useState(readJobFilters)
   const main = useRef<HTMLElement>(null)
-  const search = searchKey(query.trim())
-  const filteredJobs = jobs.filter(({ title, department, location, company = '', workMode = '', employmentType = '' }) =>
-    searchKey(`${title} ${company} ${location} ${department} ${workMode} ${employmentType}`).includes(search))
-    .filter((job) => matchesJobFilters(job, jobFilters))
-  const filtering = Boolean(search) || hasJobFilters(jobFilters)
   function clearSearch() { setQuery(''); setJobFilters(emptyJobFilters) }
   const appliedJob = applications.find((entry) => entry.jobId === jobId)
   const useSnapshot = detailBackLink?.href === '#ung-vien/don-da-nop'
@@ -249,17 +244,7 @@ export function CandidateWorkspace({ account, page, jobs, jobId, applications, a
     )}
     <main className="public-content" id="job-catalogue" ref={main} tabIndex={-1}>
       {page === 'jobs' && <>
-        <JobFilters jobs={jobs} value={jobFilters} onChange={setJobFilters} onClear={() => setJobFilters(emptyJobFilters)} />
-        <div className="catalogue-heading">
-          <div><h2>{filtering ? 'Việc làm phù hợp' : 'Danh sách việc làm'}</h2><p aria-live="polite">{filteredJobs.length} vị trí</p></div>
-        </div>
-        {filteredJobs.length ? (
-          <JobResults jobs={filteredJobs} resetKey={query + ':' + JSON.stringify(jobFilters)} />
-        ) : (
-          <div className="panel empty-state"><h3>{filtering ? 'Không tìm thấy vị trí phù hợp' : 'Chưa có tin đang tuyển'}</h3>
-            {filtering && <button className="outline-button" type="button" onClick={clearSearch}>Xóa tìm kiếm và bộ lọc</button>}
-          </div>
-        )}
+        <JobCatalogue query={query} filters={jobFilters} onFilters={setJobFilters} onClear={clearSearch} />
       </>}
       {page === 'detail' && <>
         <a className="job-back-link" href={detailBackLink?.href ?? '#viec-lam'}><ArrowLeft size={17} aria-hidden="true" />{detailBackLink?.label ?? 'Về danh sách việc làm'}</a>

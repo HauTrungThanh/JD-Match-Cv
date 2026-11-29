@@ -96,3 +96,7 @@ Các records mới chỉ truy cập primary key, không scope/secondary nên kh�
 | `conversation-read:<applicationId>:<actorId>` | lastReadSequence chỉ tăng, candidate và từng HR độc lập |
 
 Application+notification atomic, settings guard và inbox CAS bảo vệ opt-out/read races. Message create+request ledger+chunk+thread và HR membership guard atomic. Không backfill thông báo cũ/receipt; không TTL tự xóa messages. Ring100 là retention riêng thông báo, không sửa ATS history. PII retention/export/delete cho messages cần thống nhất trước production; rollback giữ dữ liệu/readers, không purge.
+
+## Phase9 — local index metadata
+
+SQLite records thêm `job_sort TEXT NOT NULL DEFAULT ''`, derived canonical ISO từ value.publishedAt. Plain partial index `(job_sort DESC,key DESC)` chỉ scope jobs/state Published hoặc legacy. Ba facet indexes là builtin JSON expressions title/location/normalized experience. All create/update/CAS/transact/createAndUpdate statements ghi sort cùng value atomically, không sửa JSON dates. Column/seek index thiếu thì rebuild metadata batch100 và create index trong transaction. Chưa đụng DB người dùng; tested temporary legacy DB/reopen/rollback simulation. Rollback drop seek index sau backup, code cũ dùng array; roll-forward tự rebuild. Không UDF persisted dependency. AWS key/GSI/schema giữ nguyên; Proposed sparse jobScope/jobSort index và migration/cost gate tại ADR0017.

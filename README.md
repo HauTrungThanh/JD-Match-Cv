@@ -8,7 +8,7 @@
 
 **Giới hạn hiện tại: chỉ chỉnh và kiểm thử local.** Mọi deploy, seed/backfill hoặc thay đổi AWS tiếp theo cần trình kết quả kiểm thử, chi phí có thể phát sinh và được người dùng duyệt lại. Hướng dẫn AWS dưới đây là tài liệu lịch sử, không phải quyền thực thi.
 
-Local đã có thư viện CV PDF/DOCX, bản nháp JD xác nhận trước đăng, worker xử lý tài liệu, lịch sử ATS, operator riêng và thông báo/trao đổi theo đơn. Xem [Phase8](docs/PHASE_8_REPORT.md) và tiến độ để biết phạm vi kiểm chứng. OCR/cursor jobs/cloud rollout còn task riêng; fit score/ranking mới deferred ADR0010.
+Local đã có thư viện CV PDF/DOCX, bản nháp JD xác nhận trước đăng, worker xử lý tài liệu, lịch sử ATS, operator riêng, thông báo/trao đổi theo đơn và cursor jobs có bound. Xem [Phase9](docs/PHASE_9_REPORT.md) và tiến độ để biết phạm vi kiểm chứng. OCR/CDN/cloud rollout còn task riêng; cursor AWS chờ index gate; fit score/ranking mới deferred ADR0010.
 
 ## Cấu trúc dự án
 

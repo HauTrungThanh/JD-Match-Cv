@@ -16,6 +16,7 @@ import { mimeForName, privateDocumentResponse } from './documents/formats.mjs'
 import { createJobDraft, getJobDraft, listJobDrafts, publishJobDraft, saveJobDraft } from './documents/job-drafts.mjs'
 import { taskKey, taskProjection } from './processing/tasks.mjs'
 import { jobLifecycle, transitionJob } from './jobs/lifecycle.mjs'
+import { JobSearchError, searchJobs } from './jobs/search.mjs'
 import { administratorAccess, administratorCv, administratorPage } from './administrator.mjs'
 import { CommunicationError, commitStatusNotification, markConversationRead, messagesPage, notificationSettings, notificationsPage, readNotification, saveNotificationSettings, sendMessage } from './applications/communication.mjs'
 
@@ -446,6 +447,18 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
       if (method !== 'GET' && request.headers.get('origin') !== url.origin) fail(403, 'Yêu cầu phải đến từ trang JD Match CV.')
 
       if (method === 'GET' && path === '/api/jobs') return json(newest((await store.list('jobs')).filter((job) => job.state === undefined || job.state === 'Published'), 'publishedAt').map(publicJob))
+      if (method === 'GET' && path === '/api/jobs/mode') return json({ mode: store.jobWindow && store.jobFacets ? 'cursor' : 'legacy' })
+      if (method === 'GET' && path === '/api/jobs/search') return json(await searchJobs(store, url.searchParams))
+      if (method === 'GET' && path === '/api/jobs/facets') {
+        if (!store.jobFacets) fail(503, 'Bộ lọc mới chưa được bật trên môi trường này.')
+        return json(await store.jobFacets())
+      }
+      const publicJobDetail = /^\/api\/jobs\/([a-z0-9-]+)$/.exec(path)
+      if (method === 'GET' && publicJobDetail) {
+        const job = await store.get('job:' + publicJobDetail[1])
+        if (!job || job.state !== undefined && job.state !== 'Published') fail(404, 'Không tìm thấy tin tuyển dụng.')
+        return json(publicJob(job))
+      }
       if (method === 'GET' && path === '/api/companies') return json(await listCompanies(store))
       const companyLogo = /^\/api\/company-logos\/([a-f0-9]{64})\/([a-f0-9]{32})$/.exec(path)
       if (method === 'GET' && companyLogo) return await readCompanyLogo(store, companyLogo[1], companyLogo[2])
@@ -789,7 +802,7 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
       }
       return json({ error: 'Không tìm thấy chức năng này.' }, 404)
     } catch (error) {
-      if (error instanceof ApiError || error instanceof CompanyError || error instanceof ProfileError || error instanceof DocumentError || error instanceof CommunicationError) return json({ error: error.message }, error.status)
+      if (error instanceof ApiError || error instanceof CompanyError || error instanceof ProfileError || error instanceof DocumentError || error instanceof CommunicationError || error instanceof JobSearchError) return json({ error: error.message }, error.status)
       console.error('JD Match API:', error?.name ?? 'InternalError')
       return json({ error: 'Có lỗi xảy ra. Vui lòng thử lại.' }, 500)
     }

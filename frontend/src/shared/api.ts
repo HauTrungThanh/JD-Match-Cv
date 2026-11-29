@@ -21,6 +21,7 @@ export function send<T>(path: string, data: object, method = 'POST') {
 export const api = {
   companies: (signal?: AbortSignal) => call<CompanyProfile[]>('/companies', { signal }),
   jobs: (signal?: AbortSignal) => call<PublicJob[]>('/jobs', { signal }),
+  job: (id: string, signal?: AbortSignal) => call<PublicJob>(`/jobs/${encodeURIComponent(id)}`, { signal }),
   session: (signal?: AbortSignal) => call<Account | null>('/session', { signal }),
   login: (email: string, password: string, remember: boolean) => send<Account>('/auth/login', { email, password, remember }),
   authOptions: (signal?: AbortSignal) => call<{ demo: boolean }>('/auth/options', { signal }),

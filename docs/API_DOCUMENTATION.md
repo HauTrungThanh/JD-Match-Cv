@@ -92,7 +92,7 @@ Local pending Draft không sửa/publish được (409). Worker Completed tăng 
 
 ## Planned contracts
 
-Matching score/ranking mới không triển khai (ADR0010). OCR và cursor jobs chưa có endpoint hoàn chỉnh. DOCX có ở Phase7, messages/notifications ở Phase8 bên dưới. Cloud processing API/worker mới chưa bật; không trả mock để lấp khoảng trống.
+Matching score/ranking mới không triển khai (ADR0010). OCR chưa có endpoint hoàn chỉnh. DOCX có ở Phase7, messages/notifications ở Phase8, cursor jobs local ở Phase9 bên dưới. Cloud processing API/worker mới chưa bật; không trả mock để lấp khoảng trống.
 
 ## Phase5 — profile, lifecycle và Administrator (local)
 
@@ -120,3 +120,13 @@ Tất cả cần session/no-store, writes same-origin và rate limit. Không g�
 | POST `/api/applications/:id/read` | `{throughSequence}` → `{lastReadSequence}` | Mốc0..messageCount, chỉ tăng, riêng từng account; GET không mark read |
 
 Notification items chỉ id/sequence/applicationId/jobId/title/status/createdAt/readAt. ATS transition+inbox+settings guard atomic; no-op/replay không tạo thêm. Notification ring không phải lịch sử ATS vĩnh viễn. Messages giữ authorId/name/role/body/time/sequence; plain text, không HTML/attachment/địa chỉ email/CV key tự thêm. Chunk20: newest chunk trước, trong chunk thứ tự sequence tăng; cursor previous boundary scoped và max600chars. UI mở details mới load, “Làm mới” tải chunk mới nhất; không websocket/live push hoặc delivery/read-by-other receipt. HR write guard company/job snapshot bảo vệ race thu hồi quyền. Chi tiết [ADR0016](adr/0016-private-application-communication.md).
+
+## Phase9 — public jobs cursor local
+
+- GET `/api/jobs` vẫn array, không được gọi từ cursor API để giả lập bound.
+- GET `/api/jobs/mode`: `{mode:'cursor'|'legacy'}`; local cursor, AWS hiện legacy. Client legacy tải array như trước.
+- GET `/api/jobs/search`: query `q<=160,position<=180,location<=180,experience<=100,take=1..10,cursor<=1400`. Duplicated filters/take hoặc malformed/mismatched cursor400. `{items,nextCursor,evaluated,evaluationLimit:50,order:'publishedAt-desc,id-desc',snapshot:false}`. Read window51rows, đánh giá tối đa50; sparse page có thể0items và cursor, không có exact total. Case-insensitive/không dấu search, exact filters như cũ; invalid/missing date cuối. Cursor public, không chữ ký và không dùng authorization.
+- GET `/api/jobs/facets`: `{options:{position,location,experience},truncated:{...},optionLimit:200}` qua3local expression indexes; không fetch toàn JD. Chưa exhaustive khi truncated, UI hướng dùng search.
+- GET `/api/jobs/:id`: primary read public projection/no-store, Published/legacy only; Closed/Archived/missing404. Expired vẫn xem được, apply bị eligibility chặn. Application snapshot là nguồn lịch sử khi từ đơn đã nộp.
+
+Search/facets503 trên adapter AWS chưa hỗ trợ, mode gate giữ legacy. Không hứa date ordering với GSI hash-only hiện tại. CompanyProvider/directory/detail vẫn legacy unbounded; task này chưa giải quyết tổng thể chi phí mọi request. [ADR0017](adr/0017-bounded-local-job-cursors.md).

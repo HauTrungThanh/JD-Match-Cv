@@ -2,6 +2,10 @@
 
 Ngày rà soát: 29/11/2026. Region dự kiến `ap-southeast-1`. Không gọi AWS account, không xác minh stack live, không sửa `infra/template.yaml`. [ADR0014](adr/0014-local-quality-and-cloud-readiness.md).
 
+### Bổ sung30/11/2026 sau Phase7–9
+
+DOCX/communication/cursor local chưa nằm trong estimate PDF/review-worker Phase6. Communication status transaction thêm settings guard/inbox write, messages thêm thread/chunk/dedupe/receipt reads/writes; cần đo item bytes và transaction units trước tính chi phí mới. Không gọi giá cũ là chi phí toàn hệ thống mới. Cursor local dùng SQLite job_sort/index, AWS adapter vẫn mode legacy, không giả ordered cursor qua GSI hash-only. Proposed sparse GSI/migration/facets tại ADR0017; chưa sửa active template/IAM hoặc backfill cloud. Company list/provider vẫn đọc legacy jobs, phải đo cùng luồng trình duyệt trước kết luận scale/cost.
+
 ## Phạm vi đã kiểm tra
 
 `backend/lambda.mjs`, `review-worker.mjs`, `storage/aws-store.mjs`, `storage/transactions.mjs`, `processing/*`, `infra/template.yaml`, packaging và measurement scripts. API/unit tests dùng temporary SQLite và PDF synthetic; DynamoDB chỉ kiểm tra command builder offline. Đây không phải SAM validation, IAM simulation hoặc Lambda rehearsal.

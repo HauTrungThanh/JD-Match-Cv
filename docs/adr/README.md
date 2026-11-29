@@ -20,5 +20,6 @@ Không sửa lịch sử quyết định để che migration. Quyết định th
 | [0014-local-quality-and-cloud-readiness.md](0014-local-quality-and-cloud-readiness.md) | Accepted (local) | Lint/types/security/CI non-deploy; cloud proposal và rollout gate |
 | [0015-bounded-docx-ingestion.md](0015-bounded-docx-ingestion.md) | Accepted (local) | Bounded ZIP/XML, CV/JD DOCX, private files và manual-only DOCX submission |
 | [0016-private-application-communication.md](0016-private-application-communication.md) | Accepted (local) | Atomic in-app status inbox/settings; scoped bounded message chunks, dedupe và receipts |
+| [0017-bounded-local-job-cursors.md](0017-bounded-local-job-cursors.md) | Accepted (local), cloud Proposed | Ordered SQLite keyset cursor/facets, bounded evaluation, UI paging và AWS index gate |
 
 ADR mới gồm: bối cảnh, lựa chọn, phương án khác, tác động dữ liệu/API/security/cost, migration/rollback và bằng chứng nghiệm thu.

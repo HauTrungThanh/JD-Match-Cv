@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-30 — Phase9 / phase-9-cursor-job-search
+
+- Base Phase8 `049bc47`, push/ref verified. Chỉ local; AWS/main giữ nguyên.
+- Local SQLite job_sort metadata ghi cùng entity SQL/CAS transaction, atomic legacy derivation/rebuild batch100 và indexed tuple seek; ngày ISO/id desc, không OFFSET.
+- Cursor query/filter bound50 evaluated/51read, take1..10;200facet options/index, truncation flag và primary public detail API; legacy array tương thích/cloud mode gate.
+- Frontend jobs dùng cursor/debounce/abort, tối đa3windows mỗi cycle;10desktop/5mobile, giữ2cột/5hàng, previous/next và không bịa total. Detail không tải cả catalogue; company routes/CompanyProvider còn legacy.
+- Ba search tests, synthetic payload benchmark500/10k và browser paging/filter/detail/responsive; initial UDF/index SCAN+reopen fail giữ log, đã sửa plain metadata index và xác nhận EXPLAIN SEARCH. Final evidence tại Phase9 report.
+- Không dependency/GSI/template/IAM/deploy mới. Cloud rollout cursor cần migration/projection/facet design/cost/approval; ADR0017.
+
 ## 2026-11-29 — Phase8 / phase-8-application-communication
 
 - Base Phase7 `4429c42`, push/ref verified; main/cloud giữ nguyên.

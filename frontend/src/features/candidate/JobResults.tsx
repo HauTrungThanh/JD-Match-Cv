@@ -6,7 +6,7 @@ import { useCurrentDate } from '../../shared/useCurrentDate'
 import '../../styles/pagination.css'
 
 // Match the job-card grid: two columns on desktop, one on narrow screens.
-function useJobsPerPage() {
+export function useJobsPerPage() {
   const [singleColumn, setSingleColumn] = useState(() => window.matchMedia('(max-width: 730px)').matches)
   useEffect(() => {
     const media = window.matchMedia('(max-width: 730px)')

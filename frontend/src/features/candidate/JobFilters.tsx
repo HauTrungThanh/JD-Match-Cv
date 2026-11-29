@@ -19,8 +19,10 @@ export function jobFilterQuery(filters: JobFilterValues) {
   return query ? '?' + query : ''
 }
 
-export function JobFilters({ jobs, value, onChange, onClear }: {
-  jobs: PublicJob[]
+export type JobFacetOptions = { position: string[]; location: string[]; experience: string[] }
+export function JobFilters({ jobs = [], options, value, onChange, onClear }: {
+  jobs?: PublicJob[]
+  options?: JobFacetOptions
   value: JobFilterValues
   onChange: (filters: JobFilterValues) => void
   onClear: () => void
@@ -28,9 +30,9 @@ export function JobFilters({ jobs, value, onChange, onClear }: {
   const id = useId()
   const unique = (values: string[]) => [...new Set(values)].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }))
   const fields: { key: keyof JobFilterValues; label: string; all: string; options: string[] }[] = [
-    { key: 'position', label: 'Vị trí tuyển dụng', all: 'Tất cả vị trí', options: unique(jobs.map((job) => job.title)) },
-    { key: 'location', label: 'Địa điểm', all: 'Tất cả địa điểm', options: unique(jobs.map((job) => job.location)) },
-    { key: 'experience', label: 'Kinh nghiệm yêu cầu', all: 'Tất cả kinh nghiệm', options: unique(jobs.map((job) => job.experience?.trim() || 'Chưa công bố')).sort((a, b) => Number(b === 'Không yêu cầu kinh nghiệm') - Number(a === 'Không yêu cầu kinh nghiệm')) },
+    { key: 'position', label: 'Vị trí tuyển dụng', all: 'Tất cả vị trí', options: unique(options?.position ?? jobs.map((job) => job.title)) },
+    { key: 'location', label: 'Địa điểm', all: 'Tất cả địa điểm', options: unique(options?.location ?? jobs.map((job) => job.location)) },
+    { key: 'experience', label: 'Kinh nghiệm yêu cầu', all: 'Tất cả kinh nghiệm', options: unique(options?.experience ?? jobs.map((job) => job.experience?.trim() || 'Chưa công bố')).sort((a, b) => Number(b === 'Không yêu cầu kinh nghiệm') - Number(a === 'Không yêu cầu kinh nghiệm')) },
   ]
   return <section className="job-filter-bar" aria-label="Bộ lọc việc làm">
     <div className="job-filter-caption"><SlidersHorizontal size={17} aria-hidden="true" /><strong>Lọc việc làm</strong></div>

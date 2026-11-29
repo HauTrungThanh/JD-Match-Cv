@@ -2,6 +2,8 @@ import { mkdir, open, readFile, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { validateTransaction } from './transactions.mjs'
+import { localJobSearch } from './local-jobs.mjs'
+import { jobSortTime } from '../jobs/search.mjs'
 
 export async function openLocalStore(directory) {
   const uploads = join(directory, 'uploads')
@@ -20,14 +22,15 @@ export async function openLocalStore(directory) {
     CREATE INDEX IF NOT EXISTS records_secondary ON records(secondary);
     CREATE TABLE IF NOT EXISTS rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL);
   `)
+  const jobSearch = localJobSearch(db)
   const get = db.prepare('SELECT value FROM records WHERE key = ? AND (expires IS NULL OR expires > unixepoch())')
   const list = {
     scope: db.prepare('SELECT value FROM records WHERE scope = ?'),
     secondary: db.prepare('SELECT value FROM records WHERE secondary = ?'),
   }
-  const create = db.prepare('INSERT OR IGNORE INTO records (key, scope, secondary, value, expires) VALUES (?, ?, ?, ?, ?)')
-  const update = db.prepare('UPDATE records SET value = ? WHERE key = ?')
-  const compareAndUpdate = db.prepare('UPDATE records SET value = ? WHERE key = ? AND value = ?')
+  const create = db.prepare('INSERT OR IGNORE INTO records (key, scope, secondary, value, expires, job_sort) VALUES (?, ?, ?, ?, ?, ?)')
+  const update = db.prepare('UPDATE records SET value = ?, job_sort = ? WHERE key = ?')
+  const compareAndUpdate = db.prepare('UPDATE records SET value = ?, job_sort = ? WHERE key = ? AND value = ?')
   const remove = db.prepare('DELETE FROM records WHERE key = ?')
   const compareAndRemove = db.prepare('DELETE FROM records WHERE key = ? AND value = ?')
   const purge = db.prepare('DELETE FROM rate_limits WHERE expires <= unixepoch()')
@@ -38,14 +41,15 @@ export async function openLocalStore(directory) {
   `)
 
   return {
+    ...jobSearch,
     async transact(operations) {
       validateTransaction(operations)
       db.exec('BEGIN IMMEDIATE')
       try {
         for (const op of operations) {
           let changed
-          if (op.type === 'create') changed = create.run(op.key, op.indexes?.scope ?? null, op.indexes?.secondary ?? null, JSON.stringify(op.value), null).changes === 1
-          else if (op.type === 'update') changed = compareAndUpdate.run(JSON.stringify(op.value), op.key, JSON.stringify(op.expected)).changes === 1
+          if (op.type === 'create') changed = create.run(op.key, op.indexes?.scope ?? null, op.indexes?.secondary ?? null, JSON.stringify(op.value), null, jobSortTime(op.value?.publishedAt)).changes === 1
+          else if (op.type === 'update') changed = compareAndUpdate.run(JSON.stringify(op.value), jobSortTime(op.value?.publishedAt), op.key, JSON.stringify(op.expected)).changes === 1
           else if (op.type === 'remove') changed = compareAndRemove.run(op.key, JSON.stringify(op.expected)).changes === 1
           else changed = get.get(op.key)?.value === JSON.stringify(op.expected)
           if (!changed) { db.exec('ROLLBACK'); return false }
@@ -68,13 +72,13 @@ export async function openLocalStore(directory) {
     },
     async create(key, value, { scope = null, secondary = null, expires = null } = {}) {
       if (expires !== null) purgeRecords.run()
-      return create.run(key, scope, secondary, JSON.stringify(value), expires).changes === 1
+      return create.run(key, scope, secondary, JSON.stringify(value), expires, jobSortTime(value?.publishedAt)).changes === 1
     },
     async createAndUpdate(key, value, { scope, secondary }, change) {
       db.exec('BEGIN IMMEDIATE')
       try {
-        const updated = compareAndUpdate.run(JSON.stringify(change.value), change.key, JSON.stringify(change.expected))
-        const inserted = updated.changes === 1 && create.run(key, scope, secondary, JSON.stringify(value), null).changes === 1
+        const updated = compareAndUpdate.run(JSON.stringify(change.value), jobSortTime(change.value?.publishedAt), change.key, JSON.stringify(change.expected))
+        const inserted = updated.changes === 1 && create.run(key, scope, secondary, JSON.stringify(value), null, jobSortTime(value?.publishedAt)).changes === 1
         db.exec(inserted ? 'COMMIT' : 'ROLLBACK')
         return inserted
       } catch (error) {
@@ -83,8 +87,8 @@ export async function openLocalStore(directory) {
       }
     },
     async update(key, value, expected) {
-      if (expected !== undefined) return compareAndUpdate.run(JSON.stringify(value), key, JSON.stringify(expected)).changes === 1
-      return update.run(JSON.stringify(value), key).changes === 1
+      if (expected !== undefined) return compareAndUpdate.run(JSON.stringify(value), jobSortTime(value?.publishedAt), key, JSON.stringify(expected)).changes === 1
+      return update.run(JSON.stringify(value), jobSortTime(value?.publishedAt), key).changes === 1
     },
     async remove(key) { remove.run(key) },
     async bump(key, expires) {

@@ -1,0 +1,45 @@
+TAP version 13
+# (node:15232) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: indexed cursor uses bounded keyset ordering, ties, filters and sparse pages without duplicate/lost public jobs
+not ok 1 - indexed cursor uses bounded keyset ordering, ties, filters and sparse pages without duplicate/lost public jobs
+  ---
+  duration_ms: 168.522
+  type: 'test'
+  location: 'C:\\Users\\ADMIN\\Documents\\ChatGPT\\Jd match cv\\JD-Match-Cv\\backend\\tests\\job-search.test.mjs:10:1'
+  failureType: 'testCodeFailure'
+  error: 'tuple query must seek index'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '[{"id":7,"parent":0,"notused":214,"detail":"SCAN records USING INDEX records_jobs_seek"}]'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/Users/ADMIN/Documents/ChatGPT/Jd%20match%20cv/JD-Match-Cv/backend/tests/job-search.test.mjs:21:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: public API keeps legacy array and primary detail, projects privacy and gates cloud cursor without fake unbounded adapter
+not ok 2 - public API keeps legacy array and primary detail, projects privacy and gates cloud cursor without fake unbounded adapter
+  ---
+  duration_ms: 25.0027
+  type: 'test'
+  location: 'C:\\Users\\ADMIN\\Documents\\ChatGPT\\Jd match cv\\JD-Match-Cv\\backend\\tests\\job-search.test.mjs:57:1'
+  failureType: 'testCodeFailure'
+  error: 'database is not open'
+  code: 'ERR_INVALID_STATE'
+  stack: |-
+    Object.close (file:///C:/Users/ADMIN/Documents/ChatGPT/Jd%20match%20cv/JD-Match-Cv/backend/storage/local-store.mjs:106:18)
+    TestContext.<anonymous> (file:///C:/Users/ADMIN/Documents/ChatGPT/Jd%20match%20cv/JD-Match-Cv/backend/tests/job-search.test.mjs:84:21)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 324.8092

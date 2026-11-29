@@ -8,7 +8,7 @@ import { CompanyDirectory } from './features/candidate/CompanyDirectory'
 import { CompanyDetail } from './features/candidate/CompanyDetail'
 import { HomePage } from './features/home/HomePage'
 import { ProfilePage } from './features/profile/ProfilePage'
-import { api } from './shared/api'
+import { api, ApiError } from './shared/api'
 import { companyHref, decodeRouteSegment, errorText, jobHref } from './shared/model'
 import type { Account, Application, PublicJob } from './shared/model'
 import { TopBar } from './shared/TopBar'
@@ -30,6 +30,7 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [catalogLoaded, setCatalogLoaded] = useState(false)
   const [catalogLoading, setCatalogLoading] = useState(false)
+  const [detailLoadedId, setDetailLoadedId] = useState('')
   const [error, setError] = useState('')
   const [actionError, setActionError] = useState('')
   const [route, setRoute] = useState(readRoute)
@@ -43,13 +44,15 @@ function App() {
   const showJobDetail = Boolean(jobRoute || detailId)
   const showJobList = page === 'viec-lam' || page === 'ung-vien'
   const showApplications = page === 'ung-vien/don-da-nop' && account?.role === 'candidate'
-  const needsCatalog = showJobList || showJobDetail || showApplications || page === 'cong-ty' || Boolean(companyRoute)
+  const needsCatalog = page === 'cong-ty' || Boolean(companyRoute)
   const protectedPage = page === 'hr' || page === 'quan-tri' || page === 'ung-vien/don-da-nop' || page === 'ho-so-ca-nhan'
   const showAuth = page === 'dang-nhap' || page === 'dang-ky' || (!account && protectedPage)
   const sourceCompany = parameters.get('company')
   const detailBackLink = parameters.get('from') === 'applications' && account?.role === 'candidate'
     ? { href: '#ung-vien/don-da-nop', label: 'Về đơn đã nộp' }
     : sourceCompany ? { href: companyHref(sourceCompany), label: 'Về công ty ' + sourceCompany } : undefined
+  const hasDetailSnapshot = detailBackLink?.href === '#ung-vien/don-da-nop' && applications.some((entry) => entry.jobId === detailId && entry.jobSnapshot)
+  const needsDetail = showJobDetail && !hasDetailSnapshot
 
   useEffect(() => {
     function syncRoute() { setRoute(readRoute()) }
@@ -90,6 +93,20 @@ function App() {
     return () => abort.abort()
   }, [account])
 
+  useEffect(() => {
+    if (!needsDetail) return
+    const controller = new AbortController()
+    setDetailLoadedId('')
+    api.job(detailId, controller.signal).then((job) => {
+      if (!controller.signal.aborted) setJobs((current) => [job, ...current.filter((entry) => entry.id !== job.id)])
+    }).catch((failure) => {
+      if (controller.signal.aborted) return
+      if (failure instanceof ApiError && failure.status === 404) setJobs((current) => current.filter((entry) => entry.id !== detailId))
+      else setError(errorText(failure))
+    }).finally(() => { if (!controller.signal.aborted) setDetailLoadedId(detailId) })
+    return () => controller.abort()
+  }, [needsDetail, detailId])
+
   function navigate(next: string) {
     if (next !== readRoute()) window.location.hash = next
     setRoute(next)
@@ -108,7 +125,7 @@ function App() {
     }
   }
 
-  if ((loading || (needsCatalog && (!catalogLoaded || catalogLoading)) || error) && page !== 'trang-chu') {
+  if ((loading || (needsCatalog && (!catalogLoaded || catalogLoading)) || needsDetail && detailLoadedId !== detailId || error) && page !== 'trang-chu') {
     return <><TopBar /><main className="public-content empty-state">
       {error ? <><p role="alert">{error}</p><button className="outline-button" onClick={() => window.location.reload()}>Tải lại trang</button></> :
         <p role="status">Đang mở JD Match CV…</p>}
