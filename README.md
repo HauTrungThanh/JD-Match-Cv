@@ -2,13 +2,21 @@
 
 Ứng dụng tuyển dụng cho khách xem việc làm, ứng viên nộp CV và HR đăng tin, duyệt hồ sơ theo tiêu chí nội bộ.
 
+## Intermediate V2 — phạm vi bàn giao
+
+`main@46b4cdc` giữ nguyên làm Basic backup. Nhánh `intermediate/phase-0-reconciliation` kế thừa code mới nhất để audit và ổn định; chưa merge main hoặc deploy bản refactor. V2 ưu tiên tuyển dụng hoàn chỉnh và rule-based matching không training; NLP/semantic/ML nâng cao nằm trong Future Development.
+
+Đọc [yêu cầu V2 gồm frontend](docs/INTERMEDIATE_SPEC_V2.md), [phạm vi P0/P1/P2](docs/PROJECT_SCOPE.md), [roadmap Phase0–7](docs/ROADMAP.md), [audit Basic/Current/targets](docs/SYSTEM_AUDIT.md) và [evidence Worklog](docs/worklog/EVIDENCE_INDEX.md). Kết quả audit local:75tests, lint/types/build đạt; kiểm tra persistence bằng4process và browser desktop/tablet/mobile samples. Đây chưa là nghiệm thu toàn bộ Intermediate/AWS/model.
+
+Database: SQLite cho dev/test local, DynamoDB là database nghiệp vụ cloud theo adapter/template, S3 lưu file private. Không có MongoDB integration; local/cloud không tự đồng bộ. Matching hiện là keyword/rubric cũ; engine4components/report/results/ranking V2 còn proposal, không gọi đã huấn luyện AI hoặc công bố Accuracy.
+
 ## Đặc tả và tiến độ phát triển
 
 Đọc [điểm bắt đầu tài liệu](docs/README.md), [Master Prompt và giới hạn local-only](docs/PROJECT_SPEC.md), [roadmap](docs/REFACTORING_PLAN.md), [tiến độ có bằng chứng](docs/PROGRESS.md) và [ADR](docs/adr/README.md) trước khi thay đổi. `AGENTS.md` ghi quy trình tiếp tục giữa các phiên. Spec là mục tiêu dài hạn; tính năng planned chưa được coi đã triển khai.
 
 **Giới hạn hiện tại: chỉ chỉnh và kiểm thử local.** Mọi deploy, seed/backfill hoặc thay đổi AWS tiếp theo cần trình kết quả kiểm thử, chi phí có thể phát sinh và được người dùng duyệt lại. Hướng dẫn AWS dưới đây là tài liệu lịch sử, không phải quyền thực thi.
 
-Local đã có thư viện CV PDF/DOCX, bản nháp JD xác nhận trước đăng, worker xử lý tài liệu, lịch sử ATS, operator riêng, thông báo/trao đổi theo đơn và cursor jobs có bound. Xem [Phase9](docs/PHASE_9_REPORT.md) và tiến độ để biết phạm vi kiểm chứng. OCR/CDN/cloud rollout còn task riêng; cursor AWS chờ index gate; fit score/ranking mới deferred ADR0010.
+Local đã có thư viện CV PDF/DOCX, bản nháp JD xác nhận trước đăng, worker xử lý tài liệu, lịch sử ATS, operator riêng, thông báo/trao đổi theo đơn và cursor jobs có bound. Xem [Phase9 lịch sử](docs/PHASE_9_REPORT.md) và tiến độ để biết phạm vi kiểm chứng. OCR là future; CDN/cloud rollout và cursor AWS còn gate riêng. Phạm vi rule-based matching V2 được cập nhật theo ADR0019; chưa triển khai engine mới.
 
 ## Cấu trúc dự án
 
@@ -57,7 +65,7 @@ HR sửa hồ sơ doanh nghiệp tại **Quản lý tuyển dụng → Thông ti
 
 HR đổi logo tại **Quản lý tuyển dụng → Logo công ty**: chọn công ty mình quản lý, chọn ảnh PNG/JPG/WebP tối đa 5 MB, xem trước rồi lưu. Ảnh được giữ nguyên tỉ lệ và căn giữa trong PNG vuông 512 × 512 px. Máy chủ kiểm tra ảnh và quyền sở hữu trước khi lưu; logo dùng chung cho trang công ty và các tin của công ty đó. Công ty chưa có ảnh dùng chữ viết tắt với màu riêng. Dữ liệu logo cục bộ nằm trong `uploads/logos/` của thư mục dữ liệu đang chạy.
 
-Avatar tròn cạnh tên tài khoản mở **Hồ sơ cá nhân**. HR cập nhật tên, số điện thoại và chức danh; ứng viên có thư viện nhiều CV riêng tư, đổi tên/đặt mặc định/thêm phiên bản và xem PDF. PDF tối đa3MB/40trang, parser trả dữ liệu có bằng chứng và cảnh báo; chưa OCR/DOCX. Khi nộp đơn có thể chọn CV đã lưu; đơn giữ đúng bản đã chọn. Xóa CV khỏi thư viện không xóa các phiên bản/đơn đã lưu. Gợi ý mặc định tắt, dùng CV mặc định và JD công khai; chưa phải kết quả xét tuyển hay hybrid model.
+Avatar tròn cạnh tên tài khoản mở **Hồ sơ cá nhân**. HR cập nhật tên, số điện thoại và chức danh; ứng viên có thư viện nhiều CV riêng tư, đổi tên/đặt mặc định/thêm phiên bản và xem PDF hoặc tải DOCX. CV tối đa 3 MB; PDF tối đa 40 trang, DOCX text-only có giới hạn ZIP/XML, chưa OCR. Parser trả dữ liệu có bằng chứng và cảnh báo; đơn DOCX do HR xem thủ công. Khi nộp đơn có thể chọn CV đã lưu; đơn giữ đúng bản đã chọn. Xóa CV khỏi thư viện không xóa các phiên bản/đơn đã lưu. Gợi ý mặc định tắt, dùng CV mặc định và JD công khai; chưa phải kết quả xét tuyển hay hybrid model.
 
 **Quản lý tuyển dụng → Đăng tin** có nhập JD text/PDF thành bản nháp riêng tư, lưu/chỉnh sửa và mở lại. HR kiểm tra biểu mẫu, nhập tiêu chí riêng rồi tích xác nhận trước khi đăng. Backend kiểm tra quyền công ty/revision, chặn publish chưa xác nhận; không thay ngày đăng khi chỉnh rubric. API nhập tay cũng cần `confirmed:true`. Xem [contracts](docs/API_DOCUMENTATION.md) và [báo cáo Phase2](docs/PHASE_2_REPORT.md).
 

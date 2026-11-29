@@ -1,6 +1,8 @@
 # Tài liệu kỹ thuật — điểm bắt đầu
 
-Cập nhật: 30/11/2026, Asia/Ho_Chi_Minh. Baseline code trước refactor: `46b4cdc364d4c6ca5a45c35833592233874ee34b`. Phase0–3/5/6/7/8 đã push; Phase9 thêm cursor jobs local. Matching fit score/ranking deferred theo [ADR0010](adr/0010-no-automated-fit-ranking.md). Xem [tiến độ](PROGRESS.md), [báo cáo Phase9](PHASE_9_REPORT.md), [cloud proposal](CLOUD_READINESS.md). Không xác minh lại trạng thái AWS live.
+**Phạm vi hiện hành: Intermediate V2**, [spec đầy đủ](INTERMEDIATE_SPEC_V2.md) và [PROJECT_SCOPE](PROJECT_SCOPE.md); [ROADMAP0–7](ROADMAP.md) thay đánh số task/phase lịch sử, [SYSTEM_AUDIT](SYSTEM_AUDIT.md) ghi checkpoint/Git/persistence/UI và kết quả75tests. Main giữ Basic backup. Master/Future giữ PROJECT_SPEC. Rule-based matching V2 là target chưa implement, scope ADR0010 được cập nhật qua ADR0019. Không deploy hoặc remote mutation khi chưa qua cổng V2.
+
+Cập nhật: 30/11/2026, Asia/Ho_Chi_Minh. Basic/main trước refactor: `46b4cdc364d4c6ca5a45c35833592233874ee34b`. Các nhánh phase0–3/5–9 lịch sử đã push; code Intermediate kế thừa Phase9. Rule matching V2 là target chưa triển khai theo [ADR0019](adr/0019-intermediate-v2-reconciliation.md). Xem [tiến độ](PROGRESS.md), [báo cáo Phase9 lịch sử](PHASE_9_REPORT.md), [cloud proposal](CLOUD_READINESS.md). Không xác minh lại trạng thái AWS live.
 
 ## Single Source of Truth
 
@@ -8,9 +10,13 @@ Một nguồn chủ cho mỗi loại thông tin; tài liệu khác liên kết t
 
 | Nội dung | Nguồn chủ |
 |---|---|
+| Yêu cầu bàn giao Intermediate và frontend22 | [INTERMEDIATE_SPEC_V2.md](INTERMEDIATE_SPEC_V2.md), [PROJECT_SCOPE.md](PROJECT_SCOPE.md) |
+| Roadmap Intermediate0–7 / audit | [ROADMAP.md](ROADMAP.md), [SYSTEM_AUDIT.md](SYSTEM_AUDIT.md) |
+| Frontend architecture/design/audit/skills | [FRONTEND_ARCHITECTURE.md](FRONTEND_ARCHITECTURE.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [FRONTEND_AUDIT.md](FRONTEND_AUDIT.md) |
+| Worklog topics và nguồn bằng chứng | [worklog/EVIDENCE_INDEX.md](worklog/EVIDENCE_INDEX.md), [worklog/LEARNING_RESOURCES.md](worklog/LEARNING_RESOURCES.md) |
 | Yêu cầu dài hạn và giới hạn local-only | [PROJECT_SPEC.md](PROJECT_SPEC.md), phụ lục 27 |
 | Trạng thái task và bằng chứng | [PROGRESS.md](PROGRESS.md) |
-| Phạm vi, thứ tự, acceptance criteria | [REFACTORING_PLAN.md](REFACTORING_PLAN.md) |
+| Phạm vi, thứ tự, acceptance criteria | [ROADMAP.md](ROADMAP.md); [REFACTORING_PLAN.md](REFACTORING_PLAN.md) là lịch sử trước V2 |
 | Quyết định và đánh đổi | [adr/README.md](adr/README.md) |
 | Hiện trạng, mục đích, giới hạn | [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) |
 | Kiến trúc và sơ đồ | [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md) |
@@ -24,6 +30,7 @@ Một nguồn chủ cho mỗi loại thông tin; tài liệu khác liên kết t
 | Thuật toán, phiên bản, privacy | [MATCHING_ALGORITHM.md](MATCHING_ALGORITHM.md) |
 | Dataset và phương pháp đánh giá | [MODEL_EVALUATION.md](MODEL_EVALUATION.md) |
 | AWS trong IaC, đề xuất cloud | [AWS_ARCHITECTURE.md](AWS_ARCHITECTURE.md) |
+| Danh sách AWS services, gaps và phạm vi rút gọn | [AWS_SERVICE_INVENTORY.md](AWS_SERVICE_INVENTORY.md) |
 | Trust boundaries và threat model | [SECURITY_DESIGN.md](SECURITY_DESIGN.md) |
 | Chạy kiểm thử, giới hạn bằng chứng | [TESTING_STRATEGY.md](TESTING_STRATEGY.md) |
 | Local setup và cổng phê duyệt cloud | [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) |

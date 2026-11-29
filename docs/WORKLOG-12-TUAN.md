@@ -1,5 +1,7 @@
 # Nhật ký kế hoạch 12 tuần JD Match CV
 
+**Lịch sử kế hoạch trước V2, không phải nhật ký đã hoàn thành.** Khung chủ đề/ngày và phân loại bằng chứng hiện hành tại [worklog/EVIDENCE_INDEX.md](worklog/EVIDENCE_INDEX.md); không gán capstone vào tuần đầu khi chưa có hoạt động/evidence. Không dùng PDF/LaTeX cũ như worklog cuối đã xác minh.
+
 Kế hoạch gồm 5 ngày làm việc mỗi tuần, từ thứ Hai đến thứ Sáu. Điền ngày bắt đầu, ngày hoàn thành cùng kết quả và minh chứng thực tế khi thực hiện. [Mẫu Worklog AWS FCJ](https://workshop-sample.awsfcaj.com/1-worklog/1.1-week1/)
 
 JD Match CV dùng React, TypeScript và Vite cho giao diện, Node.js cho backend. Web có ba luồng chính gồm khách xem việc làm, ứng viên nộp PDF và HR đăng tin, đối chiếu CV với tiêu chí rồi duyệt hồ sơ. Bản cục bộ dùng SQLite và lưu tệp trên máy. [README dự án](../README.md)

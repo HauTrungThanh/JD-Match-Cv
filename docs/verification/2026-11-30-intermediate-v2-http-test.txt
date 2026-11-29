@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: JSON request preserves credentials/body, valid null, HTTP errors and rejects invalid successful JSON
+ok 1 - JSON request preserves credentials/body, valid null, HTTP errors and rejects invalid successful JSON
+  ---
+  duration_ms: 22.4149
+  type: 'test'
+  ...
+# Subtest: request timeout aborts fetch and never retries a possibly committed write
+ok 2 - request timeout aborts fetch and never retries a possibly committed write
+  ---
+  duration_ms: 15.4563
+  type: 'test'
+  ...
+# Subtest: timeout also covers stalled JSON body after headers arrive
+ok 3 - timeout also covers stalled JSON body after headers arrive
+  ---
+  duration_ms: 13.515
+  type: 'test'
+  ...
+# Subtest: navigation cancellation propagates original reason and removes forwarding listener
+ok 4 - navigation cancellation propagates original reason and removes forwarding listener
+  ---
+  duration_ms: 0.6321
+  type: 'test'
+  ...
+# Subtest: transport failures have an actionable message and successful request cleans up its timer
+ok 5 - transport failures have an actionable message and successful request cleans up its timer
+  ---
+  duration_ms: 26.8133
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 165.03

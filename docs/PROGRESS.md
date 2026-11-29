@@ -1,6 +1,26 @@
 # Tiến độ — nguồn chủ
 
-Cập nhật 30/11/2026, Asia/Ho_Chi_Minh. Phát triển/kiểm thử local, push từng phase sau nghiệm thu theo ADR0005. Chưa gọi AWS account hoặc deploy. Nhánh đang làm: `phase-9-cursor-job-search`, base `phase-8-application-communication@049bc47c77478fe733e5329ac1a6ddd470783243`.
+## Intermediate V2 — hiện tại30/11/2026
+
+Nhánh `intermediate/phase-0-reconciliation`, base `287ba942372ceab6e855f1e2e4f2c73fc5936687`. Người dùng xác nhận main là Basic backup; local và read-only remote main cùng`46b4cdc`. Không merge main. [PROJECT_SCOPE](PROJECT_SCOPE.md), [ROADMAP0–7](ROADMAP.md), [SYSTEM_AUDIT](SYSTEM_AUDIT.md), [ADR0019](adr/0019-intermediate-v2-reconciliation.md) là context hiện hành. Các mốc/nhãn deferred/phase numbers cũ phía dưới giữ lịch sử, không thay phạm vi V2.
+
+| Task V2 | Trạng thái | Bằng chứng / giới hạn |
+|---|---|---|
+| A00 Git/backup/checkpoint | VERIFIED local + remote main read | Main SHA xác minh; Git bundle11.465.393bytes và9doc hashes khớp; không reset/merge/xóa |
+| A01 audit/reconciliation/database/frontend/AWS | VERIFIED local audit | Matrix và proposals;4process persistence; frontend skill/CSS nguồn thật; AWS chỉ code/record29/11, live NOT VERIFIED |
+| A02 stability fixes | VERIFIED local | JSON timeout35s/body/abort/no write retry/malformed JSON;5HTTP tests; header HR mobile hết cắt nút, bounds4viewport; full75tests/lint/types/build sau CSS đạt; raw file download ngoài scope |
+| A03 evidence/worklog framework | VERIFIED artifacts | Browser8observations và4viewport HR sau sửa/console0/ảnh trước-sau;12topic/calendar/evidence labels; không bịa tuần1–9 hoặc hoàn thành tuần tương lai |
+| S10/S11 scope/database direction | DOCUMENTED | Basic/Intermediate/Master/P0/P1/P2; giữ SQLite local/DynamoDB cloud, chưa migration dữ liệu |
+| S12/D20/M40/R50 new contracts/engine/ATS | PROPOSED / TODO | V2 rule matching target; typedfields/results/admin/withdrawal/7status chưa triển khai hoặc phê duyệt migration |
+| W60–62 cloud | AWAITING NEW APPROVAL | Không AWS calls/deploy/IAM/index/backfill/load test trong audit; phải cost/test/approval |
+
+Phase0 hoàn thành phạm vi local; checkpoint Git tại nhánh `intermediate/phase-0-reconciliation`, đối chiếu commit mới nhất của nhánh khi review. Chưa push; remote mutation chờ xác nhận theo mục13/21 V2. Phase1–7 chưa được coi hoàn tất. Log và screenshots ở báo cáo audit; các module advanced đang hoạt động được giữ.
+
+## Lịch sử điều chỉnh phạm vi trước V2 — 30/11/2026
+
+Người dùng đưa NLP/matching nâng cao vào mục dự kiến vì hạn thời gian, rút AWS về tác vụ liên quan trực tiếp. [ADR0018](adr/0018-delivery-scope-and-aws-service-inventory.md), [danh sách services/gaps](AWS_SERVICE_INVENTORY.md). Roadmap tổng thể vẫn Phase0–7; số phase/nhánh lớn hơn trong các báo cáo bên dưới là lịch sử chia task kỹ thuật, không phải mở rộng yêu cầu. Giữ nguyên evidence và nhánh Git đã push. Nhánh checkout hiện tại `phase-10-static-delivery-readiness` chỉ kế thừa Phase9 cộng tài liệu phạm vi; P62 chưa hoàn thành. Không có kiểm chứng live hoặc thay đổi AWS mới.
+
+Cập nhật 30/11/2026, Asia/Ho_Chi_Minh. Phát triển/kiểm thử local, push từng phase sau nghiệm thu theo ADR0005. Chưa gọi AWS account hoặc deploy trong đợt refactor. Nhánh checkout: `phase-10-static-delivery-readiness`, kế thừa `phase-9-cursor-job-search@287ba942372ceab6e855f1e2e4f2c73fc5936687`; chỉ thêm tài liệu phạm vi, không nghiệm thu phase mới.
 
 Phase7 đã push, remote ref xác minh `4429c42cc656bec83c74b48885aa8dd17cf23cc1`. Không merge main.
 Phase8 đã push, remote ref xác minh `049bc47c77478fe733e5329ac1a6ddd470783243`. Không merge main.

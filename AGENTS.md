@@ -2,6 +2,7 @@
 
 ## Đọc trước khi sửa
 
+0. Đọc `docs/INTERMEDIATE_SPEC_V2.md`, `docs/PROJECT_SCOPE.md`, `docs/ROADMAP.md`, `docs/SYSTEM_AUDIT.md` và ADR0019. V2 là phạm vi nghiệm thu hiện tại; PROJECT_SPEC giữ Master/Future. `main@46b4cdc` là Basic backup do người dùng xác nhận, không merge hoặc chỉnh main.
 1. Đọc `docs/README.md`, `docs/PROJECT_SPEC.md` (gồm phụ lục 27), `docs/PROGRESS.md`.
 2. Đọc `docs/REFACTORING_PLAN.md`, `docs/adr/README.md` và ADR liên quan, `docs/CHANGELOG.md`.
 3. Đọc tài liệu kiến trúc, data model, API và module liên quan; kiểm tra code thực tế cùng `git status --short`.
@@ -30,8 +31,10 @@ Node.js >=22.13. `npm.cmd run check` chạy lint, TypeScript, test và build; `n
 
 ## Git theo phase — người dùng duyệt ngày 29/11/2026
 
+V2 ngày30/11 bổ sung: các remote mutations (push/đổi remote/release), kiến trúc lớn, migration/xóa dữ liệu và AWS changes cần xác nhận theo mục13/21. Không tự dùng quy trình lịch sử để vượt cổng mới. Nhánh audit `intermediate/phase-0-reconciliation`; giữ lịch sử các nhánh cũ, không thêm phase tổng thể ngoài0–7. Báo cáo checkpoint/commit trước khi đề nghị duyệt push.
+
 - Mỗi phase một nhánh, tên mô tả như `phase-0-system-audit`, `phase-1-business-rules`; không thêm `codex` vào tên nhánh.
-- Hoàn thành toàn bộ task và acceptance criteria của phase, kiểm thử local, cập nhật progress/changelog rồi commit và push nhánh đó lên origin. Người dùng đã cho phép push theo quy trình này, không hỏi lại cho từng phase.
+- Hoàn thành toàn bộ task và acceptance criteria của phase, kiểm thử local, cập nhật progress/changelog rồi commit tại local. Quy trình cũ từng cho phép push từng phase; V2 hiện yêu cầu xác nhận remote mutation trước push.
 - Commit mô tả đúng thay đổi, ví dụ `docs(architecture): document system audit and phase roadmap`; không thêm tác giả/co-author giả.
 - Giữ thay đổi của phase tiếp theo khỏi commit phase hiện tại. Kiểm tra staged diff và các workflow deploy trước push; không commit secrets/CV thật.
 - Không tự merge vào main, không force push. Phase tiếp theo kế thừa phase đã hoàn thành và ghi base branch rõ trong PROGRESS; sau này có thể review/merge lần lượt.

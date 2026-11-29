@@ -1,6 +1,10 @@
 # Roadmap — task nhỏ, tích hợp rồi mới tiếp tục
 
+**Lịch sử trước Intermediate V2.** Roadmap hiện hành tại [ROADMAP.md](ROADMAP.md), phạm vi tại [PROJECT_SCOPE.md](PROJECT_SCOPE.md). Giữ mã/evidence cũ, không dùng các cột phase bên dưới thay số0–7 của V2. ADR0019 cập nhật phạm vi rule-based matching, chưa tự implement engine mới.
+
 Nguồn trạng thái thực tế: [PROGRESS.md](PROGRESS.md). Mỗi task chỉ VERIFIED sau AC có bằng chứng. Không coi toàn bộ phase hoàn thành khi mới có tài liệu thiết kế.
+
+Phạm vi bàn giao cập nhật30/11/2026: NLP/matching nâng cao chỉ dự kiến; AWS rút về tác vụ liên quan tại [ADR0018](adr/0018-delivery-scope-and-aws-service-inventory.md) và [service inventory](AWS_SERVICE_INVENTORY.md). Roadmap tổng thể giữ Phase0–7 theo mục22 PROJECT_SPEC. Cột phase/số nhánh bên dưới giữ làm ánh xạ lịch sử task kỹ thuật; không tạo thêm phase tổng thể. Các task matching deferred không được coi là hoàn tất.
 
 ## Dependency graph
 

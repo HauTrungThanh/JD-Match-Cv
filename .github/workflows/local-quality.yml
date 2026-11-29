@@ -2,7 +2,7 @@ name: Local quality checks
 
 on:
   push:
-    branches: ['phase-*']
+    branches: ['phase-*', 'intermediate/**']
   pull_request:
 
 permissions:

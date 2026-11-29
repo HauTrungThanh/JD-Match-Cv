@@ -6,7 +6,7 @@ Giao diện ứng dụng tuyển dụng tham chiếu [Taste Skill](https://githu
 
 - Dùng Bricolage Grotesque cho tiêu đề màn hình và Source Sans 3 cho biểu mẫu, bảng và nội dung. Số điểm dùng chữ số có độ rộng cố định.
 - Dùng một màu xanh cho hành động chính và lựa chọn hiện tại. Màu trạng thái đi cùng nhãn hoặc điểm để người dùng đọc được ý nghĩa của chúng.
-- Dùng token trong `src/tokens.css` cho nền, màu chữ, viền, trường nhập và vòng focus. Các màn hình dùng chung nút và bố cục điều hướng.
+- Dùng token trong `frontend/src/styles/tokens.css` cho nền, màu chữ, viền, trường nhập và vòng focus. Các màn hình dùng chung nút và bố cục điều hướng. Phân tích CSS tham chiếu và quy tắc V2 tại [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).
 - Phản hồi tương tác ngắn, có trạng thái focus rõ. Màn hình nhỏ dùng các nút đủ lớn và đưa bằng chứng được mở vào vùng nhìn. Tôn trọng lựa chọn giảm chuyển động.
 - Tin ứng viên trình bày mô tả và nhiệm vụ công khai. Giao diện HR hiển thị tiêu chí riêng và đoạn trích liên quan.
 

@@ -2,6 +2,8 @@
 
 Reviewed local `infra/template.yaml` at `46b4cdc` on 29/11/2026. Đây là nội dung IaC; stack hiện đang chạy và Billing chưa được kiểm tra ở phiên này.
 
+Phạm vi rút gọn30/11/2026, services đã ghi nhận triển khai cũ và gaps chưa hoàn tất: [AWS_SERVICE_INVENTORY.md](AWS_SERVICE_INVENTORY.md). NLP chỉ dự kiến; không coi danh sách lựa chọn cloud bên dưới là yêu cầu triển khai toàn bộ.
+
 ## As-Is trong template
 
 ```mermaid

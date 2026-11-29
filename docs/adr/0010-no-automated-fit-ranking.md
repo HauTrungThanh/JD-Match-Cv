@@ -1,7 +1,7 @@
 # ADR 0010 — Không triển khai điểm phù hợp hoặc xếp hạng ứng viên
 
 - Ngày: 29/11/2026.
-- Trạng thái: Accepted.
+- Trạng thái: Superseded về phạm vi trì hoãn toàn bộ rule-based matching bởi ADR0019 theo yêu cầu V2 ngày30/11/2026. Nội dung dưới giữ làm lịch sử; không dùng để phủ nhận P0 V2 hoặc gọi engineV2 đã triển khai.
 - Phạm vi: quyết định triển khai local; không thay Master Prompt gốc.
 
 ## Bối cảnh

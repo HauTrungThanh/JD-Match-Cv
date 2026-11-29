@@ -1,5 +1,7 @@
 # MASTER PROMPT — JD MATCH CV SYSTEM REFACTORING & DEVELOPMENT
 
+Phạm vi bàn giao hiện tại theo [INTERMEDIATE_SPEC_V2](INTERMEDIATE_SPEC_V2.md) và [PROJECT_SCOPE](PROJECT_SCOPE.md), ADR0019. Tài liệu Master này giữ nguyên vai trò định hướng dài hạn; phần NLP/semantic/model training không bắt buộc V2. Roadmap V2 hiện hành tại ROADMAP, nội dung gốc dưới đây giữ để truy vết.
+
 ## 1. Role & Context
 
 Hãy đóng vai trò đồng thời là:
@@ -1439,3 +1441,9 @@ Ghi nhận ngày 29/11/2026. Yêu cầu này áp dụng cho công việc tiếp 
 “từ từ, cậu hoàn thành xong 1 phase thì cậu push lên git, nhớ 1 phase là 1 nhánh, đồng thời đừng thêm codex vào tên nhánh, làm như người thật”
 
 Mỗi phase hoàn thành và kiểm thử mới commit/push nhánh riêng; tên nhánh mô tả phase, không có tiền tố codex. Phê duyệt push không thay quyền deploy AWS; không tự merge main. ADR 0005 ghi quy trình tích hợp.
+
+### Điều chỉnh phạm vi bàn giao — 30/11/2026
+
+Theo yêu cầu mới của người dùng: NLP/matching nâng cao chỉ đưa vào mục dự kiến do thời gian; bản hiện tại không được giới thiệu như NLP model đã hoàn thiện. Giữ chức năng parser/keyword rubric cũ và giới hạn ADR0010. Tập trung nền tảng tuyển dụng và tác vụ AWS liên quan trực tiếp, không triển khai mọi service được cân nhắc trong Master Prompt.
+
+Roadmap tổng thể giữ Phase0–7 tại mục22; task/nhánh kỹ thuật đã mang số8–10 không mở rộng số phase tổng thể. [ADR0018](adr/0018-delivery-scope-and-aws-service-inventory.md) ghi quyết định; [AWS_SERVICE_INVENTORY.md](AWS_SERVICE_INVENTORY.md) là nguồn chủ danh sách AWS services/gaps/phạm vi rút gọn. Cloud proposal vẫn cần kiểm thử, chi phí và phê duyệt mới; không tự deploy hoặc xóa tài nguyên.

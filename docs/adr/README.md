@@ -13,7 +13,7 @@ Không sửa lịch sử quyết định để che migration. Quyết định th
 | [0007-server-rubric-assessment.md](0007-server-rubric-assessment.md) | Accepted | Backend weighted evidence assessment, HR-only projection, unknown/null |
 | [0008-versioned-private-documents.md](0008-versioned-private-documents.md) | Accepted (local) | Additive schema, conditional transactions, immutable CV và private JD Draft |
 | [0009-taxonomy-and-local-processing.md](0009-taxonomy-and-local-processing.md) | Accepted (local) | Versioned aliases, durable tasks/outbox, leases/retry và isolated parser |
-| [0010-no-automated-fit-ranking.md](0010-no-automated-fit-ranking.md) | Accepted | Không triển khai applicant fit score/ranking; chỉ giữ review do HR quyết định |
+| [0010-no-automated-fit-ranking.md](0010-no-automated-fit-ranking.md) | Superseded về phạm vi bởi ADR0019 | V2 yêu cầu rule matching; engine mới chưa triển khai. Giữ privacy/evidence/unknown và quyết định do HR |
 | [0011-append-only-application-history.md](0011-append-only-application-history.md) | Accepted (local) | Status history inline, scoped HR projection, CAS append, safe legacy plan |
 | [0012-professional-profile-and-job-lifecycle.md](0012-professional-profile-and-job-lifecycle.md) | Accepted (local) | Private candidate fields, CAS job lifecycle, submission snapshot/transaction |
 | [0013-administrator-operations-audit.md](0013-administrator-operations-audit.md) | Accepted (local) | Separate operator role, bounded/redacted pages, explicit CV permission and audit gate |
@@ -21,5 +21,7 @@ Không sửa lịch sử quyết định để che migration. Quyết định th
 | [0015-bounded-docx-ingestion.md](0015-bounded-docx-ingestion.md) | Accepted (local) | Bounded ZIP/XML, CV/JD DOCX, private files và manual-only DOCX submission |
 | [0016-private-application-communication.md](0016-private-application-communication.md) | Accepted (local) | Atomic in-app status inbox/settings; scoped bounded message chunks, dedupe và receipts |
 | [0017-bounded-local-job-cursors.md](0017-bounded-local-job-cursors.md) | Accepted (local), cloud Proposed | Ordered SQLite keyset cursor/facets, bounded evaluation, UI paging và AWS index gate |
+| [0018-delivery-scope-and-aws-service-inventory.md](0018-delivery-scope-and-aws-service-inventory.md) | Accepted phạm vi, cloud Proposed | NLP dự kiến, AWS gọn, phân biệt cấu hình/ghi nhận cũ/live và roadmap tổng thể0–7 |
+| [0019-intermediate-v2-reconciliation.md](0019-intermediate-v2-reconciliation.md) | Accepted audit/scope, major changes Proposed | Main là Basic backup, V2 thay phạm vi deferred rule matching, DB decision, checkpoint và stability fixes; cloud/migration vẫn gate |
 
 ADR mới gồm: bối cảnh, lựa chọn, phương án khác, tác động dữ liệu/API/security/cost, migration/rollback và bằng chứng nghiệm thu.

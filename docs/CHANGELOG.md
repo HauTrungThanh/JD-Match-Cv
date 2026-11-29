@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-11-30 — Intermediate V2 / Phase0 audit và stability fixes
+
+- Checkpoint Git bundle/main+HEAD và9docs pending, main46b4cdc được người dùng xác nhận Basic backup và read-only remote SHA xác minh. Nhánh mới intermediate/phase-0-reconciliation kế thừa287ba94; không merge/main/cloud mutation.
+- Lưu đầy đủ hai V2 prompts; thêm PROJECT_SCOPE/ROADMAP/SYSTEM_AUDIT/ADR0019, frontend audit/design/architecture, evidence index/learning resources. V2 là phạm vi bàn giao; Master/NLP/semantic Future, rule-based matching V2 là target chưa implement; cập nhật trạng thái lịch sử ADR0010/0018.
+- JSON API client dùng shared/http-json với timeout35s bao gồm body, giữ AbortSignal, không tự retry write, invalidJSON/network messages. Thêm5tests; CI non-deploy filter intermediate/**; sửa DESIGN token path/README DOCX facts.
+- Sửa nhóm nút header HR bị cắt trên mobile bằng3dòng CSS; có ảnh trước/sau và DOM bounds ở320/390/768/1280. Root overflow check ban đầu bỏ sót clipping, ghi rõ giới hạn trong audit. Full75tests/lint/types/build chạy lại sau CSS đạt.
+- Script verify-local-persistence dùng4process synthetic, Basic source từmain và Current API. Ghi initial harness failures rồi fix workspace isolation/explicit seed; không đổi DB thực. Full baseline70/final75tests và lint/types/build đạt; browser samples/screenshots ngày thực hiện, không fullE2E/WCAG/cloud test.
+- Chưa đổi schema/ATS enum/weights algorithm/IAM/template; chưa tạo MatchingRunV2/admin moderation/withdrawal; Git remote mutation và AWS rollout theo gateV2.
+
+## 2026-11-30 — Phạm vi bàn giao và AWS service inventory (docs-only)
+
+- Ghi nhận yêu cầu NLP/matching nâng cao chỉ dự kiến; AWS tập trung tác vụ liên quan, roadmap tổng thể giữ Phase0–7. ADR0018 không thay runtime hoặc mở scoring đang deferred.
+- Thêm AWS_SERVICE_INVENTORY: Lambda/S3/DynamoDB/IAM/CloudWatch/SQS/Budgets/CloudFormation, phân biệt feature Streams/Function URL, template/cấu hình có điều kiện, biên bản29/11 và live chưa xác minh lại; liệt kê gaps cloud và đề xuất rút gọn.
+- Không đổi code/dependency/IAM/template, không deploy/gọi AWS/xóa tài nguyên; chưa commit/push đợt tài liệu này. Không chạy lại runtime tests cho thay đổi chỉ Markdown.
+
 ## 2026-11-30 — Phase9 / phase-9-cursor-job-search
 
 - Base Phase8 `049bc47`, push/ref verified. Chỉ local; AWS/main giữ nguyên.

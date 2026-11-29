@@ -1,5 +1,7 @@
 # Phase 0 — gap analysis và repository tham chiếu
 
+Audit tham chiếu lịch sử. Reconciliation Basic/Current/Intermediate/Master ngày30/11 tại [SYSTEM_AUDIT](SYSTEM_AUDIT.md); phạm vi và task mới tại PROJECT_SCOPE/ROADMAP. Không dùng missing flags cũ để phủ nhận những tính năng đã có trong báo cáo mới.
+
 ## Phạm vi kiểm chứng
 
 - App baseline: `46b4cdc364d4c6ca5a45c35833592233874ee34b`.

@@ -1,0 +1,112 @@
+{
+  "observedAt": "2026-11-29T17:55:18.322Z",
+  "fixture": "Synthetic QA catalogue at localhost:4183; not production or personal CV data",
+  "observations": [
+    {
+      "cards": 10,
+      "columns": "601.5px 601.5px",
+      "page": "jobs-desktop",
+      "scrollWidth": 1265,
+      "viewport": 1265,
+      "width": 1280
+    },
+    {
+      "cards": 10,
+      "columns": "601.5px 601.5px",
+      "experience": [
+        "Kinh nghiệm: Không yêu cầu",
+        "Kinh nghiệm: Không yêu cầu",
+        "Kinh nghiệm: Không yêu cầu",
+        "Kinh nghiệm: Không yêu cầu"
+      ],
+      "page": "jobs-desktop-loaded",
+      "scrollWidth": 1265,
+      "viewport": 1265,
+      "width": 1280
+    },
+    {
+      "dates": [
+        {
+          "iso": "2027-01-28T16:59:59.999Z",
+          "text": "28/01/2027"
+        },
+        {
+          "iso": null,
+          "text": "09:00"
+        },
+        {
+          "iso": null,
+          "text": "18:00"
+        },
+        {
+          "iso": "2026-11-29T16:57:29.402Z",
+          "text": "29/11/2026"
+        }
+      ],
+      "deadline": "Hạn nộp hồ sơ: 28/01/2027",
+      "page": "job-detail-mobile",
+      "scrollWidth": 375,
+      "viewport": 375,
+      "width": 390
+    },
+    {
+      "inputs": [
+        {
+          "label": "Email",
+          "type": "email"
+        },
+        {
+          "label": "Mật khẩu",
+          "type": "password"
+        },
+        {
+          "label": "Ghi nhớ đăng nhập",
+          "type": "checkbox"
+        }
+      ],
+      "page": "auth-mobile",
+      "scrollWidth": 390,
+      "viewport": 390,
+      "width": 390
+    },
+    {
+      "cards": 5,
+      "columns": "351px",
+      "page": "jobs-mobile",
+      "scrollWidth": 375,
+      "viewport": 375,
+      "width": 390
+    },
+    {
+      "cards": 10,
+      "columns": "345.5px 345.5px",
+      "page": "jobs-tablet",
+      "scrollWidth": 753,
+      "viewport": 753,
+      "width": 768
+    },
+    {
+      "empty": true,
+      "heading": "Backend Developer",
+      "page": "hr-desktop",
+      "scrollWidth": 1265,
+      "viewport": 1265,
+      "width": 1280
+    },
+    {
+      "page": "hr-mobile",
+      "scrollWidth": 375,
+      "viewport": 375,
+      "width": 390
+    }
+  ],
+  "consoleErrors": [],
+  "notChecked": [
+    "all devices",
+    "WCAG audit",
+    "network interception",
+    "OCR",
+    "cloud",
+    "full E2E"
+  ]
+}

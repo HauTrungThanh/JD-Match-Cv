@@ -1,13 +1,17 @@
 import type { Account, Application, CompanyProfile, CvSelection, CvVersion, SavedCv, JobRecommendation, PersonalProfile, ProfessionalProfile, ProfessionalProfileResponse, PublicJob } from './model'
+import { fetchJson } from '../../../shared/http-json.mjs'
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message) }
 }
 
 export async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch('/api' + path, { credentials: 'same-origin', ...init })
-  const result = await response.json().catch(() => null)
-  if (!response.ok) throw new ApiError(response.status, result?.error ?? 'Không thể hoàn thành yêu cầu.')
+  const { ok, status, result } = await fetchJson('/api' + path, { credentials: 'same-origin', ...init })
+  if (!ok) {
+    const message = result && typeof result === 'object' && 'error' in result && typeof result.error === 'string'
+      ? result.error : 'Không thể hoàn thành yêu cầu.'
+    throw new ApiError(status, message)
+  }
   if (result === null && path !== '/session' && path !== '/auth/logout') throw new Error('Máy chủ trả về dữ liệu không hợp lệ.')
   return result as T
 }

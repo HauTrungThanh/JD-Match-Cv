@@ -1,0 +1,13 @@
+Initial attempt: FAILED before database write.
+Node.js v22.23.5, Windows workspace sandbox.
+Dynamic import of extracted Basic adapter under OS temporary directory failed:
+EPERM: operation not permitted, lstat 'C:\Users\ADMIN\AppData'
+Temporary directory cleanup ran in finally; assertions were not weakened.
+Fix: isolate synthetic probes under ignored workspace .local/persistence-probes,
+verify resolved deletion target and rerun separate-process persistence checks.
+
+Second attempt: Basic write/read passed; Current upload passed, application fixture failed.
+TypeError: Cannot read properties of undefined (reading 'id') at jobs[0].id.
+Cause: bootstrapAdmin does not seed jobs unless seedJobs is explicitly provided.
+Fix: pass synthetic starterJobs and assert nonempty catalogue before submission.
+No production/database implementation changed to satisfy the probe.

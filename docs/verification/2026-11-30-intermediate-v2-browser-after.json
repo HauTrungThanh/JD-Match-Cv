@@ -1,0 +1,296 @@
+{
+  "url": "http://127.0.0.1:4183/#hr",
+  "requestedMobileViewport": {
+    "width": 390,
+    "height": 844
+  },
+  "mobileObservation": {
+    "actions": [
+      {
+        "rect": {
+          "bottom": 445.265625,
+          "height": 44,
+          "left": 10,
+          "right": 174.25,
+          "top": 401.265625,
+          "width": 164.25,
+          "x": 10,
+          "y": 401.265625
+        },
+        "text": "Thông tin công ty"
+      },
+      {
+        "rect": {
+          "bottom": 0,
+          "height": 0,
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "width": 0,
+          "x": 0,
+          "y": 0
+        },
+        "text": ""
+      },
+      {
+        "rect": {
+          "bottom": 445.265625,
+          "height": 44,
+          "left": 182.25,
+          "right": 315.546875,
+          "top": 401.265625,
+          "width": 133.296875,
+          "x": 182.25,
+          "y": 401.265625
+        },
+        "text": "Logo công ty"
+      },
+      {
+        "rect": {
+          "bottom": 0,
+          "height": 0,
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "width": 0,
+          "x": 0,
+          "y": 0
+        },
+        "text": ""
+      },
+      {
+        "rect": {
+          "bottom": 0,
+          "height": 0,
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "width": 0,
+          "x": 0,
+          "y": 0
+        },
+        "text": "Bỏ thay đổi"
+      },
+      {
+        "rect": {
+          "bottom": 0,
+          "height": 0,
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "width": 0,
+          "x": 0,
+          "y": 0
+        },
+        "text": "Lưu logo"
+      },
+      {
+        "rect": {
+          "bottom": 499.265625,
+          "height": 44,
+          "left": 10,
+          "right": 132.984375,
+          "top": 455.265625,
+          "width": 122.984375,
+          "x": 10,
+          "y": 455.265625
+        },
+        "text": "Quản lý HR"
+      },
+      {
+        "rect": {
+          "bottom": 0,
+          "height": 0,
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "width": 0,
+          "x": 0,
+          "y": 0
+        },
+        "text": ""
+      },
+      {
+        "rect": {
+          "bottom": 0,
+          "height": 0,
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "width": 0,
+          "x": 0,
+          "y": 0
+        },
+        "text": "Mời HR"
+      },
+      {
+        "rect": {
+          "bottom": 499.265625,
+          "height": 44,
+          "left": 140.984375,
+          "right": 242.28125,
+          "top": 455.265625,
+          "width": 101.296875,
+          "x": 140.984375,
+          "y": 455.265625
+        },
+        "text": "Tiêu chí JD"
+      },
+      {
+        "rect": {
+          "bottom": 501.265625,
+          "height": 48,
+          "left": 250.28125,
+          "right": 362.984375,
+          "top": 453.265625,
+          "width": 112.703125,
+          "x": 250.28125,
+          "y": 453.265625
+        },
+        "text": "Đăng tin"
+      }
+    ],
+    "header": {
+      "bottom": 501.265625,
+      "height": 154.265625,
+      "left": 10,
+      "right": 365,
+      "top": 347,
+      "width": 355,
+      "x": 10,
+      "y": 347
+    },
+    "scrollWidth": 375,
+    "styles": [
+      "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600..800&family=Source+Sans+3:wght@400..800&display=swap",
+      "./assets/index-BKLPS0j9.css",
+      "http://127.0.0.1:4183/assets/RecruitingDashboard-CAos9J3V.css"
+    ],
+    "viewport": 375
+  },
+  "otherViewportSamples": [
+    {
+      "buttons": [
+        {
+          "left": 10,
+          "right": 174.25,
+          "text": "Thông tin công ty",
+          "width": 164.25
+        },
+        {
+          "left": 10,
+          "right": 143.296875,
+          "text": "Logo công ty",
+          "width": 133.296875
+        },
+        {
+          "left": 151.296875,
+          "right": 274.28125,
+          "text": "Quản lý HR",
+          "width": 122.984375
+        },
+        {
+          "left": 10,
+          "right": 111.296875,
+          "text": "Tiêu chí JD",
+          "width": 101.296875
+        },
+        {
+          "left": 119.296875,
+          "right": 232,
+          "text": "Đăng tin",
+          "width": 112.703125
+        }
+      ],
+      "clientWidth": 305,
+      "scrollWidth": 305,
+      "width": 320
+    },
+    {
+      "buttons": [
+        {
+          "left": 402.25,
+          "right": 566.5,
+          "text": "Thông tin công ty",
+          "width": 164.25
+        },
+        {
+          "left": 574.5,
+          "right": 707.796875,
+          "text": "Logo công ty",
+          "width": 133.296875
+        },
+        {
+          "left": 402.25,
+          "right": 525.234375,
+          "text": "Quản lý HR",
+          "width": 122.984375
+        },
+        {
+          "left": 533.234375,
+          "right": 655.265625,
+          "text": "Tiêu chí JD",
+          "width": 122.03125
+        },
+        {
+          "left": 402.25,
+          "right": 514.953125,
+          "text": "Đăng tin",
+          "width": 112.703125
+        }
+      ],
+      "clientWidth": 753,
+      "scrollWidth": 753,
+      "width": 768
+    },
+    {
+      "buttons": [
+        {
+          "left": 579.84375,
+          "right": 744.09375,
+          "text": "Thông tin công ty",
+          "width": 164.25
+        },
+        {
+          "left": 752.09375,
+          "right": 885.390625,
+          "text": "Logo công ty",
+          "width": 133.296875
+        },
+        {
+          "left": 893.390625,
+          "right": 1016.375,
+          "text": "Quản lý HR",
+          "width": 122.984375
+        },
+        {
+          "left": 1024.375,
+          "right": 1146.40625,
+          "text": "Tiêu chí JD",
+          "width": 122.03125
+        },
+        {
+          "left": 579.84375,
+          "right": 692.546875,
+          "text": "Đăng tin",
+          "width": 112.703125
+        }
+      ],
+      "clientWidth": 1265,
+      "scrollWidth": 1265,
+      "width": 1280
+    }
+  ],
+  "consoleErrors": [],
+  "screenshot": "2026-11-30-v2-hr-mobile-after.jpg",
+  "scope": "Synthetic HR demo. DOM rectangles plus screenshot after mobile header CSS fix; not full E2E or cloud verification.",
+  "jobsDesktopAfter": {
+    "cards": 10,
+    "clientWidth": 1265,
+    "columns": "601.5px 601.5px",
+    "scrollWidth": 1265,
+    "width": 1280,
+    "screenshot": "2026-11-30-v2-jobs-desktop-loaded.jpg",
+    "note": "Recaptured viewport screenshot after waiting for loading text to disappear; earlier full-page loaded screenshot had duplicated loading image."
+  }
+}

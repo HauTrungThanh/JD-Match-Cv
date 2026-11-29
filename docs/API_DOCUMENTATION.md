@@ -1,6 +1,8 @@
 # API contracts — As-Is
 
-Nguồn runtime: `backend/api.mjs`, `companies.mjs`, `profile.mjs`; frontend types `frontend/src/shared/model.ts`. Cùng origin; mutation cần Origin khớp. Cookie session HttpOnly; client không chọn role để vượt quyền. Chưa version prefix, OpenAPI hay cursor API. Phase1 giữ URL, thêm fields response có tương thích ngược.
+Nguồn runtime: `backend/api.mjs`, `companies.mjs`, `profile.mjs`; frontend types `frontend/src/shared/model.ts`. Cùng origin; mutation cần Origin khớp. Cookie session HttpOnly; client không chọn role để vượt quyền. Chưa version prefix/OpenAPI; cursor jobs local và operator paging đã có theo ADR0013/0017, AWS jobs giữ legacy. Phase1 lịch sử giữ URL, thêm fields response có tương thích ngược.
+
+V2 Phase0 không đổi response schema. JSON frontend client có timeout35s bao gồm body, giữ navigation AbortSignal và không tự retry ghi; malformed JSON2xx báo lỗi thay vì biến thành session null. Timeout có thể xảy ra sau khi server đã lưu, cần kiểm tra dữ liệu trước thử lại. Raw operator file-download không dùng JSON helper. Contract engineV2/ATS7/admin moderation còn proposal tại SYSTEM_AUDIT/PROJECT_SCOPE; không tạo API giả.
 
 ## Public và authentication
 

@@ -1,5 +1,7 @@
 # Kiến trúc hệ thống
 
+Intermediate V2: Basic là main backup46b4cdc; Current/Intermediate target và AWS diagram có trạng thái tại [SYSTEM_AUDIT](SYSTEM_AUDIT.md), [PROJECT_SCOPE](PROJECT_SCOPE.md), [FRONTEND_ARCHITECTURE](FRONTEND_ARCHITECTURE.md). Các sơ đồ To-Be/Master bên dưới chỉ định hướng, NLP/semantic không là scope nghiệm thu. Không dùng ADR0010 lịch sử để phủ nhận target rule matching V2; xem ADR0019.
+
 Nguồn quyết định: ADR 0002; data/API chi tiết trong tài liệu cùng tên. Sơ đồ To-Be không phải danh sách dịch vụ đã triển khai.
 
 ## System context và use cases — As-Is

@@ -1,5 +1,7 @@
 # JD Match CV — tổng quan và audit Phase 0
 
+**Audit lịch sử trước Intermediate V2.** Hiện trạng đã đối chiếu lại tại [SYSTEM_AUDIT](SYSTEM_AUDIT.md), phạm vi tại [PROJECT_SCOPE](PROJECT_SCOPE.md). Đọc nguồn mới để biết DOCX/communication/cursor/quality gates đã có và những phần còn thiếu. Basic/main giữ backup46b4cdc; Master là Future.
+
 Ngày audit: 29/11/2026. Code gốc `46b4cdc`; reference `e0884cb`. Đây là rà soát mã nguồn và kiểm thử local, không phải chứng nhận production hay kiểm thử bảo mật độc lập.
 
 ## As-Is

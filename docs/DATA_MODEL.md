@@ -1,5 +1,7 @@
 # Data model và access patterns
 
+V2 giữ persistence adapters hiện tại; separate-process verification tại [SYSTEM_AUDIT](SYSTEM_AUDIT.md). Local đã thêm derived `job_sort`/seek index và bounded cursor/facets theo ADR0017; AWS giữ haiGSI hash-only/mode legacy. MatchingRun/Result và ATS7status ở V2 là proposal, chưa migration. Phần baseline/lịch sử phía dưới không chứng minh cloud hiện tại hoặc phủ nhận cursor local.
+
 ## Bổ sung Phase7 — DOCX local
 
 CVVersion thêm `sourceType:'pdf'|'docx'` trong JSON; legacy suy từ fileName. JD draft mới giữ `sourceType` và `sourceFileKey`; reader không sửa sourcePdfKey của draft cũ. ProcessingTask identity chấp nhận docx, safe/permanent errors thêm unreadable-docx/unsafe-docx/docx-expansion-limit. Parsed JSON DOCX có sourceType/extractionVersion `docx-text-v1` và warning text-only/logical pages, parser/taxonomy v2 giữ nguyên.

@@ -1,0 +1,35 @@
+{
+  "collectedAt": "2026-11-29T17:52:26.853Z",
+  "scope": "local synthetic only",
+  "basicRef": "46b4cdc364d4c6ca5a45c35833592233874ee34b",
+  "node": "v22.23.5",
+  "separateProcesses": 4,
+  "checks": [
+    {
+      "phase": "basic-write",
+      "passed": true
+    },
+    {
+      "phase": "basic-read",
+      "passed": true
+    },
+    {
+      "phase": "current-write",
+      "passed": true
+    },
+    {
+      "phase": "current-read",
+      "passed": true
+    }
+  ],
+  "checked": [
+    "Basic SQLite record/file persistence",
+    "Current API session, job, CV metadata/parsed fields, original file hash, application CV version/JD snapshot",
+    "Unauthenticated file denial"
+  ],
+  "notChecked": [
+    "Basic full browser workflow",
+    "Cloud persistence/redeploy",
+    "Load or billing"
+  ]
+}
