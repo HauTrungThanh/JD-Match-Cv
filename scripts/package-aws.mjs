@@ -33,6 +33,8 @@ const runtimeModules = [
   'backend/documents/contracts.mjs',
   'backend/documents/cvs.mjs',
   'backend/documents/pdf.mjs',
+  'backend/documents/docx.mjs',
+  'backend/documents/formats.mjs',
   'backend/documents/structured.mjs',
   'backend/documents/ingestion.mjs',
   'backend/documents/job-drafts.mjs',

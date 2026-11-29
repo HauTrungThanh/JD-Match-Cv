@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-29 — Phase 7 / phase-7-docx-ingestion
+
+- Base Phase6 `f123258`, đã push/ref verified. Không merge main/deploy.
+- Bounded ZIP store/deflate + saxes XML UTF-8 cho DOCX CV/JD: paths/encryption/macro/embedding/ActiveX/DTD/CRC/overlap/expansion limits, không extract ra disk/fetch ngoài.
+- Local CV/JD sync và isolated worker cùng provenance text-only/logical pages; sourceType/sourceFileKey additive, files private/MIME đúng, DOCX attachment.
+- Immutable CV pin/submission và permission/audit giữ nguyên. DOCX application chỉ manual/unscored, không mở rộng scoring/recommendation.
+- UI accept/help/file actions và warnings đồng bộ, giữ design/CSS/navigation. 63 tests trên Node22/lint/types/build và manual browser synthetic đạt; report ghi checkpoint test sai route trước sửa.
+- Một runtime dependency saxes ISC + xmlchars MIT; không OCR/AWS service mới. P22b, notifications/messages và cursor paging tiếp tục phase riêng.
+
 ## 2026-11-29 — Phase 6 / phase-6-local-quality-and-readiness
 
 - Base Phase5 `ff6e8247`, đã push/ref verified. Giữ main và AWS nguyên trạng.

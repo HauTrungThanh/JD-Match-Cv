@@ -1,6 +1,6 @@
 # Tài liệu kỹ thuật — điểm bắt đầu
 
-Cập nhật: 29/11/2026, Asia/Ho_Chi_Minh. Baseline code trước refactor: `46b4cdc364d4c6ca5a45c35833592233874ee34b`. Phase0–3 và Phase5 đã push; Phase6 chất lượng/readiness kế thừa Phase5. Matching fit score/ranking deferred theo [ADR0010](adr/0010-no-automated-fit-ranking.md). Xem [tiến độ](PROGRESS.md), [báo cáo Phase6](PHASE_6_REPORT.md), [cloud proposal](CLOUD_READINESS.md). Không xác minh lại trạng thái AWS live.
+Cập nhật: 29/11/2026, Asia/Ho_Chi_Minh. Baseline code trước refactor: `46b4cdc364d4c6ca5a45c35833592233874ee34b`. Phase0–3/5/6 đã push; Phase7 bổ sung DOCX trên nền Phase6. Matching fit score/ranking deferred theo [ADR0010](adr/0010-no-automated-fit-ranking.md). Xem [tiến độ](PROGRESS.md), [báo cáo Phase7](PHASE_7_REPORT.md), [cloud proposal](CLOUD_READINESS.md). Không xác minh lại trạng thái AWS live.
 
 ## Single Source of Truth
 

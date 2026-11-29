@@ -27,10 +27,10 @@ Phase1 bổ sung `applicationAvailability:{accepting:boolean,reason:open|expired
 | Method / path | Contract | Quyền |
 |---|---|---|
 | GET/PATCH `/api/profile` | PersonalProfile / fields name,phone + role fields | Chỉ tài khoản hiện tại, PATCH CAS |
-| POST `/api/profile/cv` | multipart `cv` PDF <=3MiB; 201 fileName/uploadedAt | Candidate; compatibility upload thêm CV, không xóa file cũ |
-| GET `/api/profile/cv` | Private PDF attachment, no-store | Candidate owner |
+| POST `/api/profile/cv` | multipart `cv` PDF/DOCX <=3MiB; 201 fileName/uploadedAt | Candidate; compatibility upload thêm CV, không xóa file cũ |
+| GET `/api/profile/cv` | Private PDF/DOCX attachment, MIME đúng/no-store | Candidate owner |
 | GET `/api/profile/recommendations` | `{job:PublicJob,score,matchedTerms}[]` | Candidate opt-in + CV; off403/noCV409/unreadable422 |
-| POST `/api/applications` | multipart `jobId`, `cv`; 201 Application | Candidate; duplicate409, wrong PDF400/413/415 |
+| POST `/api/applications` | multipart `jobId`, `cv` PDF/DOCX; 201 Application | Candidate; duplicate409, invalid file400/413/415; DOCX manual/unscored |
 | GET `/api/applications` | `Application[]` newest submittedAt | Chỉ candidate hiện tại |
 
 PersonalProfile thêm phone, positionTitle(HR), location/desiredTitle/recommendationsEnabled(candidate), cv metadata hoặc null. PATCH candidate phải gửi recommendationsEnabled boolean; mặc định false khi tạo account. Application public `{id,jobId,candidateId,candidateName,fileName,submittedAt,status}`; không evidence/review/rubric.
@@ -44,7 +44,7 @@ PersonalProfile thêm phone, positionTitle(HR), location/desiredTitle/recommenda
 | GET `/api/admin/jobs/:id/applications` | PrivateApplication[] gồm `statusHistory` | Owned job/company; history private HR |
 | GET cùng path `?withJob=1` | `{job:Job,items:PrivateApplication[]}` | Rubric đọc sau list; frontend dùng snapshot để rank |
 | PATCH `/api/admin/applications/:id` | `{status,note?,requestId?}` → PrivateApplication | Owned application; forward-only CAS; same request retry không append lần hai; note tối đa500 ký tự |
-| GET `/api/admin/applications/:id/cv` | PDF attachment, no-store | HR có quyền job; unauthorized candidate403/otherHR404 |
+| GET `/api/admin/applications/:id/cv` | PDF/DOCX attachment đúng MIME, no-store | HR có quyền job; unauthorized candidate403/otherHR404 |
 | GET `/api/admin/companies` | Managed CompanyProfile[] | Recruiter scope |
 | PATCH `/api/admin/companies/:id` | CompanyInfo + profileVersion | Owner/member; CAS stale409 |
 | POST `/api/admin/companies/:id/logo` | multipart `logo`, PNG tối đa1MiB; UI chuyển ảnh gốc thành PNG vuông trước gửi | Owner/member; server kiểm tra PNG/dimensions/size |
@@ -71,9 +71,9 @@ F01: đích không hợp lệ400; trạng thái hiện tại không nhận diệ
 - GET/POST `/api/cvs`: list CV đang hiện / multipart `cv` tạo CV; bản đầu tự mặc định. Candidate only. Tối đa20 CV đã tạo kể cả tombstone,20 versions/CV.
 - PATCH `/api/cvs/:id`: JSON `{revision,name?,isDefault?:true}`. DELETE cùng path: `{revision}` xóa khỏi thư viện, không xóa file/versions đã lưu. Stale409; sai owner404.
 - GET/POST `/api/cvs/:id/versions`: lịch sử metadata / multipart `cv,revision` thêm phiên bản bất biến.
-- GET `/api/cvs/:id/versions/:versionId/file`: owner-only inline PDF, `?download=1` attachment, no-store/nosniff/sandbox. Không trả fileKey hoặc parsedKey.
+- GET `/api/cvs/:id/versions/:versionId/file`: owner-only inline PDF, DOCX luôn attachment; `?download=1` attachment, MIME đúng/no-store/nosniff/sandbox. Không trả fileKey hoặc parsedKey.
 - GET `/api/cvs/:id/versions/:versionId/parsed`: owner-only `{processingState,errorCode,document}`. Structured CV kèm normalizedText/evidence/warnings chỉ private; lỗi giữ document=null, không giả dữ liệu rỗng hay kinh nghiệm0.
-- POST `/api/applications` thêm lựa chọn multipart `cvId,cvVersionId` thay cho `cv`; không nhận cả hai. Server xác minh owner/version rồi copy PDF riêng cho đơn; response thêm cvId/cvVersionId. Chỉnh/xóa CV không làm đổi CV trong đơn. Luồng upload trực tiếp cũ vẫn dùng immutable application PDF, chưa tự thêm vào thư viện.
+- POST `/api/applications` thêm lựa chọn multipart `cvId,cvVersionId` thay cho `cv`; không nhận cả hai. Server xác minh owner/version rồi copy file riêng cho đơn; response thêm cvId/cvVersionId. Chỉnh/xóa CV không làm đổi CV trong đơn. Upload trực tiếp vẫn immutable, chưa tự thêm vào thư viện. DOCX luôn manual/unscored, không tạo pending PDF review.
 - `/api/profile/cv` giữ tương thích, POST tạo thêm CV thay vì xóa file cũ; GET tải CV mặc định. Profile resume là con trỏ tương thích, không nguồn lịch sử phiên bản.
 
 Metadata CV `{id,name,revision,currentVersionId,createdAt,updatedAt,isDefault,currentVersion}`; version `{id,cvId,number,fileName,uploadedAt,processingState,parserVersion,processingError,processingTaskId?}`. Local upload actual Pending/Processing/Completed/Failed, cloud compatibility vẫn synchronous. GET `/api/processing-tasks/:id` chỉ trả state/attempt count/timestamps/safe error/version; candidate phải sở hữu CV, HR phải thành viên đúng company với JD task. Không trả source key/hash, lease token/history/result.
@@ -83,7 +83,7 @@ Metadata CV `{id,name,revision,currentVersionId,createdAt,updatedAt,isDefault,cu
 | Method/path | Contract | Invariant |
 |---|---|---|
 | GET `/api/admin/job-drafts` | JobDraft[] đang Draft của công ty HR có quyền | Không list chéo tenant |
-| POST cùng path | JSON `{company,text}` hoặc multipart `company,jd` PDF | Local: private Pending Draft + task; manual input có thể gửi bounded `manualFields`; cloud compatibility synchronous |
+| POST cùng path | JSON `{company,text}` hoặc multipart `company,jd` PDF/DOCX | Local: private Pending Draft + task; manual input có thể gửi bounded `manualFields`; cloud compatibility synchronous |
 | GET `/api/admin/job-drafts/:id` | Draft + private parsed source/evidence nếu đã Completed, processing state thực | Biết ID không bỏ qua company membership |
 | PATCH cùng path | `{revision,fields}` → Draft revision+1 | Incomplete được lưu; field whitelist/size; không đổi company; CAS409 |
 | POST `/api/admin/job-drafts/:id/publish` | `{revision,confirmed:true}` →201 Job/200 replay | Validate full job/rubric/deadline; transaction create+seal; stale409 |
@@ -101,6 +101,6 @@ Matching score/ranking mới không triển khai (ADR0010). Messages/notificatio
 - Application mới thêm `jobSnapshot` từ public JD. `/api/applications` trả snapshot chỉ owner; UI từ đơn dùng snapshot kể cả tin đã Archived. Legacy thiếu snapshot dùng tin hiện tại với thông báo rõ. Transaction kiểm tra job cả khi criteriaLocked để close/apply race không nhận đơn sau khi đóng.
 - GET `/api/administrator/access`: administrator-only `{operationsRead,auditRead,cvRead}`. HR không có quyền; không kế thừa `/api/admin/*`.
 - GET `/api/administrator/processing` và `/api/administrator/audit`: `?limit=1..100&cursor=...`, default25; trả `{items,cursor}`. Cursor bounded1500 chars, scope server cố định, GSI eventual; ordering theo adapter, không hứa newest-first/global counts. Tasks projection chỉ metadata/safe error, không nguồn CV/JD, object keys/lease/PII. Audit projection actor ID/action/resource/time/reason; không raw note.
-- POST `/api/administrator/cv-versions/:id/file`: cần administrator permission `cv:read`, JSON `{reason:'support-request'|'security-investigation'}`; ghi audit access-intent trước đọc bytes. Audit không ghi được thì lỗi và không đọc file. PDF attachment filename cố định/no-store/nosniff/sandbox. Không có endpoint sửa/xóa audit/cấp role. Session/origin/throttle vẫn bắt buộc.
+- POST `/api/administrator/cv-versions/:id/file`: cần administrator permission `cv:read`, JSON `{reason:'support-request'|'security-investigation'}`; ghi audit access-intent trước đọc bytes. Audit không ghi được thì lỗi và không đọc file. PDF/DOCX attachment với MIME/extension đúng, no-store/nosniff/sandbox. Không có endpoint sửa/xóa audit/cấp role. Session/origin/throttle vẫn bắt buộc.
 
 Bootstrap Administrator chỉ local qua JD_OPERATOR_EMAIL/PASSWORD, optional JD_OPERATOR_CV_READ=true khi tạo mới. Không nâng role/quyền account cũ. Không dùng credentials HR/AWS cho operator; không có demo admin login.

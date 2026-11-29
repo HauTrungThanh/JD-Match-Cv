@@ -1,4 +1,4 @@
-# JD parsing và xác nhận đăng tin — Phase3 local
+# JD parsing và xác nhận đăng tin — Phase7 local
 
 ## Luồng đang triển khai trong source
 
@@ -8,7 +8,7 @@ sequenceDiagram
   participant A as API
   participant P as Parser
   participant S as Private store
-  H->>A: POST job-drafts (company + text/PDF)
+  H->>A: POST job-drafts (company + text/PDF/DOCX)
   A->>A: Session, recruiter, company membership, bounds
   A->>S: Private source + atomic Draft revision1/ProcessingTask
   A-->>H: Pending Draft (không public, chưa chỉnh/publish)
@@ -37,4 +37,4 @@ Confirmed revision được khóa: published job giữ jdVersion/jdDraftId/priva
 
 Tests cho text/PDF tiếng Việt, missing confirmation/required fields, company mismatch, candidate/otherHR denial, draft không public, stale/concurrent edits, publish transaction/replay, ngày đăng ổn định và private projection. Manual browser đã chạy text → Draft → save → confirm → public job ở môi trường synthetic local. Kết quả tổng hợp [báo cáo Phase2](PHASE_2_REPORT.md).
 
-Chưa DOCX/OCR, job Closed/Expired/Archived persisted lifecycle hay human-reviewed parser accuracy. Durable task queue/worker JD mới chỉ local; existing AWS worker stream chỉ rubric application. Không deploy/IAM/backfill AWS. Rollback cần drain và giữ tasks/document rows/files; ngưng publish endpoint mới thì giữ drafts riêng tư để không mất dữ liệu.
+Phase7 hỗ trợ DOCX cùng luồng review/confirm: sourceType và sourceFileKey giữ tài liệu, extractor text-only có warnings, ZIP/XML bounds theo [ADR0015](adr/0015-bounded-docx-ingestion.md). Reader draft cũ giữ sourcePdfKey; không backfill thật. Files và JSON private; không tự publish hoặc sinh rubric. Closed/Expired/Archived đã có Phase5. Chưa OCR hay human-reviewed parser accuracy. Durable task queue/worker JD mới chỉ local; existing AWS worker stream chỉ rubric application. Không deploy/IAM/backfill AWS. Rollback cần drain và giữ tasks/document rows/files; ngưng publish endpoint mới thì giữ drafts riêng tư để không mất dữ liệu.

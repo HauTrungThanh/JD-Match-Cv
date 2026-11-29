@@ -88,6 +88,8 @@ export function PostJobForm({ onPublished, onCancel }: { onPublished: (job: Job)
       <details><summary>Xem nội dung nguồn và lưu ý</summary>
         <ul>{draft.warnings.map((warning) => <li key={warning}>{({ 'hr-confirmation-required': 'HR cần kiểm tra và xác nhận trước khi đăng.',
           'missing-requirements-section': 'Chưa nhận diện yêu cầu ứng viên.', 'deadline-needs-review': 'Chưa đọc rõ hạn nộp, cần chọn lại ngày.',
+          'docx-text-only': 'DOCX chỉ đọc văn bản chính; cần kiểm tra ảnh, bảng phức tạp và nội dung nhúng trong tệp gốc.',
+          'docx-logical-pages': 'Mốc trang DOCX dựa trên ngắt trang trong nguồn, không phải trang Word đã render.',
           'source-may-exceed-form-limits': 'Nguồn có nội dung dài; kiểm tra phần đưa vào biểu mẫu.' } as Record<string, string>)[warning] ?? warning}</li>)}</ul>
         {draft.parsed ? <pre>{draft.parsed.normalizedText}</pre> : <p>Nội dung nháp đã lưu. Mở lại từ danh sách bản nháp để xem nguồn.</p>}
       </details>

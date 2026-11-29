@@ -68,8 +68,8 @@ function CvSupportAccess() {
         method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reason: form.get('reason') }),
       })
       if (!response.ok) throw new Error((await response.json()).error ?? 'Không thể tải CV.')
-      const url = URL.createObjectURL(await response.blob())
-      const link = document.createElement('a'); link.href = url; link.download = 'cv.pdf'; link.click()
+      const blob = await response.blob(), url = URL.createObjectURL(blob)
+      const link = document.createElement('a'); link.href = url; link.download = blob.type.includes('wordprocessingml') ? 'cv.docx' : 'cv.pdf'; link.click()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
       setSuccess('Đã tải CV. Yêu cầu truy cập đã được ghi nhật ký.')
     } catch (failure) { setError(errorText(failure)) }

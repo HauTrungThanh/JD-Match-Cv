@@ -75,14 +75,14 @@ export function ProfessionalProfileEditor() {
     }
     try {
       const saved = await api.saveProfessionalProfile(revision, next)
-      receive(saved); setSuccess('Đã lưu hồ sơ nghề nghiệp. CV PDF gốc không thay đổi.')
+      receive(saved); setSuccess('Đã lưu hồ sơ nghề nghiệp. CV gốc không thay đổi.')
     } catch (failure) { setError(errorText(failure)) }
     finally { setSaving(false) }
   }
 
   return <form className="panel profile-card professional-profile-editor" onSubmit={(event) => void save(event)} aria-busy={loading || saving}>
     <header className="profile-card-heading"><div><h2>Hồ sơ nghề nghiệp</h2>
-      <p>Thông tin do bạn nhập, chỉ bạn xem trong phiên bản hiện tại. Không sửa CV PDF gốc.</p></div></header>
+      <p>Thông tin do bạn nhập, chỉ bạn xem trong phiên bản hiện tại. Không sửa CV gốc.</p></div></header>
     {error && <p className="form-error" role="alert">{error}</p>}
     {loading ? <p role="status">Đang tải hồ sơ nghề nghiệp…</p> : !loaded ? <p>Tải lại trang để đọc hồ sơ trước khi chỉnh sửa.</p> : <fieldset className="professional-profile-fields" disabled={saving}>
       <label className="form-field">Kỹ năng

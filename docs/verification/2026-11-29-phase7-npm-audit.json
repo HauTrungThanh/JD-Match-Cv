@@ -1,0 +1,21 @@
+{
+  "scope": "Production npm advisory snapshot after DOCX dependency",
+  "checkedOn": "2026-11-29",
+  "registry": "https://registry.npmjs.org/",
+  "vulnerabilities": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "dependencies": {
+    "prod": 40,
+    "dev": 160,
+    "optional": 53,
+    "peer": 0,
+    "peerOptional": 0,
+    "total": 199
+  }
+}

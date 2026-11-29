@@ -1,0 +1,32 @@
+✖ DOCX CV/JD use actual sync and isolated-worker flows; private files, immutable pin and unscored manual application remain correct (244.4891ms)
+✔ synthetic Vietnamese/English DOCX retains body text, Unicode and exact structured evidence with logical-page warnings (15.6205ms)
+✔ DOCX rejects traversal, duplicate/macro/encrypted archives, expansion bombs, CRC/truncation and malformed/DTD XML (12.5859ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 363.7156
+
+✖ failing tests:
+
+test at backend\tests\docx-api.test.mjs:13:1
+✖ DOCX CV/JD use actual sync and isolated-worker flows; private files, immutable pin and unscored manual application remain correct (244.4891ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'application/json'
+  - 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+
+      at TestContext.<anonymous> (file:///C:/Users/ADMIN/Documents/ChatGPT/Jd%20match%20cv/JD-Match-Cv/backend/tests/docx-api.test.mjs:46:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'application/json',
+    expected: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

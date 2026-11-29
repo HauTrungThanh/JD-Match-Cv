@@ -4,7 +4,7 @@ export type SectionEntry = { text: string; evidence: EvidenceSpan }
 export type NormalizedSkill = { id: string; label: string; category: string; taxonomyVersion: string; method: string; evidence: EvidenceSpan[] }
 export type ParsedCv = {
   schemaVersion: number; kind: 'cv'; documentId: string | null; parserVersion: string; parsedAt: string;
-  normalizedText: string; pageCount: number; warnings: string[];
+  normalizedText: string; pageCount: number; warnings: string[]; sourceType?: 'docx'; extractionVersion?: string;
   taxonomyVersion?: string; normalizedSkills?: NormalizedSkill[];
   personal: { name: ExtractedField | null; email: ExtractedField | null; phone: ExtractedField | null; location: ExtractedField | null };
   skills: ExtractedField[] | null; tools: ExtractedField[] | null; languages: ExtractedField[] | null;
@@ -13,7 +13,7 @@ export type ParsedCv = {
   education: SectionEntry[] | null; certifications: SectionEntry[] | null; projects: SectionEntry[] | null;
 }
 export type ParsedJd = {
-  schemaVersion: number; kind: 'jd'; documentId: string | null; parserVersion: string; parsedAt: string; normalizedText: string; pageCount: number;
+  schemaVersion: number; kind: 'jd'; documentId: string | null; parserVersion: string; parsedAt: string; normalizedText: string; pageCount: number; sourceType?: 'docx'; extractionVersion?: string;
   fields: Record<'title' | 'company' | 'location' | 'salary' | 'experience' | 'employmentType' | 'workMode' | 'applicationDeadline' | 'department' | 'seniority' | 'education' | 'category', ExtractedField | null>;
   taxonomyVersion?: string; normalizedRequiredSkills?: NormalizedSkill[]; normalizedPreferredSkills?: NormalizedSkill[];
   responsibilities: SectionEntry[]; requirements: SectionEntry[]; preferred: SectionEntry[]; benefits: SectionEntry[];

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, MouseEvent } from 'react'
+import { documentAccept, isDocumentName } from '../../shared/document-files'
 import { ArrowLeft, CalendarDays, CheckCircle2, ChevronRight, Clock3, FileText, MapPin, Search, Upload } from 'lucide-react'
 import { formatVietnamDate, toIsoDateTime } from '../../../../shared/job-dates.mjs'
 import { applicationAvailabilityMessage, jobApplicationAvailability } from '../../../../shared/job-eligibility.mjs'
@@ -56,8 +57,8 @@ function JobDetail({ job, account, application, onApply, onSignIn, onViewApplica
     if (!current.accepting) { setError(applicationAvailabilityMessage(current)); return }
     const saved = savedCvs.find((cv) => cv.id === selectedCvId)
     const file = new FormData(event.currentTarget).get('cv')
-    if (!saved && (!(file instanceof File) || !file.name.toLowerCase().endsWith('.pdf') || file.size === 0 || file.size > 3 * 1024 * 1024)) {
-      setError('Chọn một tệp PDF có nội dung, tối đa 3 MB.')
+    if (!saved && (!(file instanceof File) || !isDocumentName(file.name) || file.size === 0 || file.size > 3 * 1024 * 1024)) {
+      setError('Chọn một tệp PDF hoặc DOCX có nội dung, tối đa 3 MB.')
       return
     }
     setError('')
@@ -163,19 +164,19 @@ function JobDetail({ job, account, application, onApply, onSignIn, onViewApplica
             <h2 id="job-application-heading">Ứng tuyển vị trí này</h2>
             {savedCvs.length > 0 && <label className="form-field">Chọn CV
               <select value={selectedCvId} disabled={applying} onChange={(event) => { cvChoiceTouched.current = true; setSelectedCvId(event.target.value) }}>
-                <option value="">Tải PDF từ thiết bị</option>
+                <option value="">Tải PDF hoặc DOCX từ thiết bị</option>
                 {savedCvs.map((cv) => <option key={cv.id} value={cv.id}>{cv.name} · Bản {cv.currentVersion.number}{cv.isDefault ? ' · Mặc định' : ''}</option>)}
               </select></label>}
             {selectedCvId ? <p>Đơn sẽ giữ phiên bản CV đã chọn, kể cả khi bạn cập nhật CV sau này.</p> : <>
             <label className="cv-file-picker">
-              <input className="visually-hidden" type="file" name="cv" accept=".pdf,application/pdf"
-                aria-label="Chọn CV PDF" aria-describedby="application-file-help" required disabled={applying}
+              <input className="visually-hidden" type="file" name="cv" accept={documentAccept}
+                aria-label="Chọn CV PDF hoặc DOCX" aria-describedby="application-file-help" required disabled={applying}
                 onChange={(event) => { cvChoiceTouched.current = true; setSelectedFile(event.target.files?.[0] ?? null); setError('') }} />
               <Upload size={23} aria-hidden="true" />
-              <span><strong>{selectedFile?.name ?? 'Chọn tệp CV PDF'}</strong>
+              <span><strong>{selectedFile?.name ?? 'Chọn tệp CV PDF hoặc DOCX'}</strong>
                 <small>{selectedFile ? 'Bấm để chọn tệp khác' : 'Chọn CV từ thiết bị của bạn'}</small></span>
             </label>
-            <small id="application-file-help">Định dạng PDF, dung lượng tối đa 3 MB.</small>
+            <small id="application-file-help">PDF hoặc DOCX tối đa 3 MB. DOCX do nhà tuyển dụng xem thủ công.</small>
             </>}
             {error && <p className="form-error" role="alert">{error}</p>}
             <button type="submit" className="primary-button" disabled={applying}>{applying ? 'Đang nộp…' : 'Nộp CV'}</button>

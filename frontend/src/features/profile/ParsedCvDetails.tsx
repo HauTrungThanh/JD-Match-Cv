@@ -4,14 +4,19 @@ import { errorText } from '../../shared/model'
 import type { ParsedCv } from '../../../../backend/documents/structured.mjs'
 
 const warningLabels: Record<string, string> = {
-  'heuristic-parser-review-required': 'Kết quả trích xuất tự động cần bạn kiểm tra với PDF gốc.',
+  'heuristic-parser-review-required': 'Kết quả trích xuất tự động cần bạn kiểm tra với tệp gốc.',
   'missing-skills-section': 'Chưa nhận diện mục kỹ năng.', 'missing-experience-section': 'Chưa nhận diện mục kinh nghiệm.',
-  'missing-education-section': 'Chưa nhận diện mục học vấn.', 'limited-readable-text': 'PDF có ít văn bản đọc được.',
+  'missing-education-section': 'Chưa nhận diện mục học vấn.', 'limited-readable-text': 'Tài liệu có ít văn bản đọc được.',
+  'docx-text-only': 'DOCX chỉ trích xuất văn bản chính; không đọc ảnh, biểu đồ, đầu trang hoặc nội dung nhúng.',
+  'docx-logical-pages': 'Mốc trang DOCX dựa trên ngắt trang được ghi trong tài liệu, không phải bố cục Word đã render.',
 }
 const errorLabels: Record<string, string> = {
   'no-readable-text': 'PDF ít hoặc không có văn bản đọc được. Hãy dùng PDF có thể chọn và sao chép chữ.',
   'unreadable-pdf': 'Chưa đọc được PDF; hãy kiểm tra tệp gốc.', 'page-limit': 'Chỉ phân tích PDF tối đa 40 trang.',
   'text-limit': 'Văn bản vượt giới hạn phân tích.', 'parse-failed': 'Phân tích chưa thành công. Tệp gốc vẫn được giữ.',
+  'unsafe-docx': 'DOCX có nội dung không hỗ trợ hoặc không an toàn.',
+  'unreadable-docx': 'Chưa đọc được DOCX; kiểm tra tệp hoặc xuất lại PDF có văn bản.',
+  'docx-expansion-limit': 'DOCX vượt giới hạn giải nén an toàn.',
 }
 export function ParsedCvDetails({ cvId, versionId }: { cvId: string; versionId: string }) {
   const [result, setResult] = useState<ParsedCv | null>(null)
@@ -25,7 +30,7 @@ export function ParsedCvDetails({ cvId, versionId }: { cvId: string; versionId: 
       setResult(response.document)
       const pending = ['Pending', 'Processing'].includes(response.processingState)
       setWaiting(pending)
-      if (!response.document && !pending) setError(errorLabels[response.errorCode ?? ''] ?? 'Phiên bản này chưa được phân tích. Thêm phiên bản PDF mới để phân tích.')
+      if (!response.document && !pending) setError(errorLabels[response.errorCode ?? ''] ?? 'Phiên bản này chưa được phân tích. Thêm phiên bản PDF hoặc DOCX mới để phân tích.')
     }).catch((failure) => { if (!controller.signal.aborted) setError(errorText(failure)) })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
@@ -45,9 +50,9 @@ export function ParsedCvDetails({ cvId, versionId }: { cvId: string; versionId: 
       </dl>
       <details><summary>Xem bằng chứng trích xuất</summary>
         {[...(result.skills ?? []), ...(result.personal.name ? [result.personal.name] : [])].map((item, index) => <blockquote key={index}>
-          <p>{item.evidence.quote}</p><cite>Trang {item.evidence.page ?? 'chưa xác định'}</cite>
+          <p>{item.evidence.quote}</p><cite>{result.sourceType === 'docx' ? 'Phần văn bản' : 'Trang'} {item.evidence.page ?? 'chưa xác định'}</cite>
         </blockquote>)}
-        {!result.skills?.length && !result.personal.name && <p>Chưa có bằng chứng đủ rõ cho các trường này. Kiểm tra PDF gốc.</p>}
+        {!result.skills?.length && !result.personal.name && <p>Chưa có bằng chứng đủ rõ cho các trường này. Kiểm tra tệp gốc.</p>}
       </details>
       <small className="profile-file-help">Kết quả mô tả nội dung đọc được, chưa phải điểm phù hợp hay xác nhận năng lực.</small>
     </>}

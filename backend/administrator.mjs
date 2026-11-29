@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { privateDocumentResponse } from './documents/formats.mjs'
 import { DocumentError } from './documents/cvs.mjs'
 import { safeTaskError, taskProjection } from './processing/tasks.mjs'
 
@@ -45,9 +46,5 @@ export async function administratorCv(store, account, id, data) {
   if (!version?.fileKey) throw new DocumentError(404, 'Không tìm thấy phiên bản CV.')
   await writeAdministratorAudit(store, account, 'cv.access-requested', 'cv-version', id, data.reason)
   const file = await store.getFile(version.fileKey)
-  return new Response(file.bytes, { headers: {
-    'Cache-Control': 'no-store', 'Content-Type': 'application/pdf', 'Content-Length': String(file.size),
-    'Content-Disposition': 'attachment; filename="cv.pdf"', 'X-Content-Type-Options': 'nosniff',
-    'Content-Security-Policy': "sandbox; default-src 'none'",
-  } })
+  return privateDocumentResponse(file, version.fileName, true)
 }

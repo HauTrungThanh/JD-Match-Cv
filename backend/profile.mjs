@@ -2,6 +2,7 @@ import { pdfPages } from './documents/pdf.mjs'
 import { publicJob } from './public-job.mjs'
 import { jobApplicationAvailability } from '../shared/job-eligibility.mjs'
 import { uploadCv } from './documents/cvs.mjs'
+import { privateDocumentResponse } from './documents/formats.mjs'
 
 export const maxProfileCvBytes = 3 * 1024 * 1024
 
@@ -151,11 +152,7 @@ export async function readCandidateCv(store, account) {
   const profile = await store.get(profileKey(account.id))
   if (!profile?.resume?.fileKey) fail(404, 'Chưa có CV trong hồ sơ cá nhân.')
   const file = await store.getFile(profile.resume.fileKey)
-  const filename = encodeURIComponent(profile.resume.fileName).replace(/['()]/g, (character) => '%' + character.charCodeAt(0).toString(16))
-  return new Response(file.bytes, { headers: {
-    'Cache-Control': 'no-store', 'Content-Type': 'application/pdf', 'Content-Length': String(file.size),
-    'Content-Disposition': `attachment; filename="cv.pdf"; filename*=UTF-8''${filename}`,
-  } })
+  return privateDocumentResponse(file, profile.resume.fileName, true)
 }
 
 function normalize(text) {

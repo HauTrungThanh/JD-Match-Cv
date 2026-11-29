@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { claimCompany, hasCompanyAccess } from '../companies.mjs'
-import { documentFail, pdfUpload } from './cvs.mjs'
-import { pdfPages } from './pdf.mjs'
+import { documentFail, documentUpload } from './cvs.mjs'
+import { documentPages, sourceMetadata } from './formats.mjs'
 import { jdParserVersion, parseJdPages } from './structured.mjs'
 import { endOfVietnamDay } from '../../shared/job-dates.mjs'
 import { digest, notifyTask, taskKey, taskPlan } from '../processing/tasks.mjs'
@@ -80,11 +80,11 @@ export async function listJobDrafts(store, account) {
 export async function createJobDraft(store, account, request, readJson, processing = false) {
   let companyName, pages, pdf, manualFields
   if (request.headers.get('content-type')?.startsWith('multipart/form-data;')) {
-    const upload = await pdfUpload(request)
+    const upload = await documentUpload(request)
     companyName = upload.form.get('company')
     pdf = upload
     if (!processing) {
-      try { pages = await pdfPages(upload.bytes) } catch { documentFail(422, 'Chưa đọc được JD. Dùng PDF có văn bản, tối đa 40 trang, hoặc nhập nội dung trực tiếp.') }
+      try { pages = await documentPages(upload.bytes, upload.sourceType) } catch { documentFail(422, 'Chưa đọc được JD. Dùng PDF hoặc DOCX có văn bản, hoặc nhập nội dung trực tiếp.') }
     }
   } else {
     const data = await readJson(request)
@@ -97,16 +97,18 @@ export async function createJobDraft(store, account, request, readJson, processi
   const company = await claimCompany(store, companyName.trim(), account)
   if (manualFields?.company && manualFields.company !== company.name) documentFail(400, 'Bản nháp không thể đổi sang công ty khác.')
   const id = randomUUID()
-  const parsed = processing ? null : parseJdPages(pages, { documentId: id })
+  const sourceType = pdf?.sourceType ?? 'text'
+  const parsed = processing ? null : sourceMetadata(parseJdPages(pages, { documentId: id }), sourceType)
   const fields = manualFields ? { ...manualFields, company: company.name } : parsed ? suggestions(parsed, company.name) : { company: company.name }
   const at = new Date().toISOString()
-  const sourceKey = processing ? randomUUID() + (pdf ? '.pdf' : '.txt') : null
+  const sourceKey = processing ? randomUUID() + (pdf ? '.' + sourceType : '.txt') : null
   const sourceBytes = processing ? pdf?.bytes ?? Buffer.from(pages.join('\n')) : null
   const plan = processing ? taskPlan({ kind: 'jd-parse', ownerId: account.id, companyId: company.id, documentId: id,
-    sourceKey, sourceHash: digest(sourceBytes), sourceType: pdf ? 'pdf' : 'text', parserVersion: jdParserVersion, taxonomyVersion: taxonomy.version }) : null
+    sourceKey, sourceHash: digest(sourceBytes), sourceType, parserVersion: jdParserVersion, taxonomyVersion: taxonomy.version }) : null
   const draft = { schemaVersion: 2, id, ownerId: account.id, companyId: company.id, company: company.name,
     revision: 1, state: 'Draft', fields, parserVersion: parsed?.parserVersion ?? jdParserVersion, warnings: parsed?.warnings ?? [],
-    parsedKey: parsed ? randomUUID() + '.json' : null, sourcePdfKey: pdf ? sourceKey ?? randomUUID() + '.pdf' : null,
+    parsedKey: parsed ? randomUUID() + '.json' : null, sourceType,
+    sourceFileKey: pdf ? sourceKey ?? randomUUID() + '.' + sourceType : null,
     ...(plan ? { sourceKey, processingTaskId: plan.task.id } : {}),
     createdAt: at, updatedAt: at }
   const quotaKey = 'draft-quota:' + company.id
@@ -116,8 +118,8 @@ export async function createJobDraft(store, account, request, readJson, processi
   let rejected = false
   try {
     if (parsed) await store.putFile(draft.parsedKey, Buffer.from(JSON.stringify(parsed)), { contentType: 'application/json' })
-    if (processing) await store.putFile(sourceKey, sourceBytes, { contentType: pdf ? 'application/pdf' : 'text/plain' })
-    else if (pdf) await store.putFile(draft.sourcePdfKey, pdf.bytes)
+    if (processing) await store.putFile(sourceKey, sourceBytes, { contentType: pdf?.contentType ?? 'text/plain' })
+    else if (pdf) await store.putFile(draft.sourceFileKey, pdf.bytes, { contentType: pdf.contentType })
     transactionAttempted = true
     if (!await store.transact([
       { type: 'create', key: draftKey(id), value: draft, indexes: { scope: 'job-drafts', secondary: 'company-drafts:' + company.id } },
@@ -129,8 +131,8 @@ export async function createJobDraft(store, account, request, readJson, processi
     if (saved?.id === draft.id) { if (plan) await notifyTask(processing.notify, plan.task.id); return projection(store, saved) }
     if ((!transactionAttempted || rejected) && saved !== undefined) {
       if (draft.parsedKey) await store.removeFile(draft.parsedKey).catch(() => {})
-      if (draft.sourcePdfKey) await store.removeFile(draft.sourcePdfKey).catch(() => {})
-      if (sourceKey && sourceKey !== draft.sourcePdfKey) await store.removeFile(sourceKey).catch(() => {})
+      if (draft.sourceFileKey) await store.removeFile(draft.sourceFileKey).catch(() => {})
+      if (sourceKey && sourceKey !== draft.sourceFileKey) await store.removeFile(sourceKey).catch(() => {})
     }
     throw error
   }

@@ -1,0 +1,11 @@
+✔ DOCX CV/JD use actual sync and isolated-worker flows; private files, immutable pin and unscored manual application remain correct (630.7313ms)
+✔ synthetic Vietnamese/English DOCX retains body text, Unicode and exact structured evidence with logical-page warnings (15.7496ms)
+✔ DOCX rejects traversal, duplicate/macro/encrypted archives, expansion bombs, CRC/truncation and malformed/DTD XML (13.2527ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 751.5001

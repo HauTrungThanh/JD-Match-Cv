@@ -1,6 +1,6 @@
 # Tiến độ — nguồn chủ
 
-Cập nhật 29/11/2026, Asia/Ho_Chi_Minh. Phát triển/kiểm thử local, push từng phase sau nghiệm thu theo ADR0005. Chưa gọi AWS account hoặc deploy. Nhánh đang làm: `phase-6-local-quality-and-readiness`, base `phase-5-ats-history@ff6e8247b7e12bf69d76e1d16b69df22d06d7aae`.
+Cập nhật 29/11/2026, Asia/Ho_Chi_Minh. Phát triển/kiểm thử local, push từng phase sau nghiệm thu theo ADR0005. Chưa gọi AWS account hoặc deploy. Nhánh đang làm: `phase-7-docx-ingestion`, base `phase-6-local-quality-and-readiness@f123258352818b2a92794e93a35736e3b9bdfaea`.
 
 Phase 0 đã push và xác minh remote ref trùng `f4aa64c029def8251abdafee01ec60c7d3411a89`. Phase 1 đã push và xác minh remote ref trùng `9cb5ba6da4983c4e9ed3cac714a10e050d9f6239`. Phase2 đã push và xác minh remote ref `ac300408cf7c19a7c62ebfbcde38945914a27085`. Phase3 đã push và xác minh remote ref `b5744c8bebb451f940341920730f7ce15de86554`. Main vẫn `46b4cdc364d4c6ca5a45c35833592233874ee34b`, chưa merge.
 
@@ -28,9 +28,10 @@ Phase 0 đã push và xác minh remote ref trùng `f4aa64c029def8251abdafee01ec6
 | P61a/P61b | VERIFIED local / CI configured | ESLint/types/full60 tests/build, source guard/advisory audit0; remote CI chưa được xác minh; Phase6 report |
 | P70a | VERIFIED proposal/rehearsal local | Payload shared local API test, IAM diff và rollout/rollback/cost assumptions; SAM/IAM/cloud runtime chưa kiểm chứng; ADR0014 |
 | P70b | AWAITING NEW APPROVAL | Không deploy; cloud worker/operator integration và SAM validation còn gap |
-| P22/P51/P60/P62/P80 | TODO / phụ thuộc task | Acceptance criteria tại REFACTORING_PLAN; không coi thiết kế là chức năng |
+| P22a | VERIFIED local | DOCX bounded ZIP/XML, CV/JD sync+worker, exact evidence, private MIME, manual application pin;63 tests + browser, Phase7 report |
+| P22b/P51/P60/P62/P80 | TODO / phụ thuộc task | Acceptance criteria tại REFACTORING_PLAN; không coi thiết kế là chức năng |
 
-Structured parser/CV versions/JD drafts/taxonomy/durable document queue, ATS history, candidate fields, job lifecycle và Administrator API/UI đã có local. Matching score/ranking hoãn theo ADR0010. Lint/CI non-deploy và cloud proposal đã có Phase6. OCR/DOCX, notifications/messages, cursor jobs/CDN chưa hoàn thành; cloud rollout chưa được duyệt mới.
+Structured PDF/DOCX parser/CV versions/JD drafts/taxonomy/durable document queue, ATS history, candidate fields, job lifecycle và Administrator API/UI đã có local. Matching score/ranking hoãn theo ADR0010. Lint/CI non-deploy và cloud proposal đã có Phase6. OCR, notifications/messages, cursor jobs/CDN chưa hoàn thành; cloud rollout chưa được duyệt mới.
 
 ## Nghiệm thu Phase2
 
@@ -91,4 +92,8 @@ Automated browser E2E/toàn bộ thiết bị/accessibility, actual AWS state/IA
 
 ## Phase6 hiện tại
 
-P61a/P61b/P70a hoàn tất phạm vi local. [Báo cáo Phase6](PHASE_6_REPORT.md), [cloud proposal](CLOUD_READINESS.md) và [ADR0014](adr/0014-local-quality-and-cloud-readiness.md). 60 tests, lint/types/build đạt; npm audit toàn dependency0 advisory. Remote CI chưa có bằng chứng run. P70b chờ duyệt; không đổi template/IAM/stack. Các Should-have khác tiếp tục phase riêng. Push/ref ghi sau commit, không tự merge main.
+P61a/P61b/P70a hoàn tất phạm vi local. [Báo cáo Phase6](PHASE_6_REPORT.md), [cloud proposal](CLOUD_READINESS.md) và [ADR0014](adr/0014-local-quality-and-cloud-readiness.md). 60 tests, lint/types/build đạt; npm audit toàn dependency0 advisory. Remote CI chưa có bằng chứng run. Phase6 đã push/ref verified `f123258352818b2a92794e93a35736e3b9bdfaea`. P70b chờ duyệt; không đổi template/IAM/stack.
+
+## Phase7 hiện tại
+
+P22a DOCX hoàn tất local trên nhánh riêng, [báo cáo](PHASE_7_REPORT.md).63 tests trên Node22.23.5, lint/types/build, API sync/worker và manual browser candidate upload→parse→submit/HR manual/JD Pending→ready. ZIP/XML safety tests không phải malware scan. Không đổi AWS/IAM/infra hoặc thêm scoring; OCR P22b chưa hoàn tất.

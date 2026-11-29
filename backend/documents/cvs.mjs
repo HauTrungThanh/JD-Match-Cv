@@ -5,6 +5,8 @@ import { digest, notifyTask, taskPlan } from '../processing/tasks.mjs'
 import { versionWithProcessing } from '../processing/results.mjs'
 import { cvParserVersion } from './structured.mjs'
 import { taxonomy } from '../taxonomy/skills.mjs'
+import { docxMime, privateDocumentResponse } from './formats.mjs'
+import { validateDocx } from './docx.mjs'
 
 export class DocumentError extends Error {
   constructor(status, message) { super(message); this.status = status }
@@ -15,17 +17,26 @@ const conflict = () => documentFail(409, 'CV vừa thay đổi. Tải lại thư
 const candidateOnly = (account) => { if (account.role !== 'candidate') documentFail(403, 'Thư viện CV chỉ dành cho ứng viên.') }
 const safeName = (name) => name.replace(/[\u0000-\u001f\u007f/\\]/g, '_').slice(-160) || 'cv.pdf'
 
-export async function pdfUpload(request) {
-  if (!request.headers.get('content-type')?.toLowerCase().startsWith('multipart/form-data;')) documentFail(415, 'Tải lên bằng biểu mẫu PDF.')
-  let form
-  try { form = await request.formData() } catch { documentFail(400, 'Không đọc được biểu mẫu PDF.') }
-  const file = form.get('cv') ?? form.get('jd')
-  if (!(file instanceof File) || !file.size || !file.name.toLowerCase().endsWith('.pdf')) documentFail(400, 'Chọn tệp PDF có nội dung.')
-  if (file.type && !['application/pdf', 'application/octet-stream'].includes(file.type)) documentFail(415, 'Loại tệp không phải PDF.')
-  if (file.size > maxDocumentBytes) documentFail(413, 'PDF tối đa 3 MB.')
+export async function documentFile(file) {
+  if (!(file instanceof File) || !file.size || !/\.(pdf|docx)$/i.test(file.name)) documentFail(400, 'Chọn tệp PDF hoặc DOCX có nội dung.')
+  const sourceType = file.name.toLowerCase().endsWith('.docx') ? 'docx' : 'pdf'
+  const contentType = sourceType === 'docx' ? docxMime : 'application/pdf'
+  if (file.type && ![contentType, 'application/octet-stream'].includes(file.type)) documentFail(415, 'Loại tệp không khớp PDF hoặc DOCX.')
+  if (file.size > maxDocumentBytes) documentFail(413, 'Tài liệu tối đa 3 MB.')
   const bytes = Buffer.from(await file.arrayBuffer())
-  if (bytes.subarray(0, 5).toString('ascii') !== '%PDF-') documentFail(400, 'Nội dung tệp không đúng định dạng PDF.')
-  return { bytes, fileName: safeName(file.name), form }
+  if (sourceType === 'pdf' && bytes.subarray(0, 5).toString('ascii') !== '%PDF-') documentFail(400, 'Nội dung tệp không đúng định dạng PDF.')
+  if (sourceType === 'docx') {
+    try { validateDocx(bytes) } catch { documentFail(400, 'DOCX không hợp lệ, chứa nội dung không hỗ trợ hoặc vượt giới hạn giải nén.') }
+  }
+  return { bytes, fileName: safeName(file.name), sourceType, contentType }
+}
+
+export async function documentUpload(request) {
+  if (!request.headers.get('content-type')?.toLowerCase().startsWith('multipart/form-data;')) documentFail(415, 'Tải lên bằng biểu mẫu PDF hoặc DOCX.')
+  let form
+  try { form = await request.formData() } catch { documentFail(400, 'Không đọc được biểu mẫu tài liệu.') }
+  const file = form.get('cv') ?? form.get('jd')
+  return { ...await documentFile(file), form }
 }
 
 function cvProjection(cv, version, defaultId) {
@@ -87,7 +98,7 @@ export async function listCvVersions(store, account, id) {
 function resumeFor(version) { return { fileKey: version.fileKey, fileName: version.fileName, uploadedAt: version.uploadedAt } }
 export async function uploadCv(store, request, account, id, processing = false) {
   candidateOnly(account)
-  const upload = await pdfUpload(request)
+  const upload = await documentUpload(request)
   const profile = await profileState(store, account, true)
   const current = id ? (await resolveCv(store, account, id)).cv : null
   if (current && Number(upload.form.get('revision')) !== current.revision) conflict()
@@ -98,10 +109,11 @@ export async function uploadCv(store, request, account, id, processing = false) 
   if (!current && count >= 20) documentFail(409, 'Thư viện tối đa 20 CV, bao gồm CV đã xóa khỏi danh sách.')
   const uploadedAt = new Date().toISOString()
   const version = { schemaVersion: documentSchemaVersion, id: randomUUID(), cvId, candidateId: account.id, number,
-    fileKey: randomUUID() + '.pdf', fileName: upload.fileName, uploadedAt, processingState: 'Unprocessed', parsedKey: null, parserVersion: null }
+    fileKey: randomUUID() + '.' + upload.sourceType, fileName: upload.fileName, sourceType: upload.sourceType,
+    uploadedAt, processingState: 'Unprocessed', parsedKey: null, parserVersion: null }
   const plan = processing ? taskPlan({ kind: 'cv-parse', ownerId: account.id, documentId: version.id,
-    sourceKey: version.fileKey, sourceHash: digest(upload.bytes), sourceType: 'pdf', parserVersion: cvParserVersion, taxonomyVersion: taxonomy.version }) : null
-  const ingestion = plan ? { processingState: 'Pending', processingError: null, parserVersion: cvParserVersion, parsed: null } : await ingestCv(upload.bytes, version.id)
+    sourceKey: version.fileKey, sourceHash: digest(upload.bytes), sourceType: upload.sourceType, parserVersion: cvParserVersion, taxonomyVersion: taxonomy.version }) : null
+  const ingestion = plan ? { processingState: 'Pending', processingError: null, parserVersion: cvParserVersion, parsed: null } : await ingestCv(upload.bytes, version.id, upload.sourceType)
   if (plan) version.processingTaskId = plan.task.id
   version.processingState = ingestion.processingState
   version.processingError = ingestion.processingError
@@ -123,7 +135,7 @@ export async function uploadCv(store, request, account, id, processing = false) 
   let transactionAttempted = false
   let rejected = false
   try {
-    await store.putFile(version.fileKey, upload.bytes)
+    await store.putFile(version.fileKey, upload.bytes, { contentType: upload.contentType })
     if (ingestion.parsed) await store.putFile(version.parsedKey, Buffer.from(JSON.stringify(ingestion.parsed)), { contentType: 'application/json' })
     transactionAttempted = true
     if (!await store.transact(operations)) { rejected = true; conflict() }
@@ -162,20 +174,11 @@ export async function changeCv(store, account, id, data, remove = false) {
   return remove ? { removed: true } : cvProjection(next, await versionWithProcessing(store, version), nextProfile.defaultCvId)
 }
 
-export function privatePdfResponse(file, name, download = false) {
-  const filename = encodeURIComponent(name).replace(/['()]/g, (c) => '%' + c.charCodeAt(0).toString(16))
-  return new Response(file.bytes, { headers: {
-    'Cache-Control': 'no-store', 'Content-Type': 'application/pdf', 'Content-Length': String(file.size),
-    'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox",
-    'Content-Disposition': `${download ? 'attachment' : 'inline'}; filename="cv.pdf"; filename*=UTF-8''${filename}`,
-  } })
-}
-
 export async function readCvFile(store, account, cvId, id, download) {
   const { version } = await resolveCvVersion(store, account, cvId, id)
   let file
   try { file = await store.getFile(version.fileKey) } catch { documentFail(404, 'Tệp CV chưa sẵn sàng hoặc không còn tồn tại.') }
-  return privatePdfResponse(file, version.fileName, download)
+  return privateDocumentResponse(file, version.fileName, download)
 }
 
 export async function readParsedCv(store, account, cvId, id) {
@@ -185,5 +188,5 @@ export async function readParsedCv(store, account, cvId, id) {
   try {
     const file = await store.getFile(version.parsedKey)
     return { processingState: version.processingState, errorCode: null, document: JSON.parse(Buffer.from(file.bytes).toString('utf8')) }
-  } catch { documentFail(409, 'Dữ liệu phân tích chưa sẵn sàng. CV PDF gốc vẫn được giữ nguyên.') }
+  } catch { documentFail(409, 'Dữ liệu phân tích chưa sẵn sàng. CV gốc vẫn được giữ nguyên.') }
 }

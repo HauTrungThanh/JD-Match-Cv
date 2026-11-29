@@ -118,7 +118,8 @@ function CandidateDetails({ job, candidate }: { job: Job; candidate: EvaluatedCa
           <div>
             <h4>{candidate.reviewState === 'pending' ? 'Đang phân tích CV' : 'Chưa có điểm'}</h4>
             <p>{candidate.reviewState === 'pending' ? 'Hồ sơ đã được tiếp nhận. Chọn “Tải lại hồ sơ” để xem kết quả sau khi xử lý xong.' :
-              'Máy chủ chưa trích xuất được nội dung đủ rõ. Xem PDF gốc để đối chiếu hồ sơ.'}</p>
+              candidate.fileName.toLowerCase().endsWith('.docx') ? 'Hồ sơ DOCX dành cho nhà tuyển dụng xem thủ công. Tải tệp gốc để đối chiếu nội dung.' :
+              'Máy chủ chưa trích xuất được nội dung đủ rõ. Xem tệp gốc để đối chiếu hồ sơ.'}</p>
           </div>
         </div>
       ) : (

@@ -5,12 +5,12 @@ export const digest = (bytes) => createHash('sha256').update(bytes).digest('hex'
 export const taskPolicy = Object.freeze({ version: 'processing-v1', maxAttempts: 3, leaseMs: 45_000, timeoutMs: 15_000, retryBaseMs: 1000 })
 const iso = (at) => new Date(at).toISOString()
 const timestamp = (at) => { const value = Number(at); if (!Number.isFinite(value) || value < 0) throw new TypeError('Invalid task clock'); return value }
-const safeErrors = new Set(['page-limit', 'text-limit', 'no-readable-text', 'unreadable-pdf', 'parse-failed', 'source-missing', 'source-changed', 'worker-timeout', 'worker-failed', 'storage-unavailable', 'lease-expired', 'version-unavailable'])
+const safeErrors = new Set(['page-limit', 'text-limit', 'no-readable-text', 'unreadable-pdf', 'unreadable-docx', 'unsafe-docx', 'docx-expansion-limit', 'parse-failed', 'source-missing', 'source-changed', 'worker-timeout', 'worker-failed', 'storage-unavailable', 'lease-expired', 'version-unavailable'])
 export const safeTaskError = (code) => safeErrors.has(code) ? code : 'worker-failed'
-const permanentErrors = new Set(['page-limit', 'text-limit', 'no-readable-text', 'unreadable-pdf', 'source-missing', 'source-changed', 'version-unavailable'])
+const permanentErrors = new Set(['page-limit', 'text-limit', 'no-readable-text', 'unreadable-pdf', 'unreadable-docx', 'unsafe-docx', 'docx-expansion-limit', 'source-missing', 'source-changed', 'version-unavailable'])
 
 export function taskPlan({ kind, ownerId, companyId = null, documentId, sourceKey, sourceHash, sourceType, parserVersion, taxonomyVersion }, at = Date.now()) {
-  if (!['cv-parse', 'jd-parse'].includes(kind) || !ownerId || !documentId || !sourceKey || !/^[a-f0-9]{64}$/.test(sourceHash) || !['pdf', 'text'].includes(sourceType) || !parserVersion || !taxonomyVersion) throw new TypeError('Invalid task input')
+  if (!['cv-parse', 'jd-parse'].includes(kind) || !ownerId || !documentId || !sourceKey || !/^[a-f0-9]{64}$/.test(sourceHash) || !['pdf', 'docx', 'text'].includes(sourceType) || !parserVersion || !taxonomyVersion) throw new TypeError('Invalid task input')
   const identity = { kind, ownerId, companyId, documentId, sourceHash, sourceType, parserVersion, taxonomyVersion, policyVersion: taskPolicy.version }
   const id = digest(JSON.stringify(identity))
   const task = { schemaVersion: 1, id, ...identity, sourceKey, state: 'Pending', attempts: 0, maxAttempts: taskPolicy.maxAttempts,

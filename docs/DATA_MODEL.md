@@ -1,5 +1,11 @@
 # Data model và access patterns
 
+## Bổ sung Phase7 — DOCX local
+
+CVVersion thêm `sourceType:'pdf'|'docx'` trong JSON; legacy suy từ fileName. JD draft mới giữ `sourceType` và `sourceFileKey`; reader không sửa sourcePdfKey của draft cũ. ProcessingTask identity chấp nhận docx, safe/permanent errors thêm unreadable-docx/unsafe-docx/docx-expansion-limit. Parsed JSON DOCX có sourceType/extractionVersion `docx-text-v1` và warning text-only/logical pages, parser/taxonomy v2 giữ nguyên.
+
+Application DOCX thêm sourceType, reviewState=manual, review.manualReview=true/evidence rỗng; không scoring mới. FileName/fileKey/CV pin và copy bất biến giữ nguyên. Mọi private response chọn MIME từ validated filename và buộc DOCX attachment; không public file key. Schema2 additive, không table/index/IAM/migration thật. [ADR0015](adr/0015-bounded-docx-ingestion.md).
+
 ## Persistence As-Is
 
 SQLite: `records(key PRIMARY KEY, scope, secondary, value JSON string, expires)` + indexes; rate_limits riêng. DynamoDB: `key:S`, `value:S` serialized JSON, optional `scope:S`, `secondary:S`, `expires:N` TTL; hai GSI projection ALL. `get` AWS consistent read; GSI query eventual. Adapter query hết pages nội bộ, API chưa trả cursor.

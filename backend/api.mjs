@@ -11,7 +11,8 @@ import { evaluateApplication } from './matching/rubric.mjs'
 import { appendStatusTransition, applicationHistoryVersion, initialApplicationHistory, publicStatusHistory, validStatusRequestId } from './applications/history.mjs'
 import { acceptCompanyInvite, claimCompany, CompanyError, companyIdForName, getCompanyInvite, hasCompanyAccess, inviteCompanyHr, listCompanyMembers, listCompanies, readCompanyLogo, saveCompanyLogo, saveCompanyProfile, seedCompanyProfiles } from './companies.mjs'
 import { getPersonalProfile, getProfessionalProfile, ProfileError, readCandidateCv, recommendJobs, saveCandidateCv, saveProfessionalProfile, updatePersonalProfile } from './profile.mjs'
-import { changeCv, DocumentError, listCvs, listCvVersions, readCvFile, readParsedCv, resolveCvVersion, uploadCv } from './documents/cvs.mjs'
+import { changeCv, documentFile, DocumentError, listCvs, listCvVersions, readCvFile, readParsedCv, resolveCvVersion, uploadCv } from './documents/cvs.mjs'
+import { mimeForName, privateDocumentResponse } from './documents/formats.mjs'
 import { createJobDraft, getJobDraft, listJobDrafts, publishJobDraft, saveJobDraft } from './documents/job-drafts.mjs'
 import { taskKey, taskProjection } from './processing/tasks.mjs'
 import { jobLifecycle, transitionJob } from './jobs/lifecycle.mjs'
@@ -354,7 +355,7 @@ function newest(items, field) {
 
 async function createApplication(store, request, account, deferReview = false) {
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('multipart/form-data;')) {
-    fail(415, 'Nộp hồ sơ bằng tệp PDF.')
+    fail(415, 'Nộp hồ sơ bằng tệp PDF hoặc DOCX.')
   }
   let form
   try { form = await request.formData() } catch { fail(400, 'Không thể đọc biểu mẫu nộp hồ sơ.') }
@@ -379,18 +380,18 @@ async function createApplication(store, request, account, deferReview = false) {
     const cvVersionId = requiredText(form.get('cvVersionId'), 'Phiên bản CV', 80)
     pinned = await resolveCvVersion(store, account, cvId, cvVersionId)
     const source = await store.getFile(pinned.version.fileKey)
-    pdf = new File([source.bytes], pinned.version.fileName, { type: 'application/pdf' })
+    pdf = new File([source.bytes], pinned.version.fileName, { type: mimeForName(pinned.version.fileName) })
   }
-  if (!(pdf instanceof File) || !pdf.name.toLowerCase().endsWith('.pdf') || !pdf.size) fail(400, 'Chọn một tệp PDF.')
-  if (pdf.size > maxPdfBytes) fail(413, 'CV PDF tối đa 3 MB.')
-  const bytes = Buffer.from(await pdf.arrayBuffer())
-  if (bytes.subarray(0, 5).toString('ascii') !== '%PDF-') fail(400, 'Nội dung tệp không đúng định dạng PDF.')
-  const fileKey = randomUUID() + '.pdf'
+  const upload = await documentFile(pdf)
+  const { bytes, sourceType, contentType } = upload
+  // DOCX is a human-reviewed attachment. Do not extend the legacy PDF scoring path.
+  const deferredPdf = deferReview && sourceType === 'pdf'
+  const fileKey = randomUUID() + '.' + sourceType
   const submittedAt = new Date().toISOString()
   const application = {
     id, jobId, candidateId: account.id, candidateName: account.name,
     ...(pinned ? { schemaVersion: 2, cvId: pinned.cv.id, cvVersionId: pinned.version.id } : {}),
-    fileName: pdf.name.replace(/[\u0000-\u001f\u007f/\\]/g, '_').slice(-160),
+    fileName: upload.fileName, ...(sourceType === 'docx' ? { sourceType } : {}),
     fileKey, submittedAt, status: applicationStatuses[0],
     statusHistoryVersion: applicationHistoryVersion, statusHistoryComplete: true, statusHistoryNeedsReview: false,
     statusHistory: [],
@@ -398,7 +399,7 @@ async function createApplication(store, request, account, deferReview = false) {
   application.statusHistory = initialApplicationHistory(application, account)
   const indexes = { scope: jobKey, secondary: 'candidate:' + account.id }
   try {
-    await store.putFile(fileKey, bytes)
+    await store.putFile(fileKey, bytes, { contentType })
     let reviewedVersion = 0
     let review
     for (let attempt = 0; attempt < 4; attempt++) {
@@ -406,11 +407,11 @@ async function createApplication(store, request, account, deferReview = false) {
       assertAccepting()
       const version = job.criteriaVersion ?? 1
       if (reviewedVersion !== version) {
-        review = deferReview ? { manualReview: true, evidence: {} } : await reviewPdf(bytes, job.criteria)
+        review = deferredPdf || sourceType === 'docx' ? { manualReview: true, evidence: {} } : await reviewPdf(bytes, job.criteria)
         reviewedVersion = version
       }
       const scored = { ...application, review, criteriaVersion: version, jobSnapshot: publicJob(job),
-        ...(deferReview ? { reviewState: 'pending', criteriaSnapshot: job.criteria } : {}) }
+        ...(deferredPdf ? { reviewState: 'pending', criteriaSnapshot: job.criteria } : sourceType === 'docx' ? { reviewState: 'manual' } : {}) }
       // Extraction may finish after midnight; decide eligibility again immediately before saving.
       assertAccepting()
       // The first successful submission seals the exact rubric used to review its CV.
@@ -749,12 +750,7 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
           if (detail && method === 'GET' && detail[2]) {
             const { application } = await ownedApplication(store, detail[1], account)
             const file = await store.getFile(application.fileKey)
-            return new Response(file.bytes, { headers: {
-              'Cache-Control': 'no-store', 'Content-Type': 'application/pdf',
-              'Content-Length': String(file.size),
-              'Content-Disposition': "attachment; filename=cv.pdf; filename*=UTF-8''" +
-                encodeURIComponent(application.fileName).replace(/['()]/g, (character) => '%' + character.charCodeAt(0).toString(16)),
-            } })
+            return privateDocumentResponse(file, application.fileName, true)
           }
         }
       }
