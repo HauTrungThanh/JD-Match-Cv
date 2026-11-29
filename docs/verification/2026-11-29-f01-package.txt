@@ -1,0 +1,13 @@
+Command (PowerShell, offline local packaging):
+$env:npm_config_offline = 'true'; $env:npm_config_audit = 'false'; $env:npm_config_fund = 'false'; npm.cmd run package:aws
+Exit code: 0
+Scope: local only; 2026-11-29 Asia/Ho_Chi_Minh
+
+> jd-match-cv@0.1.0 package:aws
+> node scripts/package-aws.mjs
+
+removed 18 packages in 434ms
+AWS artifact ready: C:\Users\ADMIN\Documents\ChatGPT\Jd match cv\JD-Match-Cv\.aws-build
+Top-level entries: backend, dist, node_modules, package-lock.json, package.json, shared
+
+No AWS deployment or cloud request performed.

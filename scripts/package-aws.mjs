@@ -19,8 +19,11 @@ const runtimeModules = [
   'backend/fixtures.mjs',
   'backend/sample-job-dates.mjs',
   'shared/job-dates.mjs',
+  'shared/application-workflow.mjs',
+  'shared/job-eligibility.mjs',
   'backend/auth/reset-delivery.mjs',
   'backend/matching/score.mjs',
+  'backend/matching/rubric.mjs',
   'backend/storage/aws-store.mjs',
 ]
 

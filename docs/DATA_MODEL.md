@@ -18,6 +18,8 @@ SQLite: `records(key PRIMARY KEY, scope, secondary, value JSON string, expires)`
 
 Files local ở uploads; AWS `cv/` và `logos/`, private. Dates public ISO 8601 hoặc null, formatter VN. Deadline nhập YYYY-MM-DD được chuẩn hóa cuối ngày Asia/Ho_Chi_Minh. Không đổi publishedAt khi chỉnh rubric. F01 không thay field/key/index/schema nào.
 
+Phase1/F02–F03 không đổi persistence schema. Public applicationAvailability và HR assessment là derived response fields, không ghi đè dates/review/application records. Assessment ghi algorithmVersion/criteriaVersion ở response; persistence MatchingResult/Run còn thuộc Phase4.
+
 ## Logical ERD — As-Is
 
 ```mermaid

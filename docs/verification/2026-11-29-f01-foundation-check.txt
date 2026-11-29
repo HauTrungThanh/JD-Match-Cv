@@ -1,0 +1,14 @@
+Command: node scripts/check-local-foundation.mjs
+Exit code: 0
+Scope: local only; 2026-11-29 Asia/Ho_Chi_Minh
+
+{
+  "scope": "local-only",
+  "requiredDocumentsPresent": 18,
+  "section27Present": true,
+  "identicalRuntimeModules": 15,
+  "packagedApiImport": "passed",
+  "sharedPolicy": "passed",
+  "localMarkdownLinks": 85,
+  "markdownFilesChecked": 30
+}

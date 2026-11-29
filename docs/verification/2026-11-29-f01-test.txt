@@ -1,0 +1,34 @@
+Command: npm.cmd test
+Exit code: 0
+Scope: local only; 2026-11-29 Asia/Ho_Chi_Minh
+
+
+> jd-match-cv@0.1.0 test
+> node --test backend/tests/*.test.mjs
+
+▶ guest browse, candidate submission, and admin ownership against the actual API
+  ✔ workflow policy enforces ownership, forward-only updates and idempotency (9.6079ms)
+  ✔ simultaneous status changes reject a stale write instead of overwriting the winner (5.8015ms)
+  ✔ concurrent submissions keep one application and its PDF (19.2269ms)
+  ✔ a rubric edit during the first submission triggers a review with the new version (16.1002ms)
+✔ guest browse, candidate submission, and admin ownership against the actual API (471.8413ms)
+✔ persisted workflow labels remain ordered and immutable (1.9957ms)
+✔ all 16 transitions preserve forward skips, same-state idempotency and no rollback (0.3858ms)
+✔ unknown or malformed statuses fail closed without coercion (0.2889ms)
+✔ demo login is opt-in and limited to the demo accounts (167.8265ms)
+✔ remembered sessions persist and a reset link is consumed once (325.6386ms)
+✔ absolute dates use DD/MM/YYYY and Vietnam calendar days (0.7329ms)
+✔ relative time counts calendar days, including midnight, month and year boundaries (0.2418ms)
+✔ missing and invalid inputs never become dates or unsafe UI strings (0.3283ms)
+✔ future days have a neutral label; future instants on today still belong to today (0.1171ms)
+✔ deadline includes the full Vietnam calendar day and normalizes ISO offsets (0.1109ms)
+✔ every sample job has independent valid dates with a deadline on or after publication (1.3913ms)
+✔ publication dates persist through API and seeds; deadlines validate on the server (185.6235ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 643.9392

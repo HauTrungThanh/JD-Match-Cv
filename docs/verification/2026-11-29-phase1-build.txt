@@ -1,0 +1,12 @@
+Command: npm.cmd run build
+Scope: Phase 1 local
+Exit code: 1
+
+> jd-match-cv@0.1.0 build
+> tsc --noEmit && vite build frontend --base ./ --outDir ../dist --emptyOutDir && node scripts/compress-static.mjs
+
+frontend/src/features/recruiter/RecruitingDashboard.tsx(177,3): error TS2322: Type '{ name: string; initials: string; title: string; experience: "Đã nộp" | "Đang xem xét" | "Mời phỏng vấn" | "Đã kết thúc"; color: string; algorithmVersion: typeof rubricAlgorithmVersion; ... 19 more ...; reviewState?: "pending" | "completed" | "manual"; }' is not assignable to type 'Candidate'.
+  Type '{ name: string; initials: string; title: string; experience: "Đã nộp" | "Đang xem xét" | "Mời phỏng vấn" | "Đã kết thúc"; color: string; algorithmVersion: typeof rubricAlgorithmVersion; ... 19 more ...; reviewState?: "pending" | "completed" | "manual"; }' is not assignable to type 'Omit<PrivateApplication, "status">'.
+    Types of property 'criteriaVersion' are incompatible.
+      Type 'number | null' is not assignable to type 'number'.
+        Type 'null' is not assignable to type 'number'.

@@ -7,7 +7,7 @@
 - No `lint` script, no ESLint/Prettier test and no project `.github` CI at audit baseline.
 - These do not test browser E2E, Lambda, AWS, measured cost, concurrent AWS load or model quality.
 
-Task F01 (Phase 1) sẽ bổ sung `scripts/check-local-foundation.mjs` để kiểm tra package/docs tại local. Script đó chưa thuộc commit Phase 0. Phase 0 kiểm tra source snapshot riêng, không dùng prototype Phase 1 để chứng minh kết quả.
+Sau build và đóng gói offline local, chạy `node scripts/check-local-foundation.mjs` để kiểm tra tài liệu chủ, section27, liên kết file Markdown (không truy cập web), relative runtime imports và hash source/artifact, import API/shared policy. Script không khởi tạo handler Lambda hoặc gọi AWS. Nó không thay SAM validation, kiểm tra dependency động hay browser E2E.
 
 ## Task gate
 

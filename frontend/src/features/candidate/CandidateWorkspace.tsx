@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, MouseEvent } from 'react'
 import { ArrowLeft, CalendarDays, CheckCircle2, ChevronRight, Clock3, FileText, MapPin, Search, Upload } from 'lucide-react'
 import { formatVietnamDate, toIsoDateTime } from '../../../../shared/job-dates.mjs'
+import { applicationAvailabilityMessage, jobApplicationAvailability } from '../../../../shared/job-eligibility.mjs'
+import { useCurrentDate } from '../../shared/useCurrentDate'
 import { companyHref, errorText, jobHref, searchKey } from '../../shared/model'
 import type { Account, Application, PublicJob } from '../../shared/model'
 import { TopBar } from '../../shared/TopBar'
@@ -26,10 +28,18 @@ function JobDetail({ job, account, application, onApply, onSignIn, onViewApplica
   const [applying, setApplying] = useState(false)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const company = useCompanyProfile(job.company ?? '')
+  const now = useCurrentDate()
+  // Keep a server rejection (including an invalid raw date hidden by the ISO projection).
+  // Recompute open snapshots so a tab left open across Vietnam midnight closes as well.
+  const availability = job.applicationAvailability?.accepting === false
+    ? job.applicationAvailability : jobApplicationAvailability(job, now)
 
   async function apply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (account?.role !== 'candidate') return
+    const current = job.applicationAvailability?.accepting === false
+      ? job.applicationAvailability : jobApplicationAvailability(job)
+    if (!current.accepting) { setError(applicationAvailabilityMessage(current)); return }
     const file = new FormData(event.currentTarget).get('cv')
     if (!(file instanceof File) || !file.name.toLowerCase().endsWith('.pdf') || file.size === 0 || file.size > 3 * 1024 * 1024) {
       setError('Chọn một tệp PDF có nội dung, tối đa 3 MB.')
@@ -127,6 +137,11 @@ function JobDetail({ job, account, application, onApply, onSignIn, onViewApplica
             <p>{application.fileName}</p>
             <small>Nộp ngày {formatVietnamDate(application.submittedAt)}</small>
             <button type="button" className="outline-button" onClick={onViewApplications}>Về đơn đã nộp</button>
+          </section>
+        ) : !availability.accepting ? (
+          <section className="panel job-submission" aria-label="Trạng thái nhận hồ sơ">
+            <h2>{availability.reason === 'expired' ? 'Đã hết hạn ứng tuyển' : 'Tạm ngừng nhận hồ sơ'}</h2>
+            <p role="status">{applicationAvailabilityMessage(availability)}</p>
           </section>
         ) : account?.role === 'candidate' ? (
           <form className="panel apply-form job-application" onSubmit={apply} aria-labelledby="job-application-heading">

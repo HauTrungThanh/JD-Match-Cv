@@ -1,0 +1,36 @@
+Command: npm.cmd test
+Scope: local; includes mocked Date and synthetic PDF integration
+Exit code: 0
+
+> jd-match-cv@0.1.0 test
+> node --test backend/tests/*.test.mjs
+
+▶ guest browse, candidate submission, and admin ownership against the actual API
+  ✔ workflow policy enforces ownership, forward-only updates and idempotency (6.4391ms)
+  ✔ simultaneous status changes reject a stale write instead of overwriting the winner (3.5323ms)
+  ✔ concurrent submissions keep one application and its PDF (17.5587ms)
+  ✔ a rubric edit during the first submission triggers a review with the new version (14.8529ms)
+✔ guest browse, candidate submission, and admin ownership against the actual API (385.2297ms)
+✔ persisted workflow labels remain ordered and immutable (1.5036ms)
+✔ all 16 transitions preserve forward skips, same-state idempotency and no rollback (0.3788ms)
+✔ unknown or malformed statuses fail closed without coercion (0.3176ms)
+✔ demo login is opt-in and limited to the demo accounts (136.8854ms)
+✔ remembered sessions persist and a reset link is consumed once (276.2274ms)
+✔ absolute dates use DD/MM/YYYY and Vietnam calendar days (0.6568ms)
+✔ relative time counts calendar days, including midnight, month and year boundaries (0.2145ms)
+✔ missing and invalid inputs never become dates or unsafe UI strings (0.2654ms)
+✔ future days have a neutral label; future instants on today still belong to today (0.1136ms)
+✔ deadline includes the full Vietnam calendar day and normalizes ISO offsets (0.1035ms)
+✔ every sample job has independent valid dates with a deadline on or after publication (0.9672ms)
+✔ application and recommendation endpoints enforce the same Vietnam deadline policy (275.2979ms)
+✔ deadline includes the final millisecond of the Vietnam day for dates and ISO offsets (2.6855ms)
+✔ legacy missing deadlines stay open; malformed dates and clocks fail closed (0.547ms)
+✔ publication dates persist through API and seeds; deadlines validate on the server (141.1196ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 535.6011

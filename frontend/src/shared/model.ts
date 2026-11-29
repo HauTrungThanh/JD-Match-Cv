@@ -33,16 +33,18 @@ export type PublicJob = {
   experience?: string
   publishedAt: string | null
   applicationDeadline: string | null
+  applicationAvailability?: import('../../../shared/job-eligibility.mjs').ApplicationAvailability
 }
 
 export type Criterion = { id: string; label: string; weight: number; required: boolean }
 export type Job = PublicJob & { criteria: Criterion[]; criteriaLocked: boolean; criteriaVersion: number }
-export type NewJob = Omit<PublicJob, 'id' | 'company' | 'publishedAt' | 'applicationDeadline'> & {
+export type NewJob = Omit<PublicJob, 'id' | 'company' | 'publishedAt' | 'applicationDeadline' | 'applicationAvailability'> & {
   company: string; applicationDeadline?: string; criteria: Omit<Criterion, 'id'>[]
 }
 
-export const applicationStatuses = ['Đã nộp', 'Đang xem xét', 'Mời phỏng vấn', 'Đã kết thúc'] as const
-export type ApplicationStatus = typeof applicationStatuses[number]
+export { applicationStatuses } from '../../../shared/application-workflow.mjs'
+export type { ApplicationStatus } from '../../../shared/application-workflow.mjs'
+import type { ApplicationStatus } from '../../../shared/application-workflow.mjs'
 export type MatchStatus = 'matched' | 'missing' | 'review'
 export type Evidence = Record<string, { status: MatchStatus; quote?: string; source?: string }>
 
@@ -57,6 +59,7 @@ export type Application = {
 }
 
 export type PrivateApplication = Application & {
+  assessment: import('../../../backend/matching/rubric.mjs').RubricAssessment
   evidence: Evidence; manualReview: boolean; hasCv: boolean; criteriaVersion: number
   reviewState?: 'pending' | 'completed' | 'manual'
 }

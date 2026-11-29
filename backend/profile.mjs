@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { extractText } from 'unpdf'
 import { publicJob } from './public-job.mjs'
+import { jobApplicationAvailability } from '../shared/job-eligibility.mjs'
 
 export const maxProfileCvBytes = 3 * 1024 * 1024
 
@@ -145,7 +146,7 @@ export async function recommendJobs(store, account) {
   if (resumeTerms.size < 3) fail(422, 'CV chưa có đủ văn bản để gợi ý việc làm.')
   const desiredTerms = tokens(account.desiredTitle ?? '')
   const jobs = await store.list('jobs')
-  return jobs.map((job) => {
+  return jobs.filter((job) => jobApplicationAvailability(job).accepting).map((job) => {
     return recommendationFor(publicJob(job), resumeTerms, desiredTerms)
   }).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score).slice(0, 8)
 }

@@ -30,9 +30,9 @@ Nền tảng tuyển dụng tiếng Việt: khách xem tin/công ty; ứng viên
 
 ## Giới hạn và nợ kỹ thuật đã thấy trong source
 
-1. `api.mjs` gom auth/jobs/applications; policy workflow trùng backend/UI ở baseline. Task F01 xử lý riêng workflow.
-2. HR score/ranking tính trong `RecruitingDashboard.tsx::evaluate`; chưa có backend matching result/version chuẩn.
-3. Recommendation GET tải/parse lại CV, đọc toàn bộ jobs, chưa lọc hết hạn và chưa cache. CreateApplication chưa chặn deadline đã qua.
+1. `api.mjs` gom auth/jobs/applications; Phase1/F01 đã dùng chung workflow policy backend/UI.
+2. Phase1/F03 đưa weighted rubric score/required counts/component points về backend pure domain và private API; chưa persist MatchingResult/Run theo chuẩn hybrid.
+3. Recommendation GET vẫn tải/parse lại CV, đọc toàn bộ jobs và chưa cache. Phase1/F02 đã loại deadline expired/invalid và chặn nộp đơn ở server/UI.
 4. Jobs API trả tất cả; pagination/filter phía client, GSI adapter tự đọc hết pages. Chưa đủ bằng chứng phục vụ hàng nghìn người đồng thời.
 5. PDF-only tối đa 3 MiB; chưa DOCX/OCR, CV version, parsed data hay task lifecycle tổng quát. Signature check không thay malware scanning.
 6. Chưa JD upload/Draft lifecycle, taxonomy, Administrator, messaging, notifications hoặc persistent audit trail.

@@ -51,6 +51,8 @@ Trạng thái hiện tại đặt trong cột Current; task ID trỏ roadmap. Pr
 
 ## Giữ / cải tiến / bổ sung
 
+Cập nhật sau Phase1: F01 shared workflow, F02 deadline eligibility và F03 backend rubric assessment đã tích hợp local. Bảng trên lưu kết quả audit baseline để đối chiếu; trạng thái nghiệm thu/push hiện hành ở PROGRESS, không suy ra toàn bộ ATS/matching đã hoàn thành từ ba task này.
+
 Giữ UI, dates, session, company isolation, private projections, snapshot transaction và store adapters. Tách policy/score từng bước; cải tiến deadline, recommendations và xử lý lỗi. Bổ sung structured ingestion, lifecycle và evaluation sau contract/migration. Không thay DB hoặc thêm service chỉ để tăng số lượng dịch vụ.
 
 ## Kết luận IAM có căn cứ

@@ -6,6 +6,7 @@ import { test } from 'node:test'
 import { bootstrapAdmin, createApi } from '../api.mjs'
 import { starterJobs } from '../fixtures.mjs'
 import { openLocalStore } from '../storage/local-store.mjs'
+import { cvPdf as syntheticPdf } from './helpers/pdf.mjs'
 
 const origin = 'http://127.0.0.1:4174'
 const testPassword = 'Test-only-password-32!'
@@ -62,7 +63,7 @@ test('guest browse, candidate submission, and admin ownership against the actual
     assert.deepEqual(Object.keys(publicJobs[0]), [
       'id', 'title', 'department', 'location', 'summary', 'responsibilities', 'company', 'workMode', 'employmentType', 'overtime', 'salary',
       'schedule', 'address', 'requirements', 'benefits', 'experience',
-      'publishedAt', 'applicationDeadline',
+      'publishedAt', 'applicationDeadline', 'applicationAvailability',
     ])
     assert.equal((await request('/api/admin/jobs')).status, 401)
     assert.equal((await request('/api/applications', { method: 'POST' })).status, 401)
@@ -144,11 +145,21 @@ test('guest browse, candidate submission, and admin ownership against the actual
     const application = await applied.json()
     assert.equal(application.evidence, undefined)
     assert.equal(application.criteriaVersion, undefined)
+    assert.equal(application.assessment, undefined)
     assert.equal((await request('/api/applications', { method: 'POST', session: candidate, form: form() })).status, 409)
     assert.equal((await edit(administrator, { ...nextRubric, criteriaVersion: 2 })).status, 409)
 
     const inbox = await (await request(`/api/admin/jobs/${job.id}/applications`, { session: administrator })).json()
     assert.equal(inbox[0].criteriaVersion, 2)
+    assert.equal(inbox[0].assessment.algorithmVersion, 'rubric-evidence-v1')
+    assert.equal(inbox[0].assessment.criteriaVersion, 2)
+    assert.equal(inbox[0].assessment.score, 70)
+    assert.equal(inbox[0].assessment.requiredMatched, 1)
+    assert.equal(inbox[0].assessment.requiredCount, 1)
+    assert.equal(inbox[0].assessment.status, 'qualified')
+    assert.equal((await store.get('application:' + application.id)).assessment, undefined)
+    const candidateItems = await (await request('/api/applications', { session: candidate })).json()
+    assert.ok(candidateItems.every((item) => item.assessment === undefined && item.evidence === undefined))
     const snapshot = await (await request(`/api/admin/jobs/${job.id}/applications?withJob=1`, { session: administrator })).json()
     assert.equal(snapshot.job.criteriaLocked, true)
     assert.equal(snapshot.job.criteriaVersion, snapshot.items[0].criteriaVersion)
@@ -166,6 +177,94 @@ test('guest browse, candidate submission, and admin ownership against the actual
       method: 'PATCH', data: { status: 'Mời phỏng vấn' }, session: administrator,
     })).status, 200)
     assert.equal((await (await request('/api/applications', { session: candidate })).json())[0].status, 'Mời phỏng vấn')
+
+    await t.test('workflow policy enforces ownership, forward-only updates and idempotency', async () => {
+      const path = `/api/admin/applications/${application.id}`
+      const change = (status, session = administrator, handler = api) => request(path, {
+        method: 'PATCH', data: { status }, session, handler,
+      })
+      assert.equal((await change('Đã kết thúc')).status, 200)
+      // Already at the last step: backward requests must not change the stored application.
+      assert.equal((await change('Đã nộp')).status, 409)
+      assert.equal((await change('Mời phỏng vấn')).status, 409)
+      assert.equal((await change('Hired')).status, 400)
+      assert.equal((await change(null)).status, 400)
+      assert.equal((await change('Đã kết thúc', candidate)).status, 403)
+      assert.equal((await change('Đã kết thúc', outsider)).status, 404)
+      assert.equal((await request(path, { method: 'PATCH', data: { status: 'Đã kết thúc' } })).status, 401)
+
+      const key = 'application:' + application.id
+      let applicationWrites = 0
+      const observeWrites = createApi({
+        ...store,
+        async update(recordKey, ...args) {
+          if (recordKey === key) applicationWrites += 1
+          return store.update(recordKey, ...args)
+        },
+      })
+      const unchanged = await change('Đã kết thúc', administrator, observeWrites)
+      assert.equal(unchanged.status, 200)
+      assert.equal((await unchanged.json()).status, 'Đã kết thúc')
+      assert.equal(applicationWrites, 0)
+      assert.equal((await store.get(key)).status, 'Đã kết thúc')
+
+      const stored = await store.get(key)
+      assert.equal(await store.update(key, { ...stored, status: 'legacy-unknown' }, stored), true)
+      assert.equal((await change('Đã nộp')).status, 409)
+      assert.equal((await store.get(key)).status, 'legacy-unknown')
+      assert.equal(await store.update(key, stored), true)
+    })
+
+    await t.test('simultaneous status changes reject a stale write instead of overwriting the winner', { timeout: 5000 }, async () => {
+      const key = 'application:' + application.id
+      const stored = await store.get(key)
+      // Set up an intermediate state in this isolated temporary database only.
+      assert.equal(await store.update(key, { ...stored, status: 'Đang xem xét' }, stored), true)
+      const { promise: bothRead, resolve: releaseReads } = Promise.withResolvers()
+      let reads = 0
+      const handler = createApi({
+        ...store,
+        async get(recordKey) {
+          const value = await store.get(recordKey)
+          if (recordKey === key && reads < 2) {
+            reads += 1
+            if (reads === 2) releaseReads()
+            await bothRead
+          }
+          return value
+        },
+      })
+      const responses = await Promise.all(['Mời phỏng vấn', 'Đã kết thúc'].map((status) => request(
+        `/api/admin/applications/${application.id}`, { method: 'PATCH', data: { status }, session: administrator, handler },
+      )))
+      assert.deepEqual(responses.map((response) => response.status).sort(), [200, 409])
+      const winner = await responses.find((response) => response.status === 200).json()
+      assert.equal((await store.get(key)).status, winner.status)
+      const candidateView = await (await request('/api/applications', { session: candidate })).json()
+      assert.equal(candidateView.find((item) => item.id === application.id).status, winner.status)
+    })
+
+    await t.test('private assessments keep pending/manual states unscored and never leak through candidate APIs', async () => {
+      for (const mode of ['pending', 'manual']) {
+        const response = await request('/api/admin/jobs', { method: 'POST', session: administrator,
+          data: { ...data, title: 'Synthetic ' + mode } })
+        const job = await response.json()
+        const payload = new FormData()
+        payload.set('jobId', job.id)
+        payload.set('cv', syntheticPdf(mode === 'manual' ? 'Unreadable scan' : undefined))
+        const submitted = await request('/api/applications', { method: 'POST', session: candidate, form: payload,
+          handler: mode === 'pending' ? createApi(store, { deferReview: true }) : api })
+        assert.equal(submitted.status, 201)
+        const publicItem = await submitted.json()
+        assert.equal(publicItem.assessment, undefined)
+        const items = await (await request(`/api/admin/jobs/${job.id}/applications`, { session: administrator })).json()
+        assert.equal(items[0].assessment.status, mode)
+        assert.equal(items[0].assessment.score, null)
+        assert.equal(items[0].assessment.algorithmVersion, 'rubric-evidence-v1')
+        const ownItems = await (await request('/api/applications', { session: candidate })).json()
+        assert.equal(ownItems.find((item) => item.id === publicItem.id).assessment, undefined)
+      }
+    })
 
     await t.test('concurrent submissions keep one application and its PDF', { timeout: 5000 }, async () => {
       const posted = await request('/api/admin/jobs', {

@@ -2,8 +2,8 @@
 
 ## As-Is không phải một model duy nhất
 
-1. **HR rubric review:** `reviewPdf` kiểm tra nhãn tiêu chí có bằng chứng trong PDF; câu/ngữ cảnh yếu đặt trạng thái review. UI cộng trọng số cho evidence matched trong `RecruitingDashboard.tsx::evaluate`. Đây là quy tắc kiểm tra evidence theo rubric công ty, không phải semantic CV–JD model hay tuyển tự động.
-2. **Candidate recommendation:** opt-in, parse lại CV rồi token overlap với title/public fields, tối đa 8. Current implementation chưa lọc deadline/lifecycle và không lưu kết quả/version. Không dùng rubric HR.
+1. **HR rubric review:** `reviewPdf` kiểm tra nhãn tiêu chí có bằng chứng trong PDF; câu/ngữ cảnh yếu đặt trạng thái review. Từ Phase1/F03, `backend/matching/rubric.mjs::evaluateApplication` cộng weighted evidence, trả assessment/required counts/component points cho HR; UI không tự tính điểm. Đây là quy tắc kiểm tra evidence theo rubric công ty, không phải semantic CV–JD model hay tuyển tự động. Pending/manual/invalid/version mismatch không có số điểm.
+2. **Candidate recommendation:** opt-in, parse lại CV rồi token overlap với title/public fields, tối đa8. Phase1/F02 đã loại deadline expired/invalid; chưa có job lifecycle đầy đủ hoặc cache/versioned results. Không dùng rubric HR.
 3. **Job search:** keyword/filter, không có scoring ML.
 
 ## Proposed research baseline (chưa triển khai)

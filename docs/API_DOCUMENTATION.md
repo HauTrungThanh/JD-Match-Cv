@@ -1,6 +1,6 @@
 # API contracts — As-Is
 
-Nguồn runtime: `backend/api.mjs`, `companies.mjs`, `profile.mjs`; frontend types `frontend/src/shared/model.ts`. Cùng origin; mutation cần Origin khớp. Cookie session HttpOnly; client không chọn role để vượt quyền. Chưa version prefix, OpenAPI hay cursor API. F01 không đổi shape/URL.
+Nguồn runtime: `backend/api.mjs`, `companies.mjs`, `profile.mjs`; frontend types `frontend/src/shared/model.ts`. Cùng origin; mutation cần Origin khớp. Cookie session HttpOnly; client không chọn role để vượt quyền. Chưa version prefix, OpenAPI hay cursor API. Phase1 giữ URL, thêm fields response có tương thích ngược.
 
 ## Public và authentication
 
@@ -19,6 +19,8 @@ Nguồn runtime: `backend/api.mjs`, `companies.mjs`, `profile.mjs`; frontend typ
 | POST `/api/auth/demo` | `{role}` | Chỉ khi demoAccounts được cấu hình; không auth shortcut production mặc định |
 
 Account projection `{id,name,email,role}`. Role thực tế candidate/recruiter. PublicJob: `{id,title,department,location,summary,responsibilities,company,workMode,employmentType,overtime,salary,schedule,address,requirements,benefits,experience,publishedAt,applicationDeadline}`. Dates `string ISO | null`, optional legacy descriptive fields theo frontend type. Không trả criteriaVersion/criteriaLocked/criteria/ownerId.
+
+Phase1 bổ sung `applicationAvailability:{accepting:boolean,reason:open|expired|invalid-deadline|invalid-time}`. Đây là snapshot từ policy deadline raw; ngày raw không hợp lệ có thể projection thành null nhưng accepting vẫn false. Missing deadline giữ legacy open, ngày hợp lệ tính hết ngày VN. GET vẫn giữ tin expired cho lịch sử; POST application trả409 nếu expired/invalid, kể cả khi upload/parse đi qua midnight. Recommendations bỏ các tin đó.
 
 ## Signed-in candidate / profile
 
@@ -50,6 +52,8 @@ PersonalProfile thêm phone, positionTitle(HR), location/desiredTitle/recommenda
 
 Private Job thêm criteria, criteriaVersion/Locked. PrivateApplication thêm evidence `{[criterionId]:{status,quote?,source?}}`, manualReview, hasCv, criteriaVersion, optional reviewState pending/completed/manual. Đây chưa phải HybridMatchingResult 40/20/30/10. Không expose storage JSON nguyên bản.
 
+F03 bổ sung `assessment`: algorithmVersion=`rubric-evidence-v1`, criteriaVersion, score(number|null), status(qualified|missing|manual|pending), reason, requiredMatched/Count, matchedWeight/totalWeight và criteria[{id,status,points,maxPoints,required}]. Chỉ HR cùng tenant nhận assessment qua GET inbox hoặc PATCH status; candidate/public projections tuyệt đối không trả field này. Pending/manual/invalid/version mismatch score=null. Dữ liệu response được tính từ locked rubric/snapshot khi đọc, không ghi assessment vào application record.
+
 NewJob dùng title/company/department/location/summary/responsibilities và fields mô tả công khai, schedule{days,start,end}, criteria không id, applicationDeadline tùy chọn. Server cấp id/publishedAt/criteria ids. UI không được gửi publishedAt để sửa ngày đăng.
 
 ## Company invitations
@@ -60,7 +64,7 @@ GET `/api/company-invites/:token` trả email/companyName cho token hợp lệ, 
 
 JSON `{error:string}`: 400 validation, 401 chưa auth, 403 sai role/origin, 404 không tồn tại/không sở hữu, 409 conflict, 413 size, 415 content type, 422 không đọc được CV, 429 throttle, 500 lỗi nội bộ. Message hiển thị tiếng Việt; chưa có error code/requestId chuẩn hóa.
 
-Hợp đồng dự kiến F01 (Phase 1): đích không hợp lệ400; trạng thái hiện tại không nhận diện409; backward409; same-state200 không ghi; forward200 và conditional write. Cho phép bỏ qua bước tiến như hiện tại. API vẫn kiểm tra ownership trước policy. Concurrent change409, client tải lại. Commit Phase 0 chưa đổi runtime này.
+F01: đích không hợp lệ400; trạng thái hiện tại không nhận diện409; backward409; same-state200 không ghi; forward200 và conditional write. Cho phép bỏ qua bước tiến như hiện tại. API vẫn kiểm tra ownership trước policy. Concurrent change409, client tải lại.
 
 ## Planned contracts
 

@@ -1,5 +1,6 @@
 import type { ApplicationStatus } from './model'
 import { applicationStatuses } from './model'
+import { applicationTransition } from '../../../shared/application-workflow.mjs'
 
 export function ApplicationStatusStepper({ value, onChange, disabled = false }: {
   value: ApplicationStatus
@@ -17,7 +18,7 @@ export function ApplicationStatusStepper({ value, onChange, disabled = false }: 
       return <li className={`application-step ${complete ? 'is-complete' : current ? 'is-current' : 'is-upcoming'}`}
         data-filled={complete || undefined} aria-current={current ? 'step' : undefined} key={status}>
         {onChange ? <button type="button" className="application-step-action" aria-label={`Đặt trạng thái: ${status}`}
-          aria-pressed={current} title={status} disabled={disabled || current || index < currentIndex} onClick={() => onChange(status)}>
+          aria-pressed={current} title={status} disabled={disabled || applicationTransition(value, status) !== 'forward'} onClick={() => onChange(status)}>
           <span className="application-step-dot" aria-hidden="true" />
         </button> : <span className="application-step-dot" aria-hidden="true" />}
         <span className="application-step-label">{status}</span>

@@ -1,0 +1,11 @@
+{
+  "date": "2026-11-29",
+  "scope": "local-only",
+  "packageManifest": "passed",
+  "identicalRuntimeModules": 15,
+  "apiImport": "passed",
+  "packagedSharedPolicy": "passed",
+  "localMarkdownLinks": 80,
+  "markdownFilesChecked": 30,
+  "cloudRequests": 0
+}

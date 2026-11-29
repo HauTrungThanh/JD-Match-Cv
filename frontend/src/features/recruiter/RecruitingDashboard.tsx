@@ -15,7 +15,7 @@ import { CompanyLogoManager } from './CompanyLogoManager'
 import { CompanyProfileManager } from './CompanyProfileManager'
 import { CompanyMembersManager } from './CompanyMembersManager'
 
-type Candidate = Omit<PrivateApplication, 'status'> & { name: string; initials: string; title: string; experience: string; color: string }
+type Candidate = Omit<PrivateApplication, 'status' | 'criteriaVersion'> & PrivateApplication['assessment'] & { name: string; initials: string; title: string; experience: string; color: string }
 
 type Filter = 'all' | 'qualified' | 'missing' | 'manual' | 'pending'
 type CandidateStatus = Exclude<Filter, 'all'>
@@ -41,20 +41,7 @@ const evidenceStatuses: Record<MatchStatus, { label: string; legend: string; ico
   missing: { label: 'Chưa tìm thấy bằng chứng', legend: 'Chưa tìm thấy', icon: AlertCircle },
 }
 
-function evaluate(job: Job, candidate: Candidate) {
-  const required = job.criteria.filter((criterion) => criterion.required)
-  const requiredMatched = required.filter((criterion) => candidate.evidence[criterion.id]?.status === 'matched').length
-  const totalWeight = job.criteria.reduce((total, criterion) => total + criterion.weight, 0)
-  const matchedWeight = job.criteria.reduce((total, criterion) =>
-    candidate.evidence[criterion.id]?.status === 'matched' ? total + criterion.weight : total, 0)
-  const score = candidate.manualReview || candidate.reviewState === 'pending' ? null : Math.round(100 * matchedWeight / totalWeight)
-  const status: CandidateStatus = candidate.reviewState === 'pending' ? 'pending' : candidate.manualReview ? 'manual' :
-    requiredMatched === required.length ? 'qualified' : 'missing'
-
-  return { ...candidate, score, status, requiredMatched, requiredCount: required.length }
-}
-
-type EvaluatedCandidate = ReturnType<typeof evaluate>
+type EvaluatedCandidate = Candidate
 
 function StatusPill({ status }: { status: CandidateStatus }) {
   const { label, icon: Icon } = statuses[status]
@@ -72,9 +59,10 @@ function EvidenceItem({ criterion, candidate, expanded, onToggle }: {
   onToggle: () => void
 }) {
   const evidence = candidate.evidence[criterion.id]
-  const status = evidence?.status ?? 'missing'
+  const component = candidate.criteria.find((item) => item.id === criterion.id)
+  const status = component?.status ?? 'review'
   const { icon: Icon, label: statusLabel } = evidenceStatuses[status]
-  const points = status === 'matched' ? criterion.weight : 0
+  const points = component?.points ?? 0
 
   return (
     <div className={`evidence-item ${expanded ? 'expanded' : ''}`}>
@@ -144,8 +132,9 @@ function CandidateDetails({ job, candidate }: { job: Job; candidate: EvaluatedCa
             </div>
             <div className="score-segments" role="group" aria-label="Điểm theo từng tiêu chí">
               {job.criteria.map((criterion) => {
-                const status = candidate.evidence[criterion.id]?.status ?? 'missing'
-                const points = status === 'matched' ? criterion.weight : 0
+                const component = candidate.criteria.find((item) => item.id === criterion.id)
+                const status = component?.status ?? 'review'
+                const points = component?.points ?? 0
                 const label = `${criterion.label}, ${points} trên ${criterion.weight} điểm. ${evidenceStatuses[status].label}`
                 return (
                   <button type="button" key={criterion.id} style={{ flexGrow: criterion.weight }}
@@ -186,7 +175,7 @@ function CandidateDetails({ job, candidate }: { job: Job; candidate: EvaluatedCa
 function incomingCandidate(application: PrivateApplication): Candidate {
   const { status, ...profile } = application
   return {
-    ...profile, name: application.candidateName,
+    ...profile, ...application.assessment, name: application.candidateName,
     initials: application.candidateName.split(/\s+/).slice(-2).map((part) => part[0]).join('').toUpperCase(),
     title: 'Hồ sơ ứng tuyển', experience: status, color: 'blue',
   }
@@ -217,7 +206,7 @@ export default function RecruitingDashboard({ account, onPublished, onSignOut }:
   const job = availableJobs.find((entry) => entry.id === jobId) ?? availableJobs[0]
   const currentId = job?.id
   const applications = loaded && loaded.id === currentId ? loaded.items : []
-  const allCandidates = job ? applications.map((application) => evaluate(job, incomingCandidate(application))) : []
+  const allCandidates = job ? applications.map(incomingCandidate) : []
   const normalizedQuery = searchKey(query.trim())
   const candidates = allCandidates.filter((candidate) =>
     (filter === 'all' || candidate.status === filter) &&

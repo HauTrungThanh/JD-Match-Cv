@@ -4,7 +4,10 @@ import { starterJobs } from './fixtures.mjs'
 import { publicJob } from './public-job.mjs'
 import { sampleDeadlineAfter } from './sample-job-dates.mjs'
 import { endOfVietnamDay, toIsoDateTime, vietnamDayNumber } from '../shared/job-dates.mjs'
+import { applicationStatuses, applicationTransition } from '../shared/application-workflow.mjs'
+import { applicationAvailabilityMessage, jobApplicationAvailability } from '../shared/job-eligibility.mjs'
 import { reviewPdf } from './matching/score.mjs'
+import { evaluateApplication } from './matching/rubric.mjs'
 import { acceptCompanyInvite, claimCompany, CompanyError, companyIdForName, getCompanyInvite, hasCompanyAccess, inviteCompanyHr, listCompanyMembers, listCompanies, readCompanyLogo, saveCompanyLogo, saveCompanyProfile, seedCompanyProfiles } from './companies.mjs'
 import { getPersonalProfile, ProfileError, readCandidateCv, recommendJobs, saveCandidateCv, updatePersonalProfile } from './profile.mjs'
 
@@ -13,7 +16,6 @@ export const maxBodyBytes = maxPdfBytes + 32 * 1024
 const sessionAge = 24 * 60 * 60
 const rememberedSessionAge = 30 * sessionAge
 const resetAge = 30 * 60
-const statuses = ['Đã nộp', 'Đang xem xét', 'Mời phỏng vấn', 'Đã kết thúc']
 const scrypt = promisify(deriveKey)
 const now = () => Math.floor(Date.now() / 1000)
 const hash = (value) => createHash('sha256').update(value).digest('hex')
@@ -66,9 +68,11 @@ function publicApplication({ id, jobId, candidateId, candidateName, fileName, su
   return { id, jobId, candidateId, candidateName, fileName, submittedAt, status }
 }
 
-function privateApplication(application) {
+function privateApplication(application, job) {
   return { ...publicApplication(application), hasCv: true, criteriaVersion: application.criteriaVersion ?? 1,
-    reviewState: application.reviewState ?? (application.review?.manualReview ? 'manual' : 'completed'), ...application.review }
+    reviewState: application.reviewState ?? (application.review?.manualReview ? 'manual' : 'completed'),
+    manualReview: application.review?.manualReview === true, evidence: application.review?.evidence ?? {},
+    assessment: evaluateApplication(job, application) }
 }
 
 function json(value, status = 200, headers = {}) {
@@ -314,8 +318,8 @@ async function editCriteria(store, job, data) {
 async function ownedApplication(store, id, owner) {
   const application = await store.get('application:' + id)
   if (!application) fail(404, 'Không tìm thấy hồ sơ.')
-  await ownedJob(store, application.jobId, owner)
-  return application
+  const job = await ownedJob(store, application.jobId, owner)
+  return { application, job }
 }
 
 function newest(items, field) {
@@ -339,6 +343,11 @@ async function createApplication(store, request, account, deferReview = false) {
   const id = hash(account.id + '/' + jobId)
   const recordKey = 'application:' + id
   if (await store.get(recordKey)) fail(409, 'Bạn đã nộp hồ sơ cho vị trí này.')
+  const assertAccepting = () => {
+    const availability = jobApplicationAvailability(job)
+    if (!availability.accepting) fail(409, applicationAvailabilityMessage(availability))
+  }
+  assertAccepting()
 
   const pdf = form.get('cv')
   if (!(pdf instanceof File) || !pdf.name.toLowerCase().endsWith('.pdf') || !pdf.size) fail(400, 'Chọn một tệp PDF.')
@@ -349,7 +358,7 @@ async function createApplication(store, request, account, deferReview = false) {
   const application = {
     id, jobId, candidateId: account.id, candidateName: account.name,
     fileName: pdf.name.replace(/[\u0000-\u001f\u007f/\\]/g, '_').slice(-160),
-    fileKey, submittedAt: new Date().toISOString(), status: statuses[0],
+    fileKey, submittedAt: new Date().toISOString(), status: applicationStatuses[0],
   }
   const indexes = { scope: jobKey, secondary: 'candidate:' + account.id }
   try {
@@ -358,6 +367,7 @@ async function createApplication(store, request, account, deferReview = false) {
     let review
     for (let attempt = 0; attempt < 4; attempt++) {
       if (!job) fail(404, 'Không tìm thấy tin tuyển dụng.')
+      assertAccepting()
       const version = job.criteriaVersion ?? 1
       if (reviewedVersion !== version) {
         review = deferReview ? { manualReview: true, evidence: {} } : await reviewPdf(bytes, job.criteria)
@@ -365,6 +375,8 @@ async function createApplication(store, request, account, deferReview = false) {
       }
       const scored = { ...application, review, criteriaVersion: version,
         ...(deferReview ? { reviewState: 'pending', criteriaSnapshot: job.criteria } : {}) }
+      // Extraction may finish after midnight; decide eligibility again immediately before saving.
+      assertAccepting()
       // The first successful submission seals the exact rubric used to review its CV.
       const saved = job.criteriaLocked ? await store.create(recordKey, scored, indexes) :
         await store.createAndUpdate(recordKey, scored, indexes, {
@@ -572,31 +584,32 @@ export function createApi(store, { demoAccounts, sendPasswordReset, deferReview 
           const applications = /^\/api\/admin\/jobs\/([a-z0-9-]+)\/applications$/.exec(path)
           if (applications && method === 'GET') {
             const job = await ownedJob(store, applications[1], account)
-            const items = newest(await store.list('job:' + job.id), 'submittedAt').map(privateApplication)
+            const storedItems = newest(await store.list('job:' + job.id), 'submittedAt')
+            const latest = await ownedJob(store, job.id, account)
+            const items = storedItems.map((application) => privateApplication(application, latest))
             if (url.searchParams.get('withJob') === '1') {
               // Read the rubric after the applications so the first submission's lock is reflected in the ranking.
-              const latest = await ownedJob(store, job.id, account)
               return json({ job: privateJob(latest, Boolean(latest.criteriaLocked || items.length)), items })
             }
             return json(items)
           }
           const detail = /^\/api\/admin\/applications\/([a-f0-9]{64})(\/cv)?$/.exec(path)
           if (detail && method === 'PATCH' && !detail[2]) {
-            const application = await ownedApplication(store, detail[1], account)
+            const { application, job } = await ownedApplication(store, detail[1], account)
             const { status } = await jsonBody(request)
-            if (!statuses.includes(status)) fail(400, 'Trạng thái không hợp lệ.')
-            const currentStep = statuses.indexOf(application.status)
-            const requestedStep = statuses.indexOf(status)
-            if (requestedStep < currentStep) fail(409, 'Không thể lùi trạng thái tuyển dụng về bước trước.')
-            if (requestedStep === currentStep) return json(privateApplication(application))
+            const transition = applicationTransition(application.status, status)
+            if (transition === 'invalid-target') fail(400, 'Trạng thái không hợp lệ.')
+            if (transition === 'invalid-current') fail(409, 'Trạng thái hồ sơ chưa được hỗ trợ. Tải lại hoặc liên hệ người quản trị.')
+            if (transition === 'backward') fail(409, 'Không thể lùi trạng thái tuyển dụng về bước trước.')
+            if (transition === 'unchanged') return json(privateApplication(application, job))
             const next = { ...application, status }
             if (!await store.update('application:' + application.id, next, application)) {
               fail(409, 'Trạng thái hồ sơ vừa được cập nhật. Tải lại rồi thử lại.')
             }
-            return json(privateApplication(next))
+            return json(privateApplication(next, job))
           }
           if (detail && method === 'GET' && detail[2]) {
-            const application = await ownedApplication(store, detail[1], account)
+            const { application } = await ownedApplication(store, detail[1], account)
             const file = await store.getFile(application.fileKey)
             return new Response(file.bytes, { headers: {
               'Cache-Control': 'no-store', 'Content-Type': 'application/pdf',

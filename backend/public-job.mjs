@@ -1,5 +1,6 @@
 import { starterJobs } from './fixtures.mjs'
 import { toIsoDateTime } from '../shared/job-dates.mjs'
+import { jobApplicationAvailability } from '../shared/job-eligibility.mjs'
 
 // Shared public projection for browsing, details and recommendations. Internal scoring stays private.
 export function publicJob(job) {
@@ -23,5 +24,6 @@ export function publicJob(job) {
     experience: experience ?? fixture?.experience,
     publishedAt: toIsoDateTime(job.publishedAt),
     applicationDeadline: toIsoDateTime(job.applicationDeadline),
+    applicationAvailability: jobApplicationAvailability(job),
   }
 }

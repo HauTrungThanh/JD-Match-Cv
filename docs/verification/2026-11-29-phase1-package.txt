@@ -1,0 +1,10 @@
+Command (PowerShell):
+$env:npm_config_offline='true'; $env:npm_config_audit='false'; $env:npm_config_fund='false'; npm.cmd run package:aws
+Exit code: 0
+Scope: local only, no AWS requests
+
+removed 18 packages in 338ms
+AWS artifact ready: C:\Users\ADMIN\Documents\ChatGPT\Jd match cv\JD-Match-Cv\.aws-build
+Top-level entries: backend, dist, node_modules, package-lock.json, package.json, shared
+
+node scripts/check-local-foundation.mjs: 17 runtime modules match source; packagedApiImport passed; sharedPolicy passed.
